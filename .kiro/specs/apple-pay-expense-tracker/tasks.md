@@ -86,7 +86,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Support add, remove, reorder, reset and archive commands; enforce 1–7 distinct active categories; protect the default set; delete empty card overrides; and resolve card-specific or default ordered categories.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
 
-  - [ ] 3.3 Implement duplicate detection, category suggestion, picker state reduction and pending sorting
+  - [x] 3.3 Implement duplicate detection, category suggestion, picker state reduction and pending sorting
     Add the exact 60-second duplicate predicate, newest-`categorizedAt` merchant suggestion, explicit-only picker assignment reducer and deterministic oldest-first pending order.
     - _Requirements: 6.8, 10.7, 10.8, 10.9, 11.2_
 
