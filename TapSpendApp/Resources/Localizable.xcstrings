@@ -38,6 +38,30 @@
         }
       }
     },
+    "capture.error.saveFailed": {
+      "comment": "Intent error when a payment cannot be written",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TapSpend couldn't save this payment. Open TapSpend and try again."
+          }
+        }
+      }
+    },
+    "capture.error.storeUnavailable": {
+      "comment": "Intent error when the expense store cannot be opened",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TapSpend couldn't open its data, so this payment was not saved. Open TapSpend and try again."
+          }
+        }
+      }
+    },
     "capture.merchant.unknown": {
       "comment": "Shown when a captured payment has no merchant",
       "extractionState": "manual",

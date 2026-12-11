@@ -18,9 +18,22 @@ final class AppSession {
         self.bootstrapper = bootstrapper
     }
 
-    /// The default session used by the app: the real store.
-    static func live() -> AppSession {
-        AppSession(bootstrapper: AppBootstrapper(opener: { try await AppDependencies.openLive() }))
+    /// The one session of this process. The scene and the Shortcuts intent both use it, so the
+    /// store is opened exactly once however the process was launched.
+    static let shared = AppSession(bootstrapper: AppBootstrapper(opener: { try await AppDependencies.openLive() }))
+
+    /// The repository for work that may start before any screen exists (the capture intent).
+    /// Opens the store if needed and shares an attempt that is already running. Throws
+    /// `PersistenceError.storeUnavailable` if the store cannot be opened; nothing is deleted.
+    func repositoryWhenReady() async throws -> any ExpenseRepository {
+        await start()
+        guard let repository = bootstrapper.dependencies?.repository else {
+            if case .failed(let message) = bootstrapper.state {
+                throw PersistenceError.storeUnavailable(message)
+            }
+            throw PersistenceError.storeUnavailable("not ready")
+        }
+        return repository
     }
 
     /// Opens the store and, once it is open, lets the router check payments against it.

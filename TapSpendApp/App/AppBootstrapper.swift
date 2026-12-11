@@ -50,18 +50,37 @@ final class AppBootstrapper {
     private(set) var state: State = .loading
     private(set) var dependencies: AppDependencies?
     @ObservationIgnored private let opener: Opener
-    @ObservationIgnored private var isOpening = false
+    /// The attempt that is running now. A second caller waits for it instead of returning early,
+    /// so the Shortcuts intent and the first scene never both open the store, and the intent never
+    /// sees "no dependencies" just because the UI started opening first.
+    @ObservationIgnored private var inFlight: Task<Void, Never>?
 
     init(opener: @escaping Opener) {
         self.opener = opener
     }
 
-    /// Opens the store. Does nothing if it is already open or an attempt is in progress.
+    /// Opens the store. Does nothing if it is already open; waits for an attempt in progress.
     func start() async {
-        guard state != .ready, !isOpening else { return }
-        isOpening = true
-        defer { isOpening = false }
+        guard state != .ready else { return }
+        if let inFlight {
+            await inFlight.value
+            return
+        }
         state = .loading
+        let task = Task { @MainActor in
+            await self.performOpen()
+        }
+        inFlight = task
+        await task.value
+        inFlight = nil
+    }
+
+    /// Tries again after a failure.
+    func retry() async {
+        await start()
+    }
+
+    private func performOpen() async {
         do {
             dependencies = try await opener()
             state = .ready
@@ -69,10 +88,5 @@ final class AppBootstrapper {
             dependencies = nil
             state = .failed(String(describing: error))
         }
-    }
-
-    /// Tries again after a failure.
-    func retry() async {
-        await start()
     }
 }

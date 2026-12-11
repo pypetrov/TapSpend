@@ -46,5 +46,6 @@ struct CaptureText: Sendable {
     static let catalogKeys = [
         "capture.amount.needsReview", "capture.merchant.unknown", "capture.card.none",
         "capture.dialog.format", "capture.notification.title", "capture.notification.body.format",
+        "capture.error.storeUnavailable", "capture.error.saveFailed",
     ]
 }
