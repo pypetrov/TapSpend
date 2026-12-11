@@ -34,7 +34,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate mixed origin/retention manifests and complete Install Kit states for at least 500 iterations and verify that every project-added/removable item is selected while every pre-existing or protected item—including GitHub, editor and iPhone tooling—is excluded.
     - _Requirements: 20.2, 20.6, 20.8_
 
-  - [ ] 1.7 Implement and test the public-repository safety guard
+  - [x] 1.7 Implement and test the public-repository safety guard
     Add `scripts/repo-safety-check.sh` and CI tests that scan tracked paths, workflow expressions and fixtures; fail with the exact offending path for credentials, certificates, provisioning profiles, IPA/app archives, local manifests, Install Kit contents, databases, personal data, unpinned actions, unverified downloads or repository-secret references.
     - _Requirements: 21.1, 21.3, 21.4, 21.5, 21.6_
 

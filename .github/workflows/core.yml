@@ -36,6 +36,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Repository safety guard
+        run: scripts/repo-safety-check.sh
+
+      - name: Repository safety guard tests
+        run: scripts/tests/repo-safety.test.sh
+
       - name: Toolchain
         run: swift --version
 
