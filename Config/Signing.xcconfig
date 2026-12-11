@@ -1,0 +1,13 @@
+// Single place to change the app's identity.
+//
+// The effective bundle identifier on the iPhone gets an account-specific prefix
+// added by xtool when it signs with a free Apple ID. Keep this value stable so
+// reinstalling keeps the app's data.
+PRODUCT_BUNDLE_IDENTIFIER = com.ppetrov.tapspend
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// No team, certificate or profile is stored in the repository.
+// CI builds with CODE_SIGNING_ALLOWED=NO; xtool signs on the developer's laptop.
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
