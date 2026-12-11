@@ -62,7 +62,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate digit-free text, zero and negative representations and conflicting currency indicators for at least 100 iterations and verify that no `Money` is produced.
     - _Requirements: 7.7, 7.8, 7.9_
 
-  - [ ] 2.6 Implement provisioning-profile expiry parsing and the reinstall reminder policy
+  - [x] 2.6 Implement provisioning-profile expiry parsing and the reinstall reminder policy
     Add a Foundation-only parser that extracts `ExpirationDate` from an embedded mobile provisioning profile and a clock-injected policy for hidden, under-48-hour and expired states, including the 24-hour notification date.
     - _Requirements: 18.4, 19.6, 19.7, 19.8, 19.9_
 
