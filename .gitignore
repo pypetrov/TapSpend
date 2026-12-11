@@ -1,0 +1,36 @@
+# SwiftPM / build output
+.build/
+.swiftpm/
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/
+build/
+.DS_Store
+
+# Local development state (never published)
+.dev-env/
+install-kit/
+.kiro/sessions/
+
+# Device builds and signing material
+*.ipa
+*.app
+*.app.dSYM
+*.xcarchive
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.cer
+*.certSigningRequest
+*.pem
+*.key
+*.p8
+
+# Credentials and personal data
+.env
+.env.*
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.xtoolsdk
+Xcode*.xip
