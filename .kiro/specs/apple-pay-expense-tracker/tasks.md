@@ -102,7 +102,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate default sets, card overrides and optional card IDs for at least 100 iterations and verify exact override or fallback selection and ordering.
     - _Requirements: 4.1, 4.2, 4.3_
 
-  - [ ] 3.7 Write property test for Property 6: Wallet and merchant normalization (PBT)
+  - [x] 3.7 Write property test for Property 6: Wallet and merchant normalization (PBT)
     Generate case, whitespace and diacritic variants for at least 500 iterations and verify equivalence, idempotence and canonical card uniqueness.
     - _Requirements: 8.3, 8.7_
 
