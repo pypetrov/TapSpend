@@ -134,7 +134,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Filter by period, card and category; partition by currency; compute exact totals, shares and counts; group uncategorized and unknown records; select day or month chart granularity; and return deterministic breakdown and expense ordering.
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 14.11_
 
-  - [ ] 4.3 Add period and insights example tests
+  - [x] 4.3 Add period and insights example tests
     Cover all named periods, reversed custom ranges, DST examples, empty results, the 31/32-day chart boundary, selected-category pending exclusion and multi-currency examples.
     - _Requirements: 13.1, 13.3, 13.9, 14.8, 14.11, 14.12, 14.13_
 
