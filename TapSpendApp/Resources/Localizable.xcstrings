@@ -1,9 +1,79 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "TapSpend" : {
-
+  "sourceLanguage": "en",
+  "strings": {
+    "TapSpend": {},
+    "capture.amount.needsReview": {
+      "comment": "Shown when a captured amount is missing or could not be read",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount needs review"
+          }
+        }
+      }
+    },
+    "capture.card.none": {
+      "comment": "Shown when a captured payment has no card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No card"
+          }
+        }
+      }
+    },
+    "capture.dialog.format": {
+      "comment": "Intent dialog: amount, merchant",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logged %1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "capture.merchant.unknown": {
+      "comment": "Shown when a captured payment has no merchant",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown merchant"
+          }
+        }
+      }
+    },
+    "capture.notification.body.format": {
+      "comment": "Notification body: amount, merchant, card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "capture.notification.title": {
+      "comment": "Notification title for a pending payment",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorize your payment"
+          }
+        }
+      }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }
