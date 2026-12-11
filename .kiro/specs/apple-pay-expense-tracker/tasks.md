@@ -66,7 +66,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Add a Foundation-only parser that extracts `ExpirationDate` from an embedded mobile provisioning profile and a clock-injected policy for hidden, under-48-hour and expired states, including the 24-hour notification date.
     - _Requirements: 18.4, 19.6, 19.7, 19.8, 19.9_
 
-  - [ ] 2.7 Add signing-expiry example and edge-case tests
+  - [x] 2.7 Add signing-expiry example and edge-case tests
     Cover absent profiles, malformed CMS/plist data, exact 48-hour and 24-hour boundaries, already-expired profiles and Simulator builds with no profile.
     - _Requirements: 19.6, 19.7, 19.9_
 
