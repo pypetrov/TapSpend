@@ -110,7 +110,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate capture pairs and time offsets around the 60-second boundary for at least 500 iterations and compare the detector to the specified reference predicate.
     - _Requirements: 6.8_
 
-  - [ ] 3.9 Write property test for Property 8: Category suggestion recency and visibility (PBT)
+  - [x] 3.9 Write property test for Property 8: Category suggestion recency and visibility (PBT)
     Generate merchant histories and quick sets for at least 100 iterations and verify newest matching category selection and exactly-once picker visibility.
     - _Requirements: 10.7, 10.8_
 
