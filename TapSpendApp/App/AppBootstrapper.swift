@@ -8,10 +8,19 @@ struct AppDependencies: Sendable {
     /// Keeps the Core Data stack alive for as long as the dependencies are.
     let controller: PersistenceController?
 
-    init(repository: any ExpenseRepository, preferences: AppPreferences, controller: PersistenceController? = nil) {
+    /// Brings the app icon badge in line with the pending count. Nil in tests that do not need it.
+    let pendingBadge: PendingBadgeUpdater?
+
+    init(
+        repository: any ExpenseRepository,
+        preferences: AppPreferences,
+        controller: PersistenceController? = nil,
+        pendingBadge: PendingBadgeUpdater? = nil
+    ) {
         self.repository = repository
         self.preferences = preferences
         self.controller = controller
+        self.pendingBadge = pendingBadge
     }
 
     /// Opens the real store in Application Support. Throws `PersistenceError.storeUnavailable`

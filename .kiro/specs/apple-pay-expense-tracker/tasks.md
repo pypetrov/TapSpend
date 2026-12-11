@@ -210,7 +210,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Expose four optional text parameters, register the action in Shortcuts, persist through the repository, queue the picker route, use iOS 26 dynamic foreground continuation, fall back after denied or failed transitions, and return the localized amount and merchant dialog.
     - _Requirements: 5.3, 6.1, 6.2, 6.9, 9.1, 9.2, 9.3_
 
-  - [~] 6.4 Implement local notifications, notification routing and pending badges
+  - [-] 6.4 Implement local notifications, notification routing and pending badges
     Request the approved authorization options, post one UUID-addressed fallback notification, route valid and stale responses, remove notifications after resolution and derive the app badge from the pending count.
     - _Requirements: 1.4, 9.2, 9.3, 9.4, 9.5, 9.6, 11.4_
 
