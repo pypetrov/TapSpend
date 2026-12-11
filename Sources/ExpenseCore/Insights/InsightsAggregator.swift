@@ -24,9 +24,21 @@ public struct InsightsAggregator: Sendable {
 
     // MARK: - Granularity
 
+    /// Daily buckets when the period touches at most 31 local days, otherwise monthly.
+    ///
+    /// Days are counted by stepping through the calendar's own day boundaries, which stays
+    /// correct on days that are 23 or 25 hours long and on days that start at 01:00 because a clock
+    /// change skipped midnight. The loop stops as soon as the answer is known.
     static func granularity(for interval: DateInterval, calendar: Calendar) -> ChartGranularity {
-        let days = calendar.dateComponents([.day], from: interval.start, to: interval.end).day ?? 0
-        return days <= maximumDailyChartDays ? .day : .month
+        var days = 0
+        var cursor = calendar.startOfDay(for: interval.start)
+        while cursor < interval.end {
+            days += 1
+            if days > maximumDailyChartDays { return .month }
+            guard let next = calendar.dateInterval(of: .day, for: cursor)?.end, next > cursor else { return .month }
+            cursor = next
+        }
+        return .day
     }
 
     // MARK: - Per currency
