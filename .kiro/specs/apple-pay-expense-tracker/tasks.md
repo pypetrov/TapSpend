@@ -154,7 +154,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Run `swift build` and the complete `swift test` suite with Swift 6.4 on Ubuntu, including ExpenseCore and DevEnvironmentCore; fix all failures; and confirm that no Apple-only framework or runtime dependency enters either cross-platform target.
     - _Requirements: 16.5, 18.1, 18.2, 18.4, 20.2_
 
-- [ ] 5. Implement the local persistence foundation
+- [x] 5. Implement the local persistence foundation
   Create the programmatic Core Data model and repository boundary that keep managed objects private and expose only immutable ExpenseCore values.
   - _Requirements: 6.2, 12.1, 16.7, 17.5_
 
@@ -178,19 +178,19 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Delete a pending expense while returning a full immutable snapshot, and restore that snapshot exactly through a repository command suitable for the five-second Undo flow.
     - _Requirements: 10.12, 10.13, 10.14_
 
-  - [ ] 5.6 Write property test for Property 10: Discard/undo round trip (PBT)
+  - [x] 5.6 Write property test for Property 10: Discard/undo round trip (PBT)
     Persist generated pending snapshots, discard and restore them for at least 100 iterations, and verify the same UUID and every original persisted field.
     - _Requirements: 10.14_
 
-  - [ ] 5.7 Write property test for Property 15: Exact decimal persistence round trip (PBT)
+  - [x] 5.7 Write property test for Property 15: Exact decimal persistence round trip (PBT)
     Generate positive supported decimals and currencies for at least 500 iterations, persist, fetch and decode them through an in-memory Core Data store, and verify exact equality.
     - _Requirements: 17.5_
 
-  - [ ] 5.8 Add Core Data integration and failure-path tests
+  - [x] 5.8 Add Core Data integration and failure-path tests
     Test capture ordering, invalid and missing fields, unique card constraints, archive preservation, live updates, CRUD validation, the integrity check, migration and store-save failure handling.
     - _Requirements: 2.5, 2.6, 6.2, 6.4, 6.5, 8.7, 12.1, 12.3, 12.4, 12.5, 12.6, 12.7, 16.7_
 
-  - [ ] 5.9 Checkpoint: validate persistence in the macOS CI job
+  - [x] 5.9 Checkpoint: validate persistence in the macOS CI job
     Run `ios.yml`, confirm the generated project builds without signing and all ExpenseCore and persistence tests pass, and fix schema, migration and strict-concurrency diagnostics.
     - _Requirements: 17.5, 18.3_
 
