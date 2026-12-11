@@ -78,7 +78,7 @@ extension CaptureCoordinator {
             },
             // Ask without a repeat confirmation; a denial or failure throws and falls back.
             continueInForeground: { try await intent.continueInForeground(alwaysConfirm: false) },
-            notifier: NoOpFallbackNotifier(),
+            notifier: NotificationClient.live,
             defaultCurrency: {
                 CurrencyCode(AppPreferences().defaultCurrencyCode) ?? .eur
             }

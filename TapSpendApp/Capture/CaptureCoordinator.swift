@@ -10,7 +10,7 @@ protocol CaptureRouting: AnyObject {
 extension AppRouter: CaptureRouting {}
 
 /// Posts the local notification that stands in for the picker when the app cannot come to the
-/// foreground. Task 6.4 provides the real notifier; the coordinator only depends on this shape.
+/// foreground. `NotificationClient` is the real notifier; the coordinator only depends on this shape.
 protocol FallbackNotifying: Sendable {
     /// Posts one notification addressed to `expense.id`. Throws if it could not be posted. A user
     /// who denied notification permission is handled inside the notifier, not here.

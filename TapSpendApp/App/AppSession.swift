@@ -61,6 +61,8 @@ final class AppSession {
             await retry()
         }
         activationCount += 1
+        // Catches changes made while the app was away (and a permission change in Settings).
+        await bootstrapper.dependencies?.pendingBadge?.sync()
     }
 
     /// Call after any change to expenses.
