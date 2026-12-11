@@ -78,7 +78,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Add the pure policy layer used by capture, repositories and view models so platform code cannot duplicate business rules.
   - _Requirements: 2.3, 3.1, 4.1, 6.8, 8.3, 10.7, 11.2, 18.4_
 
-  - [ ] 3.1 Implement the built-in category catalog, category validator, text normalization and card matching
+  - [x] 3.1 Implement the built-in category catalog, category validator, text normalization and card matching
     Define stable IDs and metadata for all built-in categories, validate trimmed grapheme length and active-name uniqueness, normalize Wallet and merchant text, and match cards by an immutable canonical Wallet name.
     - _Requirements: 2.1, 2.3, 2.4, 8.1, 8.2, 8.3, 8.4, 8.6, 8.7_
 
