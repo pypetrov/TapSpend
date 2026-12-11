@@ -42,7 +42,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Add immutable `Sendable` domain values, exact money handling and the amount parser.
   - _Requirements: 6.3, 17.4, 18.4_
 
-  - [ ] 2.1 Implement domain values, currency metadata, exact decimal encoding and locale-aware display formatting
+  - [x] 2.1 Implement domain values, currency metadata, exact decimal encoding and locale-aware display formatting
     Add immutable `Sendable` values for currency, money, expenses, cards, categories, quick sets and capture sources; add the checked-in ISO 4217 metadata table, symbol mappings, fraction digits, EUR default, canonical non-exponent `DecimalCodec`, and `MoneyFormatter` that never changes stored values.
     - _Requirements: 6.3, 7.3, 17.1, 17.4, 17.5, 18.4_
 
