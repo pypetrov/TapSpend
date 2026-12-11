@@ -158,11 +158,11 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Create the programmatic Core Data model and repository boundary that keep managed objects private and expose only immutable ExpenseCore values.
   - _Requirements: 6.2, 12.1, 16.7, 17.5_
 
-  - [ ] 5.1 Configure the persistent store
+  - [x] 5.1 Configure the persistent store
     Build `PersistenceController` with the approved records and indexes in the app's Application Support directory, SQLite lightweight migration, automatic main-context merging, the launch-time integrity check, store-open recovery and `completeUntilFirstUserAuthentication` file protection.
     - _Requirements: 3.7, 4.6, 12.7, 16.7, 17.5_
 
-  - [ ] 5.2 Implement idempotent category and default quick-set seeding
+  - [x] 5.2 Implement idempotent category and default quick-set seeding
     Seed all built-ins and the five suggested defaults with stable IDs and a seed version, preserve user edits during later seed upgrades, and guarantee one nonempty default quick set.
     - _Requirements: 1.3, 2.1, 3.1_
 

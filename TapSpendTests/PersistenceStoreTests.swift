@@ -50,15 +50,19 @@ struct PersistenceStoreTests {
         #expect(protection == FileProtectionType.completeUntilFirstUserAuthentication.rawValue)
     }
 
-    @Test func anUnopenableLocationReportsAClearErrorInsteadOfDeletingAnything() async throws {
-        let blocker = FileManager.default.temporaryDirectory.appendingPathComponent("blocker-\(UUID().uuidString)")
-        FileManager.default.createFile(atPath: blocker.path, contents: Data("not a folder".utf8))
-        defer { try? FileManager.default.removeItem(at: blocker) }
-        let controller = PersistenceController(storeURL: blocker.appendingPathComponent("inside/Test.sqlite"))
+    @Test func anUnopenableStoreReportsAClearErrorInsteadOfDeletingAnything() async throws {
+        // A folder where the database file should be: opening fails, and nothing may be deleted.
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("not-a-database-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let marker = folder.appendingPathComponent("keep.txt")
+        FileManager.default.createFile(atPath: marker.path, contents: Data("precious".utf8))
+        defer { try? FileManager.default.removeItem(at: folder) }
+
+        let controller = PersistenceController(storeURL: folder)
         await #expect(throws: PersistenceError.self) {
             try await controller.load(preferences: TestStore.isolatedPreferences())
         }
-        #expect(FileManager.default.contents(atPath: blocker.path) == Data("not a folder".utf8))
+        #expect(FileManager.default.contents(atPath: marker.path) == Data("precious".utf8))
     }
 }
 
