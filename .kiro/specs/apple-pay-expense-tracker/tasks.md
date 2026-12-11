@@ -114,7 +114,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate merchant histories and quick sets for at least 100 iterations and verify newest matching category selection and exactly-once picker visibility.
     - _Requirements: 10.7, 10.8_
 
-  - [ ] 3.10 Write property test for Property 9: No implicit category assignment (PBT)
+  - [x] 3.10 Write property test for Property 9: No implicit category assignment (PBT)
     Generate pending payments and picker action sequences without `choose` for at least 100 iterations and verify that the category always remains nil.
     - _Requirements: 10.9_
 
