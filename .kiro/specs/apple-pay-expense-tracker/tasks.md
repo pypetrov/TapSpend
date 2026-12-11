@@ -94,7 +94,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate Unicode names and active catalogs for at least 100 iterations and verify the length, uniqueness and rejected-mutation invariants.
     - _Requirements: 2.3, 2.4_
 
-  - [ ] 3.5 Write property test for Property 2: Quick-set state-machine invariant (PBT)
+  - [x] 3.5 Write property test for Property 2: Quick-set state-machine invariant (PBT)
     Generate valid states and command sequences for at least 500 iterations and verify size, uniqueness, active membership, order preservation, archive cleanup and unchanged rejected state.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.6, 3.7, 4.4, 4.6_
 
