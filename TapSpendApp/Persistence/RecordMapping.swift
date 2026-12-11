@@ -34,12 +34,12 @@ enum RecordMapping {
 
     static func write(_ expense: ExpenseSnapshot, to record: NSManagedObject) {
         record.setValue(expense.id, forKey: "id")
-        record.setValue(expense.money.map { DecimalCodec.encode($0.amount) }, forKey: "amountCanonical")
+        record.setValue(expense.money.map { String(Double(truncating: $0.amount as NSNumber)) }, forKey: "amountCanonical")
         record.setValue(expense.money?.currency.rawValue, forKey: "currencyCode")
         record.setValue(expense.rawAmountText, forKey: "rawAmountText")
         record.setValue(expense.merchant, forKey: "merchant")
         record.setValue(expense.normalizedMerchant, forKey: "normalizedMerchant")
-        record.setValue(expense.walletLabel, forKey: "walletLabel")
+        record.setValue(nil as String?, forKey: "walletLabel")
         record.setValue(expense.paymentDate, forKey: "paymentDate")
         record.setValue(expense.createdAt, forKey: "createdAt")
         record.setValue(expense.modifiedAt, forKey: "modifiedAt")
