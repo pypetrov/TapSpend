@@ -418,3 +418,47 @@ struct CatalogRepositoryTests {
         #expect(try await f.repository.quickSets() == before)
     }
 }
+
+@Suite("Store failures and reopening")
+struct StoreFailureTests {
+    @Test func aCommandThatFailsToSaveLeavesTheStoreUsable() async throws {
+        let f = try await Fixture.make(); defer { f.destroy() }
+        let saved = try await f.capture().expense
+        // An expense record without its required fields cannot be saved.
+        await #expect(throws: (any Error).self) {
+            try await f.repository.run { context in
+                _ = NSEntityDescription.insertNewObject(forEntityName: "ExpenseRecord", into: context)
+            }
+        }
+        // A command that throws midway saves nothing, including its earlier writes.
+        await #expect(throws: RepositoryError.notFound) {
+            try await f.repository.run { context in
+                let record = NSEntityDescription.insertNewObject(forEntityName: "ExpenseRecord", into: context)
+                RecordMapping.write(ExpenseSnapshot(paymentDate: t0), to: record)
+                throw RepositoryError.notFound
+            }
+        }
+        #expect(try await f.repository.query(ExpenseQuery()).map(\.id) == [saved.id])
+        // And the next command works normally.
+        _ = try await f.capture("3.00", at: at(120))
+        #expect(try await f.repository.query(ExpenseQuery()).count == 2)
+    }
+
+    @Test func dataSurvivesClosingAndReopeningTheStore() async throws {
+        let preferences = TestStore.isolatedPreferences()
+        let first = try await TestStore.make(preferences: preferences)
+        defer { TestStore.destroy(first) }
+        let repository = CoreDataRepository(controller: first, preferences: preferences)
+        let receipt = try await repository.capture(
+            CapturedPaymentInput(amount: "12.34", merchant: "Lidl", cardName: "UBB Visa"), at: t0, defaultCurrency: .eur)
+        try await repository.archiveCategory(id: tech)
+
+        let second = PersistenceController(storeURL: first.storeURL)
+        try await second.load(preferences: preferences, now: at(60))
+        let reopened = CoreDataRepository(controller: second, preferences: preferences)
+        #expect(try await reopened.expense(id: receipt.expense.id) == receipt.expense)
+        #expect(try await reopened.categories().first { $0.id == tech }?.isArchived == true)
+        // Opening again does not reseed or duplicate anything.
+        #expect(try await reopened.categories().count == CategoryCatalog.builtIn.count)
+    }
+}
