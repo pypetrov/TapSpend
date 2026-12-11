@@ -142,7 +142,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate instants, calendars, time zones and valid custom date pairs for at least 500 iterations and verify midnight, half-open, first-weekday and adjacent-period invariants.
     - _Requirements: 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8_
 
-  - [ ] 4.5 Write property test for Property 13: Insights reference-model equivalence and conservation (PBT)
+  - [x] 4.5 Write property test for Property 13: Insights reference-model equivalence and conservation (PBT)
     Generate expense collections and filter combinations for at least 500 iterations and compare membership, currency totals, breakdowns, counts, shares and conservation to the reference implementation.
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.11_
 
