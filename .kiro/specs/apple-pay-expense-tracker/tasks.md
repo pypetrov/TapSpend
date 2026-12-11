@@ -122,7 +122,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate pending payments with arbitrary and tied dates for at least 100 iterations and verify permutation preservation, oldest-first ordering and UUID tie-breaking.
     - _Requirements: 11.2_
 
-- [ ] 4. Implement ExpenseCore period and insights projections
+- [x] 4. Implement ExpenseCore period and insights projections
   Add calendar-aware period values and immutable insights output models that drive SwiftUI without platform-specific calculation logic.
   - _Requirements: 13.1, 14.1, 18.4_
 
@@ -150,7 +150,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate periods and matching expenses for at least 500 iterations and verify granularity, exactly-one-bucket membership, total conservation and newest-first day groups.
     - _Requirements: 14.8, 14.9_
 
-  - [ ] 4.7 Checkpoint: validate all cross-platform code on Ubuntu
+  - [x] 4.7 Checkpoint: validate all cross-platform code on Ubuntu
     Run `swift build` and the complete `swift test` suite with Swift 6.4 on Ubuntu, including ExpenseCore and DevEnvironmentCore; fix all failures; and confirm that no Apple-only framework or runtime dependency enters either cross-platform target.
     - _Requirements: 16.5, 18.1, 18.2, 18.4, 20.2_
 
