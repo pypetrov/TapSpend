@@ -90,7 +90,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Add the exact 60-second duplicate predicate, newest-`categorizedAt` merchant suggestion, explicit-only picker assignment reducer and deterministic oldest-first pending order.
     - _Requirements: 6.8, 10.7, 10.8, 10.9, 11.2_
 
-  - [ ] 3.4 Write property test for Property 1: Category validation invariant (PBT)
+  - [x] 3.4 Write property test for Property 1: Category validation invariant (PBT)
     Generate Unicode names and active catalogs for at least 100 iterations and verify the length, uniqueness and rejected-mutation invariants.
     - _Requirements: 2.3, 2.4_
 
