@@ -31,6 +31,10 @@ settings:
       SWIFT_COMPILATION_MODE: wholemodule
 
 packages:
+  # Test-only dependency for the persistence property tests.
+  PropertyBased:
+    url: https://github.com/x-sheep/swift-property-based.git
+    exactVersion: 2.1.0
   # The repository root is also a Swift package that exposes ExpenseCore.
   TapSpendPackage:
     path: .
@@ -76,6 +80,7 @@ targets:
       - target: TapSpend
       - package: TapSpendPackage
         product: ExpenseCore
+      - package: PropertyBased
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ppetrov.tapspend.tests

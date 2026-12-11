@@ -166,15 +166,15 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Seed all built-ins and the five suggested defaults with stable IDs and a seed version, preserve user edits during later seed upgrades, and guarantee one nonempty default quick set.
     - _Requirements: 1.3, 2.1, 3.1_
 
-  - [ ] 5.3 Implement the atomic automated capture transaction
+  - [x] 5.3 Implement the atomic automated capture transaction
     Parse or preserve the raw amount, normalize the merchant, register or match the card, calculate the possible-duplicate flag, insert a pending expense with timestamps and source, and update the last-capture timestamp in one command before returning its ID.
     - _Requirements: 5.4, 5.5, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 8.1, 8.2_
 
-  - [ ] 5.4 Implement repository commands and observable queries
+  - [x] 5.4 Implement repository commands and observable queries
     Add manual create, edit and delete; category assignment; category, card and quick-set mutations including archive cleanup; active and historical resolution; pending and filtered queries; modification and categorization timestamps; and main-context change propagation.
     - _Requirements: 2.2, 2.5, 2.6, 2.7, 3.4, 3.5, 3.7, 4.5, 4.6, 8.4, 8.5, 8.6, 10.4, 12.1, 12.5, 12.6, 12.7_
 
-  - [ ] 5.5 Implement discard and same-ID restoration
+  - [x] 5.5 Implement discard and same-ID restoration
     Delete a pending expense while returning a full immutable snapshot, and restore that snapshot exactly through a repository command suitable for the five-second Undo flow.
     - _Requirements: 10.12, 10.13, 10.14_
 
