@@ -19,3 +19,16 @@ enum CalendarFixtures {
         return String(format: "%04d-%02d-%02d %02d:%02d", c.year!, c.month!, c.day!, c.hour!, c.minute!)
     }
 }
+
+extension CalendarFixtures {
+    /// Zones with very different daylight-saving behaviour: none, 1 h, 30 min, half-hour offsets,
+    /// southern hemisphere and (historically) a midnight gap.
+    static let zones: [String] = [
+        "UTC", "Europe/Sofia", "Europe/London", "America/New_York", "America/Sao_Paulo",
+        "Australia/Lord_Howe", "Pacific/Auckland", "Asia/Kolkata", "Asia/Kathmandu",
+        "America/St_Johns", "Africa/Cairo", "Asia/Tokyo",
+    ]
+
+    /// 2012-01-01 to 2040-01-01 in seconds since 1970: after Samoa skipped a day and well before it matters.
+    static let instantRange = 1_325_376_000...2_208_988_800
+}

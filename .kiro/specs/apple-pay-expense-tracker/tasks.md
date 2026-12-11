@@ -138,7 +138,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Cover all named periods, reversed custom ranges, DST examples, empty results, the 31/32-day chart boundary, selected-category pending exclusion and multi-currency examples.
     - _Requirements: 13.1, 13.3, 13.9, 14.8, 14.11, 14.12, 14.13_
 
-  - [ ] 4.4 Write property test for Property 12: Period boundary and adjacency invariants (PBT)
+  - [x] 4.4 Write property test for Property 12: Period boundary and adjacency invariants (PBT)
     Generate instants, calendars, time zones and valid custom date pairs for at least 500 iterations and verify midnight, half-open, first-weekday and adjacent-period invariants.
     - _Requirements: 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8_
 
