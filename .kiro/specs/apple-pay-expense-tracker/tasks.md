@@ -126,7 +126,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Add calendar-aware period values and immutable insights output models that drive SwiftUI without platform-specific calculation logic.
   - _Requirements: 13.1, 14.1, 18.4_
 
-  - [ ] 4.1 Implement the Period Resolver
+  - [x] 4.1 Implement the Period Resolver
     Resolve all named and custom periods as local-calendar half-open intervals, use the configured first weekday, handle daylight-saving boundaries and return a typed error for reversed custom ranges.
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9_
 
