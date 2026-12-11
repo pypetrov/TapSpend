@@ -130,7 +130,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Resolve all named and custom periods as local-calendar half-open intervals, use the configured first weekday, handle daylight-saving boundaries and return a typed error for reversed custom ranges.
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9_
 
-  - [ ] 4.2 Implement the Insights Aggregator and reference implementation
+  - [x] 4.2 Implement the Insights Aggregator and reference implementation
     Filter by period, card and category; partition by currency; compute exact totals, shares and counts; group uncategorized and unknown records; select day or month chart granularity; and return deterministic breakdown and expense ordering.
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 14.11_
 
