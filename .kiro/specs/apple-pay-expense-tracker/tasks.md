@@ -118,7 +118,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate pending payments and picker action sequences without `choose` for at least 100 iterations and verify that the category always remains nil.
     - _Requirements: 10.9_
 
-  - [ ] 3.11 Write property test for Property 11: Pending ordering (PBT)
+  - [x] 3.11 Write property test for Property 11: Pending ordering (PBT)
     Generate pending payments with arbitrary and tied dates for at least 100 iterations and verify permutation preservation, oldest-first ordering and UUID tie-breaking.
     - _Requirements: 11.2_
 
