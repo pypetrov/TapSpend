@@ -1,0 +1,46 @@
+name: core
+
+# Cross-platform Swift code (ExpenseCore, DevEnvironmentCore) on Ubuntu.
+# Runs only for pushes to main and manual starts (requirement 21.2).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Package.swift"
+      - "Package.resolved"
+      - "Sources/**"
+      - "Tests/**"
+      - "Tools/**"
+      - "scripts/**"
+      - ".github/workflows/core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: swift build and test (Ubuntu)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      # swift:6.4.3-noble, pinned by digest (requirement 21.6)
+      image: swift@sha256:2bc2056cd84d930f86b8a292858f7696b0e469e95d06cd74f4a542666dd32222
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Toolchain
+        run: swift --version
+
+      - name: Build
+        run: swift build
+
+      - name: Test
+        run: swift test

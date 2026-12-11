@@ -1,0 +1,142 @@
+name: ios
+
+# Builds and tests the TapSpend iOS app on GitHub's Xcode 27 macOS runner and
+# publishes an unsigned device build. No secret, certificate or Apple ID is used.
+# Runs only for pushes to main and manual starts (requirement 21.2).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "TapSpendApp/**"
+      - "TapSpendTests/**"
+      - "TapSpendUITests/**"
+      - "Sources/**"
+      - "Package.swift"
+      - "Package.resolved"
+      - "project.yml"
+      - "Config/**"
+      - "scripts/ci/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  XCODEGEN_VERSION: "2.49.1"
+  # SHA-256 of https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+  XCODEGEN_SHA256: "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b"
+
+jobs:
+  ios:
+    name: build, test and package (Xcode 27)
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Show Xcode and simulators
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      - name: Install XcodeGen (checksum verified)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          echo "${XCODEGEN_SHA256}  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Generate the Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Unit and UI tests in the iOS Simulator
+        run: |
+          mkdir -p build
+          UDID="$(scripts/ci/pick-simulator.sh)"
+          set -o pipefail
+          xcodebuild test \
+            -project TapSpend.xcodeproj \
+            -scheme TapSpend \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO | tee build/xcodebuild-test.log | tail -n 60
+
+      - name: Export test attachments (screenshots)
+        if: always()
+        run: |
+          mkdir -p build/screenshots
+          if [ -d build/TestResults.xcresult ]; then
+            xcrun xcresulttool export attachments \
+              --path build/TestResults.xcresult \
+              --output-path build/screenshots || echo "No attachments exported"
+          fi
+
+      - name: Build the unsigned device app
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project TapSpend.xcodeproj \
+            -scheme TapSpend \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedDevice \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" | tail -n 40
+
+      - name: Package TapSpend-unsigned.ipa
+        run: |
+          scripts/ci/package-ipa.sh \
+            build/DerivedDevice/Build/Products/Release-iphoneos/TapSpend.app \
+            build/artifacts
+
+      - name: Zip the Simulator build
+        run: |
+          app="$(find build/DerivedData/Build/Products -maxdepth 2 -name TapSpend.app -path '*iphonesimulator*' | head -1)"
+          if [ -n "$app" ]; then
+            ditto -c -k --keepParent "$app" build/artifacts/TapSpend-simulator.zip
+          else
+            echo "No Simulator app found"
+          fi
+
+      # actions/upload-artifact v7.0.2
+      - name: Upload the unsigned device build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tapspend-unsigned-ipa
+          path: |
+            build/artifacts/TapSpend-unsigned.ipa
+            build/artifacts/TapSpend-unsigned.ipa.sha256
+            build/artifacts/build-info.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload the Simulator build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tapspend-simulator
+          path: build/artifacts/TapSpend-simulator.zip
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Upload test results and screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tapspend-test-results
+          path: |
+            build/TestResults.xcresult
+            build/screenshots
+            build/xcodebuild-test.log
+          if-no-files-found: warn
+          retention-days: 14
