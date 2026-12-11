@@ -62,7 +62,7 @@ final class PersistenceController: @unchecked Sendable {
         }
 
         container.viewContext.automaticallyMergesChangesFromParent = true
-        container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
+        container.viewContext.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
 
         try await StoreSeeder.seedAndRepair(in: self, preferences: preferences, now: now)
     }
@@ -70,7 +70,7 @@ final class PersistenceController: @unchecked Sendable {
     /// A fresh background context configured the way every command uses it.
     func newCommandContext() -> NSManagedObjectContext {
         let context = container.newBackgroundContext()
-        context.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
+        context.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
         context.undoManager = nil
         return context
     }
