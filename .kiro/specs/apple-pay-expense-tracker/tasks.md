@@ -98,7 +98,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate valid states and command sequences for at least 500 iterations and verify size, uniqueness, active membership, order preservation, archive cleanup and unchanged rejected state.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.6, 3.7, 4.4, 4.6_
 
-  - [ ] 3.6 Write property test for Property 3: Quick-category resolution (PBT)
+  - [x] 3.6 Write property test for Property 3: Quick-category resolution (PBT)
     Generate default sets, card overrides and optional card IDs for at least 100 iterations and verify exact override or fallback selection and ordering.
     - _Requirements: 4.1, 4.2, 4.3_
 
