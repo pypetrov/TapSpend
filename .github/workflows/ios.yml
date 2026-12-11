@@ -11,6 +11,7 @@ on:
       - "TapSpendTests/**"
       - "TapSpendUITests/**"
       - "Sources/**"
+      - "Tests/**"
       - "Package.swift"
       - "Package.resolved"
       - "project.yml"
@@ -46,6 +47,9 @@ jobs:
         run: |
           xcodebuild -version
           xcrun simctl list runtimes
+
+      - name: ExpenseCore tests with Xcode's Swift (requirement 18.3)
+        run: swift test
 
       - name: Install XcodeGen (checksum verified)
         run: |
