@@ -202,7 +202,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Add scene-ready route buffering, the Overview, Add and Settings destinations, modal and full-screen routing, app activation handling and the blocking retry screen for store-open failure.
     - _Requirements: 1.7, 9.4, 9.5, 12.7_
 
-  - [~] 6.2 Implement localized capture presentation and private diagnostics
+  - [x] 6.2 Implement localized capture presentation and private diagnostics
     Format valid and missing amount, merchant and card values consistently for intent dialogs and notifications, keep all text in the String Catalog, and redact financial values from `OSLog`.
     - _Requirements: 6.9, 9.2, 16.1, 17.4, 17.6_
 
