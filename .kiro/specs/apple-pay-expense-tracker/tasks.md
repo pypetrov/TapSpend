@@ -54,7 +54,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Cover every required concrete amount string, all required symbol mappings, repeated same-currency indicators, malformed text, 0/2/3 fraction-digit boundaries and EUR fallback.
     - _Requirements: 7.3, 7.6_
 
-  - [ ] 2.4 Write property test for Property 4: Amount parser round trip (PBT)
+  - [x] 2.4 Write property test for Property 4: Amount parser round trip (PBT)
     Generate supported currencies, positive scaled amounts and all Supported_Amount_Style variants for at least 500 iterations, then verify exact amount and currency round trips and default-currency behavior.
     - _Requirements: 7.1, 7.2, 7.4, 7.5, 7.10_
 
