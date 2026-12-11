@@ -58,7 +58,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate supported currencies, positive scaled amounts and all Supported_Amount_Style variants for at least 500 iterations, then verify exact amount and currency round trips and default-currency behavior.
     - _Requirements: 7.1, 7.2, 7.4, 7.5, 7.10_
 
-  - [ ] 2.5 Write property test for Property 5: Invalid amount rejection (PBT)
+  - [x] 2.5 Write property test for Property 5: Invalid amount rejection (PBT)
     Generate digit-free text, zero and negative representations and conflicting currency indicators for at least 100 iterations and verify that no `Money` is produced.
     - _Requirements: 7.7, 7.8, 7.9_
 
