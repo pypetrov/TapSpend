@@ -146,7 +146,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate expense collections and filter combinations for at least 500 iterations and compare membership, currency totals, breakdowns, counts, shares and conservation to the reference implementation.
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.11_
 
-  - [ ] 4.6 Write property test for Property 14: Insight bucket partition and ordering (PBT)
+  - [x] 4.6 Write property test for Property 14: Insight bucket partition and ordering (PBT)
     Generate periods and matching expenses for at least 500 iterations and verify granularity, exactly-one-bucket membership, total conservation and newest-first day groups.
     - _Requirements: 14.8, 14.9_
 
