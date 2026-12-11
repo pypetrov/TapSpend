@@ -82,7 +82,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Define stable IDs and metadata for all built-in categories, validate trimmed grapheme length and active-name uniqueness, normalize Wallet and merchant text, and match cards by an immutable canonical Wallet name.
     - _Requirements: 2.1, 2.3, 2.4, 8.1, 8.2, 8.3, 8.4, 8.6, 8.7_
 
-  - [ ] 3.2 Implement the Quick Set state machine and resolver
+  - [x] 3.2 Implement the Quick Set state machine and resolver
     Support add, remove, reorder, reset and archive commands; enforce 1–7 distinct active categories; protect the default set; delete empty card overrides; and resolve card-specific or default ordered categories.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
 
