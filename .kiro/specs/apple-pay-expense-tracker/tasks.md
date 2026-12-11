@@ -70,7 +70,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Cover absent profiles, malformed CMS/plist data, exact 48-hour and 24-hour boundaries, already-expired profiles and Simulator builds with no profile.
     - _Requirements: 19.6, 19.7, 19.9_
 
-  - [ ] 2.8 Write property test for Property 16: Signing-expiry threshold invariant (PBT)
+  - [x] 2.8 Write property test for Property 16: Signing-expiry threshold invariant (PBT)
     Generate profile expiration dates, wrapper bytes and clocks for at least 500 iterations and verify exact extraction plus hidden, visible and expired policy states.
     - _Requirements: 18.4, 19.6_
 
