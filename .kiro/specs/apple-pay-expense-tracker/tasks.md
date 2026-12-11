@@ -198,35 +198,35 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Establish the dependency container, app lifecycle, root navigation and the event-driven route from Shortcuts to a persisted pending expense, then validate it on the iPhone.
   - _Requirements: 5.3, 6.1, 9.1, 16.6_
 
-  - [ ] 6.1 Implement the app router, dependency container and root shell
+  - [x] 6.1 Implement the app router, dependency container and root shell
     Add scene-ready route buffering, the Overview, Add and Settings destinations, modal and full-screen routing, app activation handling and the blocking retry screen for store-open failure.
     - _Requirements: 1.7, 9.4, 9.5, 12.7_
 
-  - [ ] 6.2 Implement localized capture presentation and private diagnostics
+  - [~] 6.2 Implement localized capture presentation and private diagnostics
     Format valid and missing amount, merchant and card values consistently for intent dialogs and notifications, keep all text in the String Catalog, and redact financial values from `OSLog`.
     - _Requirements: 6.9, 9.2, 16.1, 17.4, 17.6_
 
-  - [ ] 6.3 Implement `LogApplePayPaymentIntent` and `CaptureCoordinator`
+  - [~] 6.3 Implement `LogApplePayPaymentIntent` and `CaptureCoordinator`
     Expose four optional text parameters, register the action in Shortcuts, persist through the repository, queue the picker route, use iOS 26 dynamic foreground continuation, fall back after denied or failed transitions, and return the localized amount and merchant dialog.
     - _Requirements: 5.3, 6.1, 6.2, 6.9, 9.1, 9.2, 9.3_
 
-  - [ ] 6.4 Implement local notifications, notification routing and pending badges
+  - [~] 6.4 Implement local notifications, notification routing and pending badges
     Request the approved authorization options, post one UUID-addressed fallback notification, route valid and stale responses, remove notifications after resolution and derive the app badge from the pending count.
     - _Requirements: 1.4, 9.2, 9.3, 9.4, 9.5, 9.6, 11.4_
 
-  - [ ] 6.5 Add App Intent, coordinator, router and notification integration tests
+  - [~] 6.5 Add App Intent, coordinator, router and notification integration tests
     Verify intent metadata and discovery, persistence-before-presentation ordering, already-foreground behavior, denied and throwing continuation, notification denial, stale IDs, notification cleanup and badge updates.
     - _Requirements: 5.3, 6.1, 6.2, 6.9, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 11.4_
 
-  - [ ] 6.6 Checkpoint: run an injected capture smoke test in CI
+  - [~] 6.6 Checkpoint: run an injected capture smoke test in CI
     In the macOS CI job, invoke the capture coordinator with representative Wallet fields in the Simulator, confirm durable pending data and correct picker or fallback routing, and rerun the iOS unit suite.
     - _Requirements: 6.2, 6.4, 8.1, 9.1, 9.2_
 
-  - [ ] 6.7 Implement and test the development-time iPhone installer
+  - [~] 6.7 Implement and test the development-time iPhone installer
     Add `scripts/install-on-iphone.sh` with local-IPA and GitHub-artifact modes. Verify the IPA bundle ID, checksum, one unlocked/trusted iOS 26+ device, usbmuxd, pinned xtool 1.24.0 and saved authentication; never accept credentials as arguments; explain exact recovery for missing device or login; then sign and install over USB under a stable effective bundle ID. Add injected-probe shell tests for every preflight failure.
     - _Requirements: 19.2, 19.3, 19.4, 19.5, 21.1_
 
-  - [ ] 6.8 Validate USB installation, data retention and the Wallet automation early
+  - [~] 6.8 Validate USB installation, data retention and the Wallet automation early
     Download the CI artifact, install it over the original Apple cable, create a sentinel manual expense, install a second build with the same xtool login, and confirm that the sentinel remains. Then create Transaction automations for available UBB, DSK and Revolut cards, make small payments, verify pending capture and picker or notification routing, and add the observed Wallet field formats as parser regressions.
     - _Requirements: 5.1, 6.1, 6.4, 8.1, 9.1, 9.2, 19.2, 19.3_
 
@@ -234,31 +234,31 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Implement the persistent first-run flow and native management screens without an account or non-Apple runtime dependency.
   - _Requirements: 1.1, 1.2, 5.1, 16.5_
 
-  - [ ] 7.1 Implement the resumable onboarding state machine and screens
+  - [~] 7.1 Implement the resumable onboarding state machine and screens
     Present the privacy, quick-category, notification-permission, automation-guide and App Lock steps in order; save each completion; handle denied notifications; and route completed users to Home.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8_
 
-  - [ ] 7.2 Implement the reusable Automation Guide and setup state
+  - [~] 7.2 Implement the reusable Automation Guide and setup state
     Show exact Transaction automation, card selection, Run Immediately and field-mapping instructions; open Shortcuts; reuse the guide from Settings; show the pre-capture Home reminder; and display the latest automated capture timestamp.
     - _Requirements: 5.1, 5.2, 5.4, 5.5, 5.6_
 
-  - [ ] 7.3 Implement category management UI
+  - [~] 7.3 Implement category management UI
     List active and archived built-in and custom categories, add and edit validated name, symbol and color values, archive and restore with quick-set protection, and show category changes on historical expenses immediately.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.6, 3.7_
 
-  - [ ] 7.4 Implement default and per-card Quick Category editors
+  - [~] 7.4 Implement default and per-card Quick Category editors
     Provide selection, the 1–7 limits, drag ordering, validation messages, card override creation and reset, and default fallback previews.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
 
-  - [ ] 7.5 Implement card and currency settings
+  - [~] 7.5 Implement card and currency settings
     Add manual card registration, an immutable Wallet matching name with editable display name and color, duplicate-name validation, the EUR default and non-retroactive default-currency changes.
     - _Requirements: 8.4, 8.5, 8.6, 8.7, 17.1, 17.2, 17.3_
 
-  - [ ] 7.6 Add onboarding and settings integration and UI tests
+  - [~] 7.6 Add onboarding and settings integration and UI tests
     Test each persisted resume point, denied-permission continuation, no-account operation, guide reuse and Shortcuts URL, reminder lifecycle, category validation and archive behavior, quick-set editing, card matching fields and currency preservation.
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 2.3, 2.6, 3.2, 3.3, 4.5, 5.2, 5.4, 5.6, 8.7, 17.2, 17.3_
 
-  - [ ] 7.7 Checkpoint: validate first-run and configuration flows
+  - [~] 7.7 Checkpoint: validate first-run and configuration flows
     Run the onboarding and settings UI suite in CI from a clean store and from multiple partial states, then review the exported Dynamic Type and dark-mode screenshots.
     - _Requirements: 1.1, 1.7, 1.8, 5.1_
 
@@ -266,35 +266,35 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Implement the focused one-tap payment experience and every recovery path over the shared repository.
   - _Requirements: 10.1, 11.1, 12.1_
 
-  - [ ] 8.1 Implement the Category Picker view model
+  - [~] 8.1 Implement the Category Picker view model
     Project the formatted amount, merchant and card; resolve ordered card or default quick categories; add exactly-once suggestions; expose missing-card and missing-amount controls and the duplicate state; and keep category mutation behind an explicit choose command.
     - _Requirements: 4.1, 4.2, 4.3, 10.1, 10.2, 10.3, 10.7, 10.8, 10.9, 10.15, 10.16_
 
-  - [ ] 8.2 Implement the native full-screen Category Picker UI
+  - [~] 8.2 Implement the native full-screen Category Picker UI
     Build the large payment header, colored card capsule, adaptive 1–7 tile grid, Suggested badge, More Categories list, validation and duplicate warning with SwiftUI, SF Symbols and native materials.
     - _Requirements: 9.7, 10.1, 10.2, 10.3, 10.8, 10.10, 10.15, 10.16_
 
-  - [ ] 8.3 Implement one-tap assignment completion
+  - [~] 8.3 Implement one-tap assignment completion
     Persist the selected category, update `categorizedAt`, emit haptic confirmation, close the picker, remove its notification and refresh the pending badge and observed insights.
     - _Requirements: 10.4, 10.5, 10.6, 12.7_
 
-  - [ ] 8.4 Implement Skip, Discard and five-second Undo
+  - [~] 8.4 Implement Skip, Discard and five-second Undo
     Keep skipped expenses pending, delete on explicit discard, present an injected-clock Undo action for exactly five seconds, restore original values when invoked and remove notifications at the correct transition.
     - _Requirements: 9.6, 10.11, 10.12, 10.13, 10.14_
 
-  - [ ] 8.5 Implement the Pending Inbox and Home pending recovery
+  - [~] 8.5 Implement the Pending Inbox and Home pending recovery
     Show the pending count banner, list every pending expense oldest first, route a selection to the correct picker and keep the badge consistent.
     - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
-  - [ ] 8.6 Implement manual expense creation and editing
+  - [~] 8.6 Implement manual expense creation and editing
     Add locale-aware amount input; currency, category, date, card, merchant and note fields; current-date and default-currency defaults; required validation; save, edit and delete confirmations; and live repository updates.
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 17.2, 17.4_
 
-  - [ ] 8.7 Add picker, pending and manual editor integration and UI tests
+  - [~] 8.7 Add picker, pending and manual editor integration and UI tests
     Test card and default sets, suggested category placement, explicit-only assignment, missing fields, haptic invocation, close routing, Skip, Discard and Undo boundaries, the duplicate warning, pending order and navigation, and all manual validation and CRUD paths.
     - _Requirements: 9.6, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11, 10.12, 10.13, 10.14, 10.15, 10.16, 11.1, 11.2, 11.3, 11.4, 12.1, 12.3, 12.4, 12.5, 12.6, 12.7_
 
-  - [ ] 8.8 Checkpoint: validate the complete capture-to-category recovery path
+  - [~] 8.8 Checkpoint: validate the complete capture-to-category recovery path
     In CI, exercise injected valid, invalid, duplicate and missing-card captures through the picker, Skip, Pending Inbox, category assignment, Discard and Undo and the manual fallback, and rerun all affected tests.
     - _Requirements: 6.4, 6.5, 6.6, 6.7, 10.4, 10.11, 10.14, 11.3, 12.1_
 
@@ -302,35 +302,35 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Connect ExpenseCore projections to native filters, charts, breakdowns and editable history.
   - _Requirements: 13.1, 14.1, 14.13_
 
-  - [ ] 9.1 Implement period, card and category filter controls
+  - [~] 9.1 Implement period, card and category filter controls
     Provide all named and custom periods, keep the previous period after reversed custom dates, and apply all-or-one card and category selections.
     - _Requirements: 13.1, 13.9, 14.1, 14.2, 14.13_
 
-  - [ ] 9.2 Implement per-currency totals and category and card breakdowns
+  - [~] 9.2 Implement per-currency totals and category and card breakdowns
     Render exact aggregate results, shares and counts, Uncategorized and Unknown card rows, deterministic descending order and a separate section for every currency.
     - _Requirements: 14.3, 14.4, 14.5, 14.6, 14.7, 14.11_
 
-  - [ ] 9.3 Implement charts, grouped history, detail routing and the empty state
+  - [~] 9.3 Implement charts, grouped history, detail routing and the empty state
     Use Swift Charts for daily and monthly buckets, list matching expenses by newest day, open a selected expense in the editor and show an Add Expense action when no expense matches.
     - _Requirements: 14.8, 14.9, 14.10, 14.12_
 
-  - [ ] 9.4 Connect live observation and launch defaults
+  - [~] 9.4 Connect live observation and launch defaults
     Select This month, all cards and all categories on launch, and recompute the snapshot after capture, assignment, edit, delete or restore without restarting the app.
     - _Requirements: 12.7, 14.13_
 
-  - [ ] 9.5 Add Overview integration and UI tests
+  - [~] 9.5 Add Overview integration and UI tests
     Cover every filter, boundary dates, amountless pending exclusion, Uncategorized and Unknown grouping, multi-currency separation, chart granularity, ordering, the empty state, the editing route and live updates.
     - _Requirements: 13.9, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 14.10, 14.11, 14.12, 14.13_
 
-  - [ ] 9.6 Checkpoint: validate the complete local-first user journey
+  - [~] 9.6 Checkpoint: validate the complete local-first user journey
     Run Simulator UI tests in CI from onboarding through automated and manual expense creation, categorization, filtering, editing and deletion, and verify that insights update without relaunch.
     - _Requirements: 1.7, 10.4, 12.7, 14.10, 14.13_
 
-  - [ ] 9.7 Integrate signing-expiry status, Home reminder and local notification
+  - [~] 9.7 Integrate signing-expiry status, Home reminder and local notification
     Read `embedded.mobileprovision` on activation, hide all expiry UI when unavailable, show remaining signing time on Home inside 48 hours, display the date in Settings, and replace one `signing-expiry` local notification scheduled 24 hours before expiration or immediately when already inside that window.
     - _Requirements: 19.6, 19.7, 19.8, 19.9_
 
-  - [ ] 9.8 Add signing-expiry UI and notification integration tests
+  - [~] 9.8 Add signing-expiry UI and notification integration tests
     Inject profiles and clocks to verify hidden, 48-hour, 24-hour and expired states; exact Settings formatting; single-notification replacement; and no expiry UI in unsigned Simulator builds.
     - _Requirements: 19.6, 19.7, 19.8, 19.9_
 
@@ -338,15 +338,15 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Add an injectable LocalAuthentication adapter and lock state machine that never blocks background capture.
   - _Requirements: 15.1, 15.2, 16.6_
 
-  - [ ] 10.1 Implement App Lock availability, settings and foreground authentication
+  - [~] 10.1 Implement App Lock availability, settings and foreground authentication
     Keep the lock disabled by default, authenticate with device-owner authentication on every foreground transition, offer Retry after cancellation or failure, and disable the setting with an explanation when no device passcode exists.
     - _Requirements: 15.1, 15.2, 15.6, 15.7_
 
-  - [ ] 10.2 Implement the privacy cover and the recent-capture picker-only session
+  - [~] 10.2 Implement the privacy cover and the recent-capture picker-only session
     Cover inactive and background snapshots, allow only the picker for a pending expense captured within ten minutes, end that limited session on navigation and require authentication before any other content.
     - _Requirements: 15.3, 15.4, 15.5_
 
-  - [ ] 10.3 Add App Lock lifecycle and edge-case tests
+  - [~] 10.3 Add App Lock lifecycle and edge-case tests
     Inject supported, unavailable, success, failure and cancellation results; test every scene transition, the exact ten-minute boundary, picker departure and uninterrupted locked-device capture persistence.
     - _Requirements: 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 16.7_
 
@@ -354,23 +354,23 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Complete release-quality code and test work while keeping App Store submission out of scope.
   - _Requirements: 9.7, 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.8, 21.1_
 
-  - [ ] 11.1 Enforce privacy, entitlement, repository and resource-use constraints
+  - [~] 11.1 Enforce privacy, entitlement, repository and resource-use constraints
     Audit linked packages and frameworks, the privacy manifest, Info.plist, entitlements, background modes, network clients and tracked files; confirm free-Apple-ID signing; verify private `OSLog` interpolation; and run the repository safety guard, immutable-pin checks and forbidden-fixture tests in CI.
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.8, 21.1, 21.3, 21.4, 21.5, 21.6_
 
-  - [ ] 11.2 Complete native visual and accessibility polish
+  - [~] 11.2 Complete native visual and accessibility polish
     Apply consistent materials, spacing, semantic colors and SF Symbols; add VoiceOver labels and ordering, Dynamic Type layouts, Reduce Motion behavior, dark mode and minimum hit targets on every screen.
     - _Requirements: 1.1, 9.7, 10.1, 14.8, 17.6_
 
-  - [ ] 11.3 Add the deterministic screenshot tour UI test
+  - [~] 11.3 Add the deterministic screenshot tour UI test
     Launch with fixed `-demoData`, visit every screen in light and dark mode at default and large Dynamic Type, attach named screenshots for CI export, and verify that reruns use no personal or random data.
     - _Requirements: 1.1, 10.1, 14.4, 14.8, 21.5_
 
-  - [ ] 11.4 Complete the full UI regression suite
+  - [~] 11.4 Complete the full UI regression suite
     Cover onboarding, settings, automation guidance, injected capture, fallback notification routing, category selection, the Pending Inbox, manual CRUD, insights and App Lock with deterministic launch fixtures.
     - _Requirements: 1.1, 5.1, 9.4, 10.4, 11.3, 12.1, 14.10, 15.2_
 
-  - [ ] 11.5 Validate the complete app and signing reminders on the iPhone
+  - [~] 11.5 Validate the complete app and signing reminders on the iPhone
     On iOS 26 or later, verify mapped fields and one-tap categorization with real payments, locked-device fallback after first unlock, the one-second picker target, Face ID, stable data after reinstall, readable Signing_Expiry and the 48/24-hour reminder states; check idle activity with `idevicesyslog`.
     - _Requirements: 5.1, 6.4, 8.1, 9.1, 9.2, 9.7, 10.4, 15.2, 16.6, 16.7, 19.3, 19.6, 19.7, 19.8_
 
@@ -378,7 +378,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Translate the String Catalog, automation instructions, intent dialogs, notification text, validation messages and accessibility labels into Bulgarian, then run localization completeness and truncation checks.
     - _Requirements: 17.6_
 
-  - [ ] 11.7 Pre-cleanup checkpoint: run all required product and repository validation
+  - [~] 11.7 Pre-cleanup checkpoint: run all required product and repository validation
     Run every required property, unit, integration and UI test; build all cross-platform targets on Ubuntu and TapSpend in macOS CI; verify no unapproved runtime dependency, entitlement, permission, secret or personal artifact; and resolve every required check before preparing cleanup.
     - _Requirements: 9.7, 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.8, 17.6, 18.2, 18.3, 21.1, 21.3, 21.4, 21.5, 21.6_
 
@@ -386,23 +386,23 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Preserve the minimum weekly USB reinstall capability, then safely remove only the development items added for TapSpend.
   - _Requirements: 19.10, 20.4, 20.5, 20.6, 20.8_
 
-  - [ ] 12.1 Implement and run Install Kit preparation
+  - [~] 12.1 Implement and run Install Kit preparation
     Add `scripts/prepare-install-kit.sh`; verify the pinned xtool AppImage checksum and latest tested IPA checksum; copy xtool, the local-only installer, IPA, build metadata and instructions atomically into ignored `install-kit/`; include no credential; and fail without every required component.
     - _Requirements: 19.10, 20.5, 20.8, 21.1_
 
-  - [ ] 12.2 Implement the dry-run-first cleanup script
+  - [~] 12.2 Implement the dry-run-first cleanup script
     Add `scripts/dev-cleanup.sh` using the compiled cleanup plan. Default to no-change output; require `--apply` plus typed confirmation; verify the Install Kit first; simulate APT removals and skip unsafe dependency cascades; remove only project-added/removable Swift toolchains, swiftly/profile block, Swift APT libraries, SwiftPM caches and project build output; explicitly preserve GitHub CLI/login, VS Code/Swift extension, libimobiledevice utilities, xtool/login and usbmuxd; and report removed, skipped and failed items.
     - _Requirements: 20.4, 20.5, 20.6, 20.7, 20.8, 20.9_
 
-  - [ ] 12.3 Add sandboxed setup and cleanup integration tests
+  - [~] 12.3 Add sandboxed setup and cleanup integration tests
     Run setup and cleanup against temporary fake home, package-manager and command adapters; verify manifest origin/retention completeness, no emulator installation, default dry run, every incomplete-kit case, Swift-only removal selection, unsafe-APT refusal, preservation of GitHub/editor/iPhone tooling and complete success/failure reports.
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9_
 
-  - [ ] 12.4 Validate the standalone Install Kit before cleanup
+  - [~] 12.4 Validate the standalone Install Kit before cleanup
     Use an isolated `PATH` without Swift or GitHub CLI to run the retained installer preflight without contacting GitHub, then connect the iPhone and reinstall the local IPA through Apple's signing service; confirm the same effective bundle identity and preserved sentinel expense.
     - _Requirements: 19.3, 19.10, 20.5_
 
-  - [ ] 12.5 Final checkpoint: apply cleanup with explicit user confirmation
+  - [~] 12.5 Final checkpoint: apply cleanup with explicit user confirmation
     Present the real cleanup dry run and risk summary, wait for explicit confirmation, run `dev-cleanup.sh --apply`, verify Swift/compiler, Swift-specific libraries/caches and build output are gone, verify source/Git/spec/history, GitHub CLI/login, VS Code/Swift extension, libimobiledevice utilities, usbmuxd, xtool/login and Install Kit remain, and perform one final USB reinstall from the kit.
     - _Requirements: 19.10, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9_
 
