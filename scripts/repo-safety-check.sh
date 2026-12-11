@@ -26,7 +26,11 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-if ! git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+# Containers often run Git as a different user than the checkout's owner. Trust this
+# one directory on the command line instead of relying on global configuration.
+git_in_root() { git -c "safe.directory=$ROOT" -C "$ROOT" "$@"; }
+
+if ! git_in_root rev-parse --git-dir >/dev/null 2>&1; then
   echo "error: $ROOT is not a Git repository" >&2
   exit 2
 fi
@@ -37,7 +41,7 @@ violation() { # path reason
   violations=$((violations + 1))
 }
 
-mapfile -d '' tracked < <(git -C "$ROOT" ls-files -z)
+mapfile -d '' tracked < <(git_in_root ls-files -z)
 
 # --- 1. Forbidden file names and locations -----------------------------------------
 name_rules=(
