@@ -46,11 +46,11 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Add immutable `Sendable` values for currency, money, expenses, cards, categories, quick sets and capture sources; add the checked-in ISO 4217 metadata table, symbol mappings, fraction digits, EUR default, canonical non-exponent `DecimalCodec`, and `MoneyFormatter` that never changes stored values.
     - _Requirements: 6.3, 7.3, 17.1, 17.4, 17.5, 18.4_
 
-  - [ ] 2.2 Implement the Amount Parser
+  - [x] 2.2 Implement the Amount Parser
     Detect symbols (longest match first) and ISO codes, resolve the default currency, apply the decimal and grouping separator rules, parse exact positive decimals, return typed failures and reject residual invalid text.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.7, 7.8, 7.9, 7.10_
 
-  - [ ] 2.3 Add parser example and boundary tests
+  - [x] 2.3 Add parser example and boundary tests
     Cover every required concrete amount string, all required symbol mappings, repeated same-currency indicators, malformed text, 0/2/3 fraction-digit boundaries and EUR fallback.
     - _Requirements: 7.3, 7.6_
 
