@@ -66,7 +66,7 @@ struct CLITests {
         #expect(blocked.out.isEmpty)
 
         for name in ["xtool", "TapSpend-unsigned.ipa", "install-on-iphone.sh"] {
-            FileManager.default.createFile(atPath: emptyKit.appendingPathComponent(name).path, contents: Data())
+            #expect(FileManager.default.createFile(atPath: emptyKit.appendingPathComponent(name).path, contents: Data()))
         }
         let ok = run(["plan", path, "--kit", emptyKit.path, "--porcelain"])
         #expect(ok.status == 0)

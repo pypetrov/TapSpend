@@ -10,27 +10,27 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Create the project-local structure, the Swift package, the XcodeGen project definition and the GitHub Actions workflows.
   - _Requirements: 16.5, 16.8, 18.1_
 
-  - [ ] 1.1 Create the Swift packages, Git exclusions and toolchain check
+  - [x] 1.1 Create the Swift packages, Git exclusions and toolchain check
     Preserve the existing `main` branch and `origin`; add a `.gitignore` covering SwiftPM/Xcode output, generated projects, credentials, provisioning files, device builds, `.dev-env`, `install-kit` and personal data; add `Package.swift` with `ExpenseCore`, development-only `DevEnvironmentCore`, the `dev-environment` executable and tests; pin `swift-property-based` exactly to `2.1.0`; add `.swift-version`; and add a non-mutating toolchain check.
     - _Requirements: 16.5, 18.1, 18.2, 20.2, 21.1_
 
-  - [ ] 1.2 Define the iOS project with XcodeGen
+  - [x] 1.2 Define the iOS project with XcodeGen
     Add `project.yml` for the TapSpend app, unit-test and UI-test targets with an iOS 26 deployment target, Swift 6 language mode, the local `ExpenseCore` package and App Intents metadata processing, plus `Config/Signing.xcconfig` holding the `com.ppetrov.tapspend` bundle identifier; declare no entitlements, capabilities or background modes.
     - _Requirements: 5.3, 16.3, 16.5, 16.8, 18.3_
 
-  - [ ] 1.3 Add baseline application resources and privacy configuration
+  - [x] 1.3 Add baseline application resources and privacy configuration
     Create the asset catalog with an app icon placeholder, launch configuration, `Localizable.xcstrings`, `PrivacyInfo.xcprivacy`, a `UserDefaults` preference wrapper and Info.plist entries including `NSFaceIDUsageDescription`, while omitting analytics, tracking, background modes and unrelated permission keys.
     - _Requirements: 15.2, 16.1, 16.2, 16.3, 16.4, 17.6_
 
-  - [ ] 1.4 Add hardened GitHub Actions workflows
+  - [x] 1.4 Add hardened GitHub Actions workflows
     Add `core.yml` for the full cross-platform Swift test suite and `ios.yml` on `xcode-27` for pinned XcodeGen generation, Simulator unit/UI tests, screenshot export and an unsigned device IPA artifact. Trigger only on pushes to `main` and manual runs, use path filters, pin every third-party action to a full commit SHA, verify downloaded tool checksums, use deterministic fixtures and reference no repository secret.
     - _Requirements: 18.2, 18.3, 19.1, 21.2, 21.3, 21.5, 21.6_
 
-  - [ ] 1.5 Implement the development environment manifest, planner and setup script
+  - [x] 1.5 Implement the development environment manifest, planner and setup script
     Implement `DevEnvironmentCore` manifest models and cleanup planning, compile the helper to `.dev-env/bin`, and add idempotent `scripts/dev-setup.sh`. Record origin and retention for every item: Swiftly 1.2.0 and Swift 6.4.3 as project-added/removable, usbmuxd as pre-existing/protected, and GitHub CLI/login, VS Code/Swift extension, libimobiledevice utilities and xtool/login as protected regardless of origin. Verify user-space download checksums, print the explicit sudo command for missing APT packages, and install no local simulator, emulator or VM.
     - _Requirements: 20.1, 20.2, 20.3, 20.7, 20.8_
 
-  - [ ] 1.6 Write property test for Property 17: Cleanup selection and preservation invariant (PBT)
+  - [x] 1.6 Write property test for Property 17: Cleanup selection and preservation invariant (PBT)
     Generate mixed origin/retention manifests and complete Install Kit states for at least 500 iterations and verify that every project-added/removable item is selected while every pre-existing or protected item—including GitHub, editor and iPhone tooling—is excluded.
     - _Requirements: 20.2, 20.6, 20.8_
 
