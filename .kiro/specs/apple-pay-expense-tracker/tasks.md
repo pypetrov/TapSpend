@@ -106,7 +106,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate case, whitespace and diacritic variants for at least 500 iterations and verify equivalence, idempotence and canonical card uniqueness.
     - _Requirements: 8.3, 8.7_
 
-  - [ ] 3.8 Write property test for Property 7: Duplicate predicate equivalence (PBT)
+  - [x] 3.8 Write property test for Property 7: Duplicate predicate equivalence (PBT)
     Generate capture pairs and time offsets around the 60-second boundary for at least 500 iterations and compare the detector to the specified reference predicate.
     - _Requirements: 6.8_
 
