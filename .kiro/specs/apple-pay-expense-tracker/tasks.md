@@ -38,7 +38,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Add `scripts/repo-safety-check.sh` and CI tests that scan tracked paths, workflow expressions and fixtures; fail with the exact offending path for credentials, certificates, provisioning profiles, IPA/app archives, local manifests, Install Kit contents, databases, personal data, unpinned actions, unverified downloads or repository-secret references.
     - _Requirements: 21.1, 21.3, 21.4, 21.5, 21.6_
 
-- [ ] 2. Implement the ExpenseCore monetary domain
+- [x] 2. Implement the ExpenseCore monetary domain
   Add immutable `Sendable` domain values, exact money handling and the amount parser.
   - _Requirements: 6.3, 17.4, 18.4_
 
@@ -74,7 +74,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Generate profile expiration dates, wrapper bytes and clocks for at least 500 iterations and verify exact extraction plus hidden, visible and expired policy states.
     - _Requirements: 18.4, 19.6_
 
-- [ ] 3. Implement ExpenseCore normalization and categorization policies
+- [x] 3. Implement ExpenseCore normalization and categorization policies
   Add the pure policy layer used by capture, repositories and view models so platform code cannot duplicate business rules.
   - _Requirements: 2.3, 3.1, 4.1, 6.8, 8.3, 10.7, 11.2, 18.4_
 
