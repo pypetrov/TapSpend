@@ -20,7 +20,7 @@ final class AppSession {
 
     /// The one session of this process. The scene and the Shortcuts intent both use it, so the
     /// store is opened exactly once however the process was launched.
-    static let shared = AppSession(bootstrapper: AppBootstrapper(opener: { try await AppDependencies.openLive() }))
+    static let shared = AppSession(router: AppRouter(), bootstrapper: AppBootstrapper(opener: { try await AppDependencies.openLive() }))
 
     /// The repository for work that may start before any screen exists (the capture intent).
     /// Opens the store if needed and shares an attempt that is already running. Throws

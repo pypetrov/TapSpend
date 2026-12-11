@@ -206,7 +206,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Format valid and missing amount, merchant and card values consistently for intent dialogs and notifications, keep all text in the String Catalog, and redact financial values from `OSLog`.
     - _Requirements: 6.9, 9.2, 16.1, 17.4, 17.6_
 
-  - [~] 6.3 Implement `LogApplePayPaymentIntent` and `CaptureCoordinator`
+  - [-] 6.3 Implement `LogApplePayPaymentIntent` and `CaptureCoordinator`
     Expose four optional text parameters, register the action in Shortcuts, persist through the repository, queue the picker route, use iOS 26 dynamic foreground continuation, fall back after denied or failed transitions, and return the localized amount and merchant dialog.
     - _Requirements: 5.3, 6.1, 6.2, 6.9, 9.1, 9.2, 9.3_
 
