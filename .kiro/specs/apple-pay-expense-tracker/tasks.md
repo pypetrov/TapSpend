@@ -6,7 +6,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
 
 ## Tasks
 
-- [ ] 1. Scaffold the project, build definitions and CI
+- [x] 1. Scaffold the project, build definitions and CI
   Create the project-local structure, the Swift package, the XcodeGen project definition and the GitHub Actions workflows.
   - _Requirements: 16.5, 16.8, 18.1_
 
