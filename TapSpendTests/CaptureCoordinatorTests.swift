@@ -9,8 +9,6 @@ private actor Journal {
     func add(_ entry: String) { entries.append(entry) }
 }
 
-private struct Boom: Error {}
-
 /// A real repository that reports when `capture` has returned.
 private struct RecordingRepository: ExpenseRepository {
     let base: CoreDataRepository
@@ -33,16 +31,16 @@ private struct RecordingRepository: ExpenseRepository {
 
 /// A repository whose capture always fails.
 private struct FailingRepository: ExpenseRepository {
-    func capture(_ input: CapturedPaymentInput, at date: Date, defaultCurrency: CurrencyCode) async throws -> CaptureReceipt { throw Boom() }
+    func capture(_ input: CapturedPaymentInput, at date: Date, defaultCurrency: CurrencyCode) async throws -> CaptureReceipt { throw TestFailure() }
     func expense(id: UUID) async throws -> ExpenseSnapshot? { nil }
     func query(_ query: ExpenseQuery) async throws -> [ExpenseSnapshot] { [] }
     func pending() async throws -> [ExpenseSnapshot] { [] }
-    func saveManual(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot { throw Boom() }
-    func update(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot { throw Boom() }
-    func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws { throw Boom() }
-    func delete(id: UUID) async throws { throw Boom() }
-    func discard(id: UUID) async throws -> ExpenseSnapshot { throw Boom() }
-    func restore(_ snapshot: ExpenseSnapshot) async throws { throw Boom() }
+    func saveManual(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot { throw TestFailure() }
+    func update(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot { throw TestFailure() }
+    func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws { throw TestFailure() }
+    func delete(id: UUID) async throws { throw TestFailure() }
+    func discard(id: UUID) async throws -> ExpenseSnapshot { throw TestFailure() }
+    func restore(_ snapshot: ExpenseSnapshot) async throws { throw TestFailure() }
 }
 
 /// Records routes, and whether the payment was already stored when the route arrived.
@@ -156,7 +154,7 @@ struct CaptureCoordinatorTests {
     }
 
     @Test func deniedContinuationFallsBackToNotificationForTheSameExpense() async throws {
-        let rig = try await makeRig(state: .canContinue, continuation: { _ in throw Boom() })
+        let rig = try await makeRig(state: .canContinue, continuation: { _ in throw TestFailure() })
         defer { TestStore.destroy(rig.controller) }
         let outcome = try await rig.coordinator.capture(lidl)
         #expect(await rig.journal.entries == ["persisted", "route", "continue", "notify:\(outcome.expenseID.uuidString)"])
@@ -175,7 +173,7 @@ struct CaptureCoordinatorTests {
     }
 
     @Test func notificationFailureStillKeepsAndReportsTheCapture() async throws {
-        let rig = try await makeRig(state: .unavailable, notifierFailure: Boom())
+        let rig = try await makeRig(state: .unavailable, notifierFailure: TestFailure())
         defer { TestStore.destroy(rig.controller) }
         let outcome = try await rig.coordinator.capture(lidl)
         #expect(outcome.delivery == .notificationFailed)

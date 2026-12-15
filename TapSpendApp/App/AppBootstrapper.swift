@@ -35,11 +35,20 @@ struct AppDependencies: Sendable {
         // A new controller for every attempt, so a failed open leaves no half-loaded stack behind.
         let controller = PersistenceController(storeURL: url)
         try await controller.load(preferences: preferences)
+        return assemble(controller: controller, preferences: preferences, center: SystemNotificationCenter())
+    }
+
+    /// Wires an opened store to a notification center. Every change goes through the wrapper, so
+    /// notifications and the badge follow it. Tests pass a fake center.
+    static func assemble(
+        controller: PersistenceController,
+        preferences: AppPreferences,
+        center: any NotificationCentering
+    ) -> AppDependencies {
         let base = CoreDataRepository(controller: controller, preferences: preferences)
-        let notifications = NotificationClient.live
-        let badge = PendingBadgeUpdater(center: notifications.center, pendingCount: { try await base.pending().count })
+        let notifications = NotificationClient(center: center)
+        let badge = PendingBadgeUpdater(center: center, pendingCount: { try await base.pending().count })
         return AppDependencies(
-            // Every change goes through the wrapper, so notifications and the badge follow it.
             repository: NotifyingRepository(base: base, notifications: notifications, badge: badge),
             preferences: preferences,
             controller: controller,

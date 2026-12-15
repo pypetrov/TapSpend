@@ -45,7 +45,7 @@ struct LogApplePayPaymentIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let coordinator = CaptureCoordinator.live(for: self)
+        let coordinator = IntentCoordinator.make(for: self)
         let outcome = try await coordinator.capture(input)
         return .result(dialog: IntentDialog(stringLiteral: CaptureText(outcome.presentation).dialog))
     }
@@ -63,25 +63,52 @@ struct TapSpendShortcuts: AppShortcutsProvider {
     }
 }
 
+/// Where the intent gets its coordinator. Production uses the process-wide session; tests
+/// override `factory` for the current task only, so they can run `perform()` on fakes in parallel.
+enum IntentCoordinator {
+    typealias Factory = @MainActor @Sendable (LogApplePayPaymentIntent) -> CaptureCoordinator
+
+    @TaskLocal static var factory: Factory = { CaptureCoordinator.live(for: $0) }
+
+    @MainActor
+    static func make(for intent: LogApplePayPaymentIntent) -> CaptureCoordinator {
+        factory(intent)
+    }
+}
+
 extension CaptureCoordinator {
     /// The coordinator wired to the process-wide session, so the intent uses the same store and
     /// router as the screens however the process was started.
     @MainActor
     static func live(for intent: LogApplePayPaymentIntent) -> CaptureCoordinator {
-        let session = AppSession.shared
-        return CaptureCoordinator(
-            repository: { try await session.repositoryWhenReady() },
-            router: session.router,
+        wired(
+            to: .shared,
+            notifier: NotificationClient.live,
             foregroundState: {
                 if UIApplication.shared.applicationState == .active { return .active }
                 return intent.systemContext.currentMode.canContinueInForeground ? .canContinue : .unavailable
             },
             // Ask without a repeat confirmation; a denial or failure throws and falls back.
-            continueInForeground: { try await intent.continueInForeground(alwaysConfirm: false) },
-            notifier: NotificationClient.live,
-            defaultCurrency: {
-                CurrencyCode(AppPreferences().defaultCurrencyCode) ?? .eur
-            }
+            continueInForeground: { try await intent.continueInForeground(alwaysConfirm: false) }
+        )
+    }
+
+    /// A coordinator that stores through `session`'s repository and routes through its router.
+    @MainActor
+    static func wired(
+        to session: AppSession,
+        notifier: any FallbackNotifying,
+        preferences: AppPreferences = AppPreferences(),
+        foregroundState: @escaping @MainActor () -> ForegroundState,
+        continueInForeground: @escaping @MainActor () async throws -> Void
+    ) -> CaptureCoordinator {
+        CaptureCoordinator(
+            repository: { try await session.repositoryWhenReady() },
+            router: session.router,
+            foregroundState: foregroundState,
+            continueInForeground: continueInForeground,
+            notifier: notifier,
+            defaultCurrency: { CurrencyCode(preferences.defaultCurrencyCode) ?? .eur }
         )
     }
 }
