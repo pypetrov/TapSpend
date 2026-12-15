@@ -214,7 +214,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Request the approved authorization options, post one UUID-addressed fallback notification, route valid and stale responses, remove notifications after resolution and derive the app badge from the pending count.
     - _Requirements: 1.4, 9.2, 9.3, 9.4, 9.5, 9.6, 11.4_
 
-  - [-] 6.5 Add App Intent, coordinator, router and notification integration tests
+  - [x] 6.5 Add App Intent, coordinator, router and notification integration tests
     Verify intent metadata and discovery, persistence-before-presentation ordering, already-foreground behavior, denied and throwing continuation, notification denial, stale IDs, notification cleanup and badge updates.
     - _Requirements: 5.3, 6.1, 6.2, 6.9, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 11.4_
 
