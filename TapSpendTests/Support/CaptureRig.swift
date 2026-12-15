@@ -105,11 +105,27 @@ final class CaptureRig {
     /// Any built-in category, for assigning a payment.
     var someCategoryID: UUID { CategoryCatalog.category(forKey: "food")!.id }
 
+    /// The route the app opens when the user taps `notification`.
+    func route(for notification: LocalNotificationRequest) -> AppRoute {
+        NotificationResponseRouting.route(
+            userInfo: notification.userInfo as [AnyHashable: Any], identifier: notification.identifier)
+    }
+
     /// What the user sees after tapping `notification`: the router opens the route the response maps to.
     func tap(_ notification: LocalNotificationRequest) async {
-        let route = NotificationResponseRouting.route(
-            userInfo: notification.userInfo as [AnyHashable: Any], identifier: notification.identifier)
-        await router.open(route)
+        await router.open(route(for: notification))
+    }
+
+    // MARK: Durability
+
+    /// Closes the store the way a process exit would, then opens the same SQLite file with a new
+    /// Core Data stack. What this repository returns is what the next app launch would find on disk.
+    func reopenStore() async throws -> CoreDataRepository {
+        let coordinator = controller.container.persistentStoreCoordinator
+        for store in coordinator.persistentStores { try coordinator.remove(store) }
+        let reopened = PersistenceController(storeURL: controller.storeURL)
+        try await reopened.load(preferences: preferences)
+        return CoreDataRepository(controller: reopened, preferences: preferences)
     }
 
     /// The notification currently delivered for the payment, if any.

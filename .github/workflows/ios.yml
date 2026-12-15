@@ -75,6 +75,11 @@ jobs:
             -resultBundlePath build/TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO | tee build/xcodebuild-test.log | tail -n 60
 
+      # Task 6.6: the injected Wallet-field capture test, run alone so its result is its own check
+      # in the run, in addition to the full suite above. Fails if the suite did not execute.
+      - name: Capture smoke test (Wallet fields, durable pending data, picker/fallback routing)
+        if: ${{ !cancelled() }}
+        run: scripts/ci/run-capture-smoke.sh
       - name: Export test attachments (screenshots)
         if: always()
         run: |
@@ -142,5 +147,7 @@ jobs:
             build/TestResults.xcresult
             build/screenshots
             build/xcodebuild-test.log
+            build/CaptureSmoke.xcresult
+            build/capture-smoke.log
           if-no-files-found: warn
           retention-days: 14

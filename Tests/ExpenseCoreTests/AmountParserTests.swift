@@ -116,6 +116,20 @@ struct AmountParserTests {
         #expect(parse(String(repeating: "9", count: 60)) == .failure(.tooLarge))
     }
 
+    // Wallet text can carry invisible direction marks and isolates around the amount.
+    @Test(arguments: [
+        "\u{200E}€12.50", "€12.50\u{200E}", "\u{200F}€12.50\u{200F}", "\u{2066}€12.50\u{2069}",
+        "\u{202A}€12.50\u{202C}", "\u{FEFF}€12.50", "€12\u{200B}.50",
+    ])
+    func invisibleFormattingCharactersAreIgnored(text: String) {
+        #expect(parse(text) == .success(Money(amount: dec("12.5"), currency: .eur)))
+    }
+    @Test func invisibleFormattingCharactersAroundBulgarianLevaAreIgnored() {
+        #expect(parse("\u{200F}12,50 лв.\u{200E}") == .success(Money(amount: dec("12.5"), currency: .bgn)))
+    }
+    @Test func textThatIsOnlyInvisibleCharactersHasNoDigits() {
+        #expect(parse("\u{200E}\u{2066}\u{2069}") == .failure(.noDigits))
+    }
     @Test func surroundingWhitespaceIsIgnored() {
         #expect(parse("  €12.50\n") == .success(Money(amount: dec("12.5"), currency: .eur)))
     }

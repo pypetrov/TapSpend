@@ -163,10 +163,13 @@ public struct AmountParser: Sendable {
 
     // MARK: - Text normalisation
 
-    /// NFC, and every Unicode space or apostrophe variant mapped to its plain form.
+    /// NFC, invisible formatting characters removed, and every Unicode space or apostrophe variant
+    /// mapped to its plain form. Wallet may wrap amounts in direction marks or isolates (for
+    /// example U+200E or U+2066...U+2069); they carry no meaning for the value.
     private static func normalize(_ text: String) -> String {
         var result = ""
         for scalar in text.precomposedStringWithCanonicalMapping.unicodeScalars {
+            if scalar.properties.generalCategory == .format { continue }
             switch scalar.value {
             case 0x00A0, 0x2000...0x200A, 0x202F, 0x205F, 0x3000, 0x0009: result += " "
             case 0x2019, 0x02BC, 0x2018: result += "'"
