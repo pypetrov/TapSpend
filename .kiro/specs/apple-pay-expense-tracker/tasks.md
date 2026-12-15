@@ -218,7 +218,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Verify intent metadata and discovery, persistence-before-presentation ordering, already-foreground behavior, denied and throwing continuation, notification denial, stale IDs, notification cleanup and badge updates.
     - _Requirements: 5.3, 6.1, 6.2, 6.9, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 11.4_
 
-  - [ ] 6.6 Checkpoint: run an injected capture smoke test in CI
+  - [x] 6.6 Checkpoint: run an injected capture smoke test in CI
     In the macOS CI job, invoke the capture coordinator with representative Wallet fields in the Simulator, confirm durable pending data and correct picker or fallback routing, and rerun the iOS unit suite.
     - _Requirements: 6.2, 6.4, 8.1, 9.1, 9.2_
 
