@@ -18,7 +18,6 @@ struct NotificationClient: FallbackNotifying {
     /// Does nothing when the user has not allowed notifications: the payment stays in the Pending
     /// Inbox and the badge/banner is the way back to it.
     func postPendingPaymentNotification(for expense: ExpenseSnapshot, presentation: CapturePresentation) async throws {
-        guard await center.permission().isAllowed else { return }
         let text = CaptureText(presentation)
         try await center.add(LocalNotificationRequest(
             identifier: PendingNotificationPayload.identifier(for: expense.id),

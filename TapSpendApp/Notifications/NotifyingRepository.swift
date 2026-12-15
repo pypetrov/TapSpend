@@ -32,7 +32,6 @@ struct NotifyingRepository: ExpenseRepository {
 
     func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws {
         try await base.assign(categoryID: categoryID, to: expenseID, at: date)
-        await notifications.removeNotification(for: expenseID)
         await badge.sync()
     }
 
@@ -45,7 +44,6 @@ struct NotifyingRepository: ExpenseRepository {
     func discard(id: UUID) async throws -> ExpenseSnapshot {
         let snapshot = try await base.discard(id: id)
         await notifications.removeNotification(for: id)
-        await badge.sync()
         return snapshot
     }
 
