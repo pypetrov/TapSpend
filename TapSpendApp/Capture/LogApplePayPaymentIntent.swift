@@ -40,7 +40,7 @@ struct LogApplePayPaymentIntent: AppIntent {
     }
 
     var input: CapturedPaymentInput {
-        CapturedPaymentInput(amount: amount, merchant: merchant, cardName: cardName, walletLabel: nil)
+        CapturedPaymentInput(amount: amount, merchant: merchant, cardName: cardName, walletLabel: walletLabel)
     }
 
     @MainActor

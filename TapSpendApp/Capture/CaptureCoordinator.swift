@@ -126,9 +126,10 @@ final class CaptureCoordinator {
 
         // 2. Queue the picker route before asking for the foreground, so a scene that appears
         //    during the transition finds it.
+        await router.open(.categoryPicker(expense.id))
+
         // 3. Foreground, or the fallback notification. Never throws after the commit.
         let delivery = await deliver(expense: expense, presentation: presentation)
-        await router.open(.categoryPicker(expense.id))
         return CaptureOutcome(expenseID: expense.id, presentation: presentation, delivery: delivery)
     }
 
@@ -143,7 +144,6 @@ final class CaptureCoordinator {
             } catch {
                 // Denied by the user or failed in the system.
                 log(.foregroundUnavailable)
-                return .continuedInForeground
             }
         case .unavailable:
             log(.foregroundUnavailable)
