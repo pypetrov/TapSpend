@@ -41,6 +41,8 @@ jobs:
 
       - name: Repository safety guard tests
         run: scripts/tests/repo-safety.test.sh
+      - name: iPhone installer tests
+        run: scripts/tests/install-on-iphone.test.sh
 
       - name: Toolchain
         run: swift --version
