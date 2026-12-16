@@ -222,7 +222,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     In the macOS CI job, invoke the capture coordinator with representative Wallet fields in the Simulator, confirm durable pending data and correct picker or fallback routing, and rerun the iOS unit suite.
     - _Requirements: 6.2, 6.4, 8.1, 9.1, 9.2_
 
-  - [ ] 6.7 Implement and test the development-time iPhone installer
+  - [x] 6.7 Implement and test the development-time iPhone installer
     Add `scripts/install-on-iphone.sh` with local-IPA and GitHub-artifact modes. Verify the IPA bundle ID, checksum, one unlocked/trusted iOS 26+ device, usbmuxd, pinned xtool 1.24.0 and saved authentication; never accept credentials as arguments; explain exact recovery for missing device or login; then sign and install over USB under a stable effective bundle ID. Add injected-probe shell tests for every preflight failure.
     - _Requirements: 19.2, 19.3, 19.4, 19.5, 21.1_
 
