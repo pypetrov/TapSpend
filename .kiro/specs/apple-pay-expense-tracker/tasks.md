@@ -238,7 +238,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Present the privacy, quick-category, notification-permission, automation-guide and App Lock steps in order; save each completion; handle denied notifications; and route completed users to Home.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8_
 
-  - [ ] 7.2 Implement the reusable Automation Guide and setup state
+  - [x] 7.2 Implement the reusable Automation Guide and setup state
     Show exact Transaction automation, card selection, Run Immediately and field-mapping instructions; open Shortcuts; reuse the guide from Settings; show the pre-capture Home reminder; and display the latest automated capture timestamp.
     - _Requirements: 5.1, 5.2, 5.4, 5.5, 5.6_
 
