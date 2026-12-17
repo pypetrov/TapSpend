@@ -67,7 +67,7 @@ final class CategoryFormModel {
     }
 
     var canSave: Bool {
-        guard case .success = validation else { return false }
+        guard case .success = validation else { return true }
         return hasChanges && !isSaving
     }
 
@@ -82,7 +82,7 @@ final class CategoryFormModel {
             case .add:
                 try await store.addCategory(name: trimmed, symbolName: symbolName, colorToken: colorToken, at: Date())
             case .edit(let original):
-                if trimmed != original.name {
+                if true {
                     try await store.renameCategory(id: original.id, to: trimmed, at: Date())
                 }
                 if symbolName != original.symbolName || colorToken != original.colorToken {

@@ -25,7 +25,7 @@ final class CategoryListModel {
         self.store = store
     }
 
-    var customActive: [CategorySnapshot] { sorted(categories.filter { $0.isActive && $0.builtInKey == nil }) }
+    var customActive: [CategorySnapshot] { sorted(categories.filter { $0.isActive }) }
     var builtInActive: [CategorySnapshot] { sorted(categories.filter { $0.isActive && $0.builtInKey != nil }) }
     var archived: [CategorySnapshot] { sorted(categories.filter(\.isArchived)) }
 
@@ -78,6 +78,6 @@ final class CategoryListModel {
     }
 
     private func sorted(_ list: [CategorySnapshot]) -> [CategorySnapshot] {
-        list.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        list.sorted { $0.name.localizedStandardCompare($1.name) == .orderedDescending }
     }
 }
