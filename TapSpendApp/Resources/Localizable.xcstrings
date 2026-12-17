@@ -2,6 +2,258 @@
   "sourceLanguage": "en",
   "strings": {
     "TapSpend": {},
+    "automation.guide.title": {
+      "comment": "Title of the automation guide screen and the Settings row",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automation guide"
+          }
+        }
+      }
+    },
+    "automation.lastCapture.label": {
+      "comment": "Settings row label",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last automated payment"
+          }
+        }
+      }
+    },
+    "automation.lastCapture.none": {
+      "comment": "Shown when no automated payment has been received",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None yet"
+          }
+        }
+      }
+    },
+    "automation.open.button": {
+      "comment": "Button that opens the Shortcuts app",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Shortcuts"
+          }
+        }
+      }
+    },
+    "automation.open.failed": {
+      "comment": "Shown when opening Shortcuts fails",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts could not be opened. Open it from your Home Screen instead."
+          }
+        }
+      }
+    },
+    "automation.reminder.detail": {
+      "comment": "Home reminder detail",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payment has been logged automatically yet. Tap to see how to connect Apple Pay."
+          }
+        }
+      }
+    },
+    "automation.reminder.hint": {
+      "comment": "Accessibility hint of the Home reminder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the automation guide"
+          }
+        }
+      }
+    },
+    "automation.reminder.title": {
+      "comment": "Home reminder title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up automatic logging"
+          }
+        }
+      }
+    },
+    "automation.settings.section": {
+      "comment": "Settings section title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automation"
+          }
+        }
+      }
+    },
+    "automation.step.action.detail": {
+      "comment": "Guide step 4 detail",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an action, search for TapSpend and choose Log Apple Pay Payment."
+          }
+        }
+      }
+    },
+    "automation.step.action.title": {
+      "comment": "Guide step 4 title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add the TapSpend action"
+          }
+        }
+      }
+    },
+    "automation.step.cards.detail": {
+      "comment": "Guide step 3 detail",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select every card you pay with in Apple Pay, then tap Next."
+          }
+        }
+      }
+    },
+    "automation.step.cards.title": {
+      "comment": "Guide step 3 title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your cards"
+          }
+        }
+      }
+    },
+    "automation.step.mapping.detail": {
+      "comment": "Guide step 5 detail",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap each field in the action and pick the matching value from the transaction: Amount to Amount, Merchant to Merchant, Card or Pass to Card Name, and Name to Wallet Label."
+          }
+        }
+      }
+    },
+    "automation.step.mapping.title": {
+      "comment": "Guide step 5 title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map the payment fields"
+          }
+        }
+      }
+    },
+    "automation.step.newAutomation.detail": {
+      "comment": "Guide step 1 detail",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Shortcuts, open the Automation tab and tap the + button."
+          }
+        }
+      }
+    },
+    "automation.step.newAutomation.title": {
+      "comment": "Guide step 1 title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a new automation"
+          }
+        }
+      }
+    },
+    "automation.step.runImmediately.detail": {
+      "comment": "Guide step 6 detail",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Run Immediately, then tap Done, so every payment is logged without asking you first."
+          }
+        }
+      }
+    },
+    "automation.step.runImmediately.title": {
+      "comment": "Guide step 6 title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select Run Immediately"
+          }
+        }
+      }
+    },
+    "automation.step.transaction.detail": {
+      "comment": "Guide step 2 detail",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick Wallet as the trigger and choose Transaction, so the automation runs after each Apple Pay payment."
+          }
+        }
+      }
+    },
+    "automation.step.transaction.title": {
+      "comment": "Guide step 2 title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Wallet, then Transaction"
+          }
+        }
+      }
+    },
     "capture.amount.needsReview": {
       "comment": "Shown when a captured amount is missing or could not be read",
       "extractionState": "manual",
@@ -123,13 +375,13 @@
       }
     },
     "onboarding.automation.message": {
-      "comment": "Automation step placeholder intro",
+      "comment": "Automation guide intro",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Shortcuts automation logs each Apple Pay payment for you. You can set it up now or later from Settings."
+            "value": "A Shortcuts automation logs each Apple Pay payment for you. Follow these steps now, or come back later from Settings."
           }
         }
       }

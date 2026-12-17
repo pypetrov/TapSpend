@@ -1,9 +1,10 @@
 import ExpenseCore
 import SwiftUI
 
-/// Step 4. A bounded stand-in: task 7.2 replaces the body with the reusable Automation Guide
-/// (also shown from Settings). The step slot, its completion and its identifier stay the same.
+/// Step 4: the Automation Guide inside the onboarding layout. The same guide is available later
+/// from Settings, so this step can be finished without setting anything up yet.
 struct AutomationGuideStepView: View {
+    let model: AutomationGuideModel
     let onContinue: () -> Void
 
     var body: some View {
@@ -13,6 +14,8 @@ struct AutomationGuideStepView: View {
             title: "onboarding.automation.title",
             message: "onboarding.automation.message",
             onPrimary: onContinue
-        )
+        ) {
+            AutomationGuideView(model: model)
+        }
     }
 }

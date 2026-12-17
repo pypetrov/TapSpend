@@ -7,9 +7,21 @@ struct OverviewView: View {
     let session: AppSession
     let dependencies: AppDependencies
     @State private var pendingCount: Int?
+    @State private var setup: AutomationSetupState
+    @State private var guide: AutomationGuideModel
+    @State private var isGuidePresented = false
 
-    var body: some View {
+    init(session: AppSession, dependencies: AppDependencies) {
+        self.session = session
+        self.dependencies = dependencies
+        _setup = State(initialValue: dependencies.preferences.automationSetup)
+        _guide = State(initialValue: AutomationGuideModel(launcher: dependencies.shortcuts))
+    }
+var body: some View {
         VStack(spacing: 12) {
+            if setup.needsSetupReminder {
+                SetupReminderBanner { isGuidePresented = true }
+            }
             Image(systemName: "creditcard")
                 .font(.system(size: 44))
                 .accessibilityHidden(true)
@@ -24,8 +36,15 @@ struct OverviewView: View {
         .accessibilityIdentifier("overview")
         .task(id: session.refreshToken) {
             pendingCount = (try? await dependencies.repository.pending())?.count
+            setup = dependencies.preferences.automationSetup
         }
-    }
+        .sheet(isPresented: $isGuidePresented) {
+            NavigationStack {
+                AutomationGuideScreen(model: guide)
+                    .toolbar { Button("Close") { isGuidePresented = false } }
+            }
+        }
+}
 }
 
 /// Stand-in until the manual entry form is built.
@@ -44,17 +63,37 @@ struct AddExpensePlaceholderView: View {
     }
 }
 
-/// Stand-in until the settings screen is built.
+/// Settings so far: the Automation Guide and the latest automated capture. The remaining
+/// settings are added by later tasks.
 struct SettingsPlaceholderView: View {
     let session: AppSession
+    let dependencies: AppDependencies
     @Environment(\.dismiss) private var dismiss
+    @State private var guide: AutomationGuideModel
+    @State private var setup: AutomationSetupState
+
+    init(session: AppSession, dependencies: AppDependencies) {
+        self.session = session
+        self.dependencies = dependencies
+        _guide = State(initialValue: AutomationGuideModel(launcher: dependencies.shortcuts))
+        _setup = State(initialValue: dependencies.preferences.automationSetup)
+    }
 
     var body: some View {
         NavigationStack {
-            Text("Settings")
-                .navigationTitle("Settings")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar { Button("Close") { dismiss() } }
+            List {
+                Section("automation.settings.section") {
+                    NavigationLink("automation.guide.title") {
+                        AutomationGuideScreen(model: guide)
+                    }
+                    .accessibilityIdentifier("settings.automationGuide")
+                    LastCaptureRow(setup: setup)
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Close") { dismiss() } }
+            .task(id: session.refreshToken) { setup = dependencies.preferences.automationSetup }
         }
         .accessibilityIdentifier("destination.settings")
     }

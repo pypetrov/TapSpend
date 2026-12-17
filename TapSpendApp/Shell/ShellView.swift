@@ -42,7 +42,7 @@ struct ShellView: View {
         case .addExpense:
             AddExpensePlaceholderView(session: session)
         case .settings:
-            SettingsPlaceholderView(session: session)
+            SettingsPlaceholderView(session: session, dependencies: dependencies)
         case .categoryPicker(let id):
             CategoryPickerPlaceholderView(session: session, expenseID: id)
         case .overview:

@@ -16,14 +16,16 @@ struct AppDependencies: Sendable {
 
     /// Asks for notification permission, for onboarding. Nil in tests that do not need it.
     let notifications: NotificationClient?
-
+    /// Opens the Shortcuts app from the Automation Guide. Tests pass a recording opener.
+    let shortcuts: ShortcutsLauncher
     init(
         repository: any ExpenseRepository,
         preferences: AppPreferences,
         controller: PersistenceController? = nil,
         pendingBadge: PendingBadgeUpdater? = nil,
         quickSets: (any QuickSetStoring)? = nil,
-        notifications: NotificationClient? = nil
+        notifications: NotificationClient? = nil,
+        shortcuts: ShortcutsLauncher = .system
     ) {
         self.repository = repository
         self.preferences = preferences
@@ -31,6 +33,7 @@ struct AppDependencies: Sendable {
         self.pendingBadge = pendingBadge
         self.quickSets = quickSets
         self.notifications = notifications
+        self.shortcuts = shortcuts
     }
 
     /// Asks for permission to show alerts, play sounds and set badges. False when the user

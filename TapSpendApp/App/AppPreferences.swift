@@ -1,3 +1,4 @@
+import ExpenseCore
 import Foundation
 
 /// Typed access to the few settings stored in `UserDefaults`.
@@ -43,6 +44,11 @@ struct AppPreferences: @unchecked Sendable {
     var lastAutomatedCapture: Date? {
         get { defaults.object(forKey: Key.lastAutomatedCapture) as? Date }
         nonmutating set { defaults.set(newValue, forKey: Key.lastAutomatedCapture) }
+    }
+
+    /// What the automation guide, the Home reminder and Settings need to know about the automation.
+    var automationSetup: AutomationSetupState {
+        AutomationSetupState(lastCapture: lastAutomatedCapture)
     }
 
     var categorySeedVersion: Int {
