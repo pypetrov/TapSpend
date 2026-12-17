@@ -11,16 +11,32 @@ struct AppDependencies: Sendable {
     /// Brings the app icon badge in line with the pending count. Nil in tests that do not need it.
     let pendingBadge: PendingBadgeUpdater?
 
+    /// Categories and quick sets, for onboarding. Nil in tests that do not need them.
+    let quickSets: (any QuickSetStoring)?
+
+    /// Asks for notification permission, for onboarding. Nil in tests that do not need it.
+    let notifications: NotificationClient?
+
     init(
         repository: any ExpenseRepository,
         preferences: AppPreferences,
         controller: PersistenceController? = nil,
-        pendingBadge: PendingBadgeUpdater? = nil
+        pendingBadge: PendingBadgeUpdater? = nil,
+        quickSets: (any QuickSetStoring)? = nil,
+        notifications: NotificationClient? = nil
     ) {
         self.repository = repository
         self.preferences = preferences
         self.controller = controller
         self.pendingBadge = pendingBadge
+        self.quickSets = quickSets
+        self.notifications = notifications
+    }
+
+    /// Asks for permission to show alerts, play sounds and set badges. False when the user
+    /// declines or when no notification client is available.
+    func requestNotificationPermission() async -> Bool {
+        await notifications?.requestAuthorization() ?? false
     }
 
     /// Opens the real store in Application Support. Throws `PersistenceError.storeUnavailable`
@@ -52,7 +68,9 @@ struct AppDependencies: Sendable {
             repository: NotifyingRepository(base: base, notifications: notifications, badge: badge),
             preferences: preferences,
             controller: controller,
-            pendingBadge: badge
+            pendingBadge: badge,
+            quickSets: base,
+            notifications: notifications
         )
     }
 }

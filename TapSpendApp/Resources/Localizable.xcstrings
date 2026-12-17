@@ -97,6 +97,294 @@
           }
         }
       }
+    },
+    "onboarding.appLock.message": {
+      "comment": "App Lock step placeholder intro",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Lock is off. You can turn it on later in Settings."
+          }
+        }
+      }
+    },
+    "onboarding.appLock.title": {
+      "comment": "App Lock step title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protect with Face ID"
+          }
+        }
+      }
+    },
+    "onboarding.automation.message": {
+      "comment": "Automation step placeholder intro",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Shortcuts automation logs each Apple Pay payment for you. You can set it up now or later from Settings."
+          }
+        }
+      }
+    },
+    "onboarding.automation.title": {
+      "comment": "Automation step title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up the automation"
+          }
+        }
+      }
+    },
+    "onboarding.continue": {
+      "comment": "Primary button on onboarding steps",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "onboarding.finish": {
+      "comment": "Primary button on the last onboarding step",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get started"
+          }
+        }
+      }
+    },
+    "onboarding.notifications.denied.message": {
+      "comment": "Shown when notifications were denied",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off. Payments without a category will wait in your Pending inbox until you sort them. You can turn notifications on later in Settings."
+          }
+        }
+      }
+    },
+    "onboarding.notifications.message": {
+      "comment": "Notification step intro",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TapSpend uses alerts, sounds and badges to ask for a category right after you pay."
+          }
+        }
+      }
+    },
+    "onboarding.notifications.title": {
+      "comment": "Notification step title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a nudge after each payment"
+          }
+        }
+      }
+    },
+    "onboarding.privacy.message": {
+      "comment": "Onboarding privacy step intro",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TapSpend logs your Apple Pay payments and helps you sort them into categories."
+          }
+        }
+      }
+    },
+    "onboarding.privacy.noAccount.detail": {
+      "comment": "Privacy fact",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every feature works without signing in."
+          }
+        }
+      }
+    },
+    "onboarding.privacy.noAccount.title": {
+      "comment": "Privacy fact",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No account"
+          }
+        }
+      }
+    },
+    "onboarding.privacy.noTracking.detail": {
+      "comment": "Privacy fact",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No analytics, ads or third-party services."
+          }
+        }
+      }
+    },
+    "onboarding.privacy.noTracking.title": {
+      "comment": "Privacy fact",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tracking"
+          }
+        }
+      }
+    },
+    "onboarding.privacy.onDevice.detail": {
+      "comment": "Privacy fact",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your expenses never leave your device."
+          }
+        }
+      }
+    },
+    "onboarding.privacy.onDevice.title": {
+      "comment": "Privacy fact",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stored on this iPhone"
+          }
+        }
+      }
+    },
+    "onboarding.privacy.title": {
+      "comment": "Onboarding privacy step title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your money stays yours"
+          }
+        }
+      }
+    },
+    "onboarding.quick.count.format": {
+      "comment": "Selected categories: chosen, maximum",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld chosen"
+          }
+        }
+      }
+    },
+    "onboarding.quick.loadFailed": {
+      "comment": "Shown when categories could not be loaded",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories couldn't be loaded."
+          }
+        }
+      }
+    },
+    "onboarding.quick.message": {
+      "comment": "Quick categories step intro",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These appear first when a payment needs a category. Choose between 1 and 7."
+          }
+        }
+      }
+    },
+    "onboarding.quick.saveFailed": {
+      "comment": "Shown when the quick categories could not be saved",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your choice couldn't be saved. Try again."
+          }
+        }
+      }
+    },
+    "onboarding.quick.title": {
+      "comment": "Quick categories step title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick your quick categories"
+          }
+        }
+      }
+    },
+    "onboarding.retry": {
+      "comment": "Retry button when loading categories failed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again"
+          }
+        }
+      }
+    },
+    "onboarding.step.format": {
+      "comment": "Progress label: step number, total steps",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %1$lld of %2$lld"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

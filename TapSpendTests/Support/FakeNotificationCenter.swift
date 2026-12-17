@@ -21,6 +21,7 @@ actor FakeNotificationCenter: NotificationCentering {
 
     init(_ permission: NotificationPermission = .allowedWithBadge) { current = permission }
 
+    func setGrantsOnRequest(_ value: Bool) { grantsOnRequest = value }
     func setAddFails(_ value: Bool) { addFails = value }
     func setPermission(_ value: NotificationPermission) { current = value }
     /// Called with every request just before it is stored, to check what the app had done by then.

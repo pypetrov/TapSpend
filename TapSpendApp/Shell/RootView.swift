@@ -17,7 +17,7 @@ struct RootView: View {
                 }
             case .ready:
                 if let dependencies = session.bootstrapper.dependencies {
-                    ShellView(session: session, dependencies: dependencies)
+                    AppEntryView(session: session, dependencies: dependencies)
                 }
             }
         }
