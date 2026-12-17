@@ -30,7 +30,7 @@ echo "${STUB_IOS-26.0.1}"'
 echo "${STUB_BUNDLE_ID-$STUB_EXPECTED_ID}"'
   write_stub xtool 'case "$1" in
   --version) echo "${STUB_XTOOL_VERSION-1.24.0}" ;;
-  auth) exit "${STUB_AUTH_RC-0}" ;;
+  auth) [ -z "${STUB_AUTH_OUT:-}" ] || echo "$STUB_AUTH_OUT"; exit "${STUB_AUTH_RC-0}" ;;
   install) echo "$*" >> "$STUB_LOG"; exit "${STUB_INSTALL_RC-0}" ;;
 esac'
   write_stub gh 'if [ "$1 $2" = "run list" ]; then echo "${STUB_GH_RUN-4242}"; exit 0; fi
@@ -148,6 +148,8 @@ for version in 1.23.0 1.24.1 11.24.0 1.24.01 ""; do
   expect_failure "xtool version '$version' rejected" xtool-version 1 STUB_XTOOL_VERSION="$version" -- --ipa "$ipa"
 done
 expect_failure "missing or expired xtool login" xtool-login 1 STUB_AUTH_RC=1 -- --ipa "$ipa"
+expect_failure "logged-out status with a zero exit code" xtool-login 1 STUB_AUTH_OUT="Logged out" -- --ipa "$ipa"
+expect_success "a logged-in status passes" "All checks passed" STUB_AUTH_OUT="Logged in as someone" -- --dry-run --ipa "$ipa"
 run_installer STUB_AUTH_RC=1 -- --ipa "$ipa"
 if printf '%s' "$out" | grep -q -F "xtool auth login"; then
   record "login failure shows the exact login command" true

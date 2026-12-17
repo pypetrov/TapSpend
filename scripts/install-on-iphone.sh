@@ -198,8 +198,11 @@ check_xtool_version() {
     || fail xtool-version "${reported:-no output}"
 }
 
+# xtool 1.24.0 exits 0 even when logged out and prints "Logged out", so the text is checked too.
 check_xtool_login() {
-  "$XTOOL" auth status >/dev/null 2>&1 || fail xtool-login
+  local status_text
+  status_text="$("$XTOOL" auth status 2>&1)" || fail xtool-login
+  ! printf '%s' "$status_text" | grep -Eiq 'logged[[:space:]]+out' || fail xtool-login
 }
 
 check_usbmuxd() {
