@@ -75,7 +75,7 @@ jobs:
       - name: Show Xcode and simulators
         run: |
           xcodebuild -version
-        run: swift test
+          xcrun simctl list runtimes
 
       - name: Install XcodeGen (checksum verified)
         run: |
