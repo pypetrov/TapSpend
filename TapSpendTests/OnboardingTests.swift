@@ -113,7 +113,8 @@ struct OnboardingTests {
             let added = try #require(CategoryCatalog.category(forKey: "pets")?.id)
             model.toggle(removed)
             model.toggle(added)
-            #expect(await model.save())
+            let saved = await model.save()
+            #expect(saved)
             let stored = try await repository.quickSets().defaultCategoryIDs
             #expect(stored == model.selection.ids)
             #expect(stored.contains(added) && !stored.contains(removed))
@@ -125,8 +126,10 @@ struct OnboardingTests {
             await model.load()
             for id in model.selection.ids { model.toggle(id) }
             #expect(!model.canContinue)
-            #expect(await model.save() == false)
-            #expect(try await repository.quickSets().defaultCategoryIDs == CategoryCatalog.suggestedDefaultCategoryIDs)
+            let saved = await model.save()
+            #expect(!saved)
+            let stored = try await repository.quickSets().defaultCategoryIDs
+            #expect(stored == CategoryCatalog.suggestedDefaultCategoryIDs)
         }
     }
 
