@@ -106,11 +106,13 @@ struct CategoryListScreen: View {
                 Task { await model.restore(category.id) }
             }
             .tint(.green)
+            .accessibilityIdentifier("category.action.restore")
         } else {
             Button("category.action.archive", systemImage: "archivebox") {
                 Task { await model.archive(category.id) }
             }
             .tint(.orange)
+            .accessibilityIdentifier("category.action.archive")
         }
     }
 

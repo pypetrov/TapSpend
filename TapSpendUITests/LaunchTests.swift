@@ -76,12 +76,13 @@ final class LaunchTests: XCTestCase {
         XCTAssertFalse(categoryRow(named: name, in: app).exists)
 
         renamedRow.swipeLeft()
-        app.buttons["Archive"].tap()
+        app.buttons["category.action.archive"].tap()
         // An archived category is offered Restore instead of Archive.
+        // The archived section is last, below the built-in rows, so the row is scrolled into view.
         let archivedRow = categoryRow(named: renamed, in: app)
-        XCTAssertTrue(archivedRow.waitForExistence(timeout: 10))
+        app.scrollToElement(archivedRow, in: app.descendants(matching: .any)["category.list"])
         archivedRow.swipeLeft()
-        XCTAssertTrue(app.buttons["Restore"].waitForExistence(timeout: 10), "Category was not archived")
+        XCTAssertTrue(app.buttons["category.action.restore"].waitForExistence(timeout: 10), "Category was not archived")
     }
 
     private func categoryRow(named name: String, in app: XCUIApplication) -> XCUIElement {
