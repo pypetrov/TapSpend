@@ -51,9 +51,10 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(home.descendants(matching: .any)["automation.guide"].waitForExistence(timeout: 10))
     }
 
-    /// Starts the app with onboarding progress set through launch arguments, which act as defaults
-    /// for this launch only, so a test begins at any step whatever earlier runs saved. The empty
-    /// capture time is not a date, so the app sees "no automated capture yet".
+    /// Starts the app with its saved state set through launch arguments, which act as defaults for
+    /// this launch only. A UI test owns the state it asserts on, whatever the simulator's app
+    /// already stored: the onboarding step is the test's starting point, and an empty capture time
+    /// is not a date, so the app sees "no automated capture yet".
     @MainActor
     private func launchApp(completedOnboardingSteps: Int) -> XCUIApplication {
         let app = XCUIApplication()

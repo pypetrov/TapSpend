@@ -46,7 +46,7 @@ struct AppDependencies: Sendable {
 
     /// Opens the real store in Application Support. Throws `PersistenceError.storeUnavailable`
     /// if it cannot be opened; nothing is ever deleted.
-    static func openLive(preferences: AppPreferences = AppPreferences()) async throws -> AppDependencies {
+    static func openLive(preferences: AppPreferences) async throws -> AppDependencies {
         let url: URL
         do {
             url = try PersistenceController.defaultStoreURL()

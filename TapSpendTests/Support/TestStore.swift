@@ -7,6 +7,7 @@ import Foundation
 /// so uniqueness constraints and file protection behave exactly as in the app.
 enum TestStore {
     static func isolatedPreferences() -> AppPreferences {
+        _ = LiveDomainGuard.baseline
         let suite = "tapspend.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)

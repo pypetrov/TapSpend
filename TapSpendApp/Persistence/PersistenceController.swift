@@ -50,7 +50,7 @@ final class PersistenceController: @unchecked Sendable {
     /// Opens the store, then seeds the built-in data and repairs any inconsistency.
     /// Throws `PersistenceError.storeUnavailable` if the file cannot be opened; the caller shows a
     /// retry screen and never deletes the user's data.
-    func load(preferences: AppPreferences = AppPreferences(), now: Date = Date()) async throws {
+    func load(preferences: AppPreferences, now: Date = Date()) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             container.loadPersistentStores { _, error in
                 if let error {

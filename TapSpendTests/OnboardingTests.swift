@@ -82,7 +82,7 @@ struct OnboardingTests {
         let controller = try await TestStore.make()
         defer { TestStore.destroy(controller) }
         let dependencies = AppDependencies(
-            repository: CoreDataRepository(controller: controller),
+            repository: CoreDataRepository(controller: controller, preferences: TestStore.isolatedPreferences()),
             preferences: TestStore.isolatedPreferences()
         )
         #expect(await dependencies.requestNotificationPermission() == false)
@@ -93,7 +93,7 @@ struct OnboardingTests {
     private func withModel(_ body: (QuickCategoriesModel, CoreDataRepository) async throws -> Void) async throws {
         let controller = try await TestStore.make()
         defer { TestStore.destroy(controller) }
-        let repository = CoreDataRepository(controller: controller)
+        let repository = CoreDataRepository(controller: controller, preferences: TestStore.isolatedPreferences())
         try await body(QuickCategoriesModel(store: repository), repository)
     }
 
@@ -143,7 +143,7 @@ struct OnboardingTests {
     @Test func existingPendingPaymentsSurviveOnboarding() async throws {
         let controller = try await TestStore.make()
         defer { TestStore.destroy(controller) }
-        let repository = CoreDataRepository(controller: controller)
+        let repository = CoreDataRepository(controller: controller, preferences: TestStore.isolatedPreferences())
         let receipt = try await repository.capture(
             CapturedPaymentInput(amount: "4.20", merchant: "Kiosk", cardName: "Visa"),
             at: Date(timeIntervalSince1970: 1_800_000_000),

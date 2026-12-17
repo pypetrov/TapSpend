@@ -100,7 +100,7 @@ struct CaptureCoordinatorTests {
     ) async throws -> Rig {
         let controller = try await TestStore.make()
         let journal = Journal()
-        let repository = RecordingRepository(base: CoreDataRepository(controller: controller), journal: journal)
+        let repository = RecordingRepository(base: CoreDataRepository(controller: controller, preferences: TestStore.isolatedPreferences()), journal: journal)
         let router = RouterSpy(journal: journal, repository: repository)
         let events = EventLog()
         let now = fixedNow
@@ -264,7 +264,7 @@ struct CaptureCoordinatorTests {
             await counter.hit()
             try await Task.sleep(for: .milliseconds(50))
             let controller = try await TestStore.make()
-            return AppDependencies(repository: CoreDataRepository(controller: controller),
+            return AppDependencies(repository: CoreDataRepository(controller: controller, preferences: TestStore.isolatedPreferences()),
                                    preferences: TestStore.isolatedPreferences(), controller: controller)
         })
         let session = AppSession(bootstrapper: bootstrapper)

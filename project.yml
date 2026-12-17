@@ -111,6 +111,10 @@ schemes:
     test:
       config: Debug
       gatherCoverageData: false
+      # The unit tests run inside the app process. This tells the app not to open the real store
+      # or preferences there (RuntimeEnvironment.isHostedByUnitTests).
+      environmentVariables:
+        TAPSPEND_UNIT_TEST_HOST: "1"
       targets:
         - TapSpendTests
         - TapSpendUITests

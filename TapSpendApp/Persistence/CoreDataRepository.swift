@@ -25,7 +25,7 @@ final class CoreDataRepository: ExpenseRepository, @unchecked Sendable {
     let controller: PersistenceController
     private let preferences: AppPreferences
 
-    init(controller: PersistenceController, preferences: AppPreferences = AppPreferences()) {
+    init(controller: PersistenceController, preferences: AppPreferences) {
         self.controller = controller
         self.preferences = preferences
     }

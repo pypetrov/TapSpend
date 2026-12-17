@@ -2,16 +2,24 @@ import SwiftUI
 
 @main
 struct TapSpendApp: App {
-    @State private var session = AppSession.shared
+    /// Nil only when the process hosts the unit tests, which must not touch the real store.
+    @State private var session: AppSession?
 
     init() {
+        guard !RuntimeEnvironment.isHostedByUnitTests else {
+            _session = State(initialValue: nil)
+            return
+        }
+        _session = State(initialValue: AppSession.shared)
         // Before the first scene, so a tap that launched the app is delivered to the router.
         NotificationDelegate.installLive()
     }
 
     var body: some Scene {
         WindowGroup {
-            RootView(session: session)
+            if let session {
+                RootView(session: session)
+            }
         }
     }
 }

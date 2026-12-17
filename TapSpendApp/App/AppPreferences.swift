@@ -3,8 +3,9 @@ import Foundation
 
 /// Typed access to the few settings stored in `UserDefaults`.
 ///
-/// All keys are namespaced. The wrapper takes the `UserDefaults` instance as a
-/// parameter so tests can use an isolated suite.
+/// All keys are namespaced. There is deliberately no default `UserDefaults`: every caller passes
+/// its preferences, so a test cannot reach the app's real domain by forgetting an argument.
+/// Only `AppSession.live()` uses `AppPreferences.live`; tests use isolated suites.
 struct AppPreferences: @unchecked Sendable {
     private enum Key {
         static let onboardingStep = "tapspend.onboarding.completedStep"
@@ -17,9 +18,12 @@ struct AppPreferences: @unchecked Sendable {
     /// EUR until the user picks another currency (requirement 17.1).
     static let fallbackCurrencyCode = "EUR"
 
+    /// The app's real preferences (the standard domain).
+    static let live = AppPreferences(defaults: .standard)
+
     private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults) {
         self.defaults = defaults
     }
 

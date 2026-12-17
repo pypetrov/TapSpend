@@ -121,6 +121,7 @@ struct NotificationRoutingTests {
 struct NotifyingRepositoryTests {
     private struct Rig {
         let controller: PersistenceController
+        let preferences: AppPreferences
         let center: FakeNotificationCenter
         let repository: NotifyingRepository
         let client: NotificationClient
@@ -141,7 +142,7 @@ struct NotifyingRepositoryTests {
         let center = FakeNotificationCenter(permission)
         let client = NotificationClient(center: center)
         let badge = PendingBadgeUpdater(center: center, pendingCount: { try await base.pending().count })
-        return Rig(controller: controller, center: center,
+        return Rig(controller: controller, preferences: preferences, center: center,
                    repository: NotifyingRepository(base: base, notifications: client, badge: badge), client: client)
     }
 
@@ -209,7 +210,7 @@ struct NotifyingRepositoryTests {
         let rig = try await makeRig(); defer { rig.destroy() }
         let expense = try await rig.capture()
         try await rig.repository.assign(categoryID: food, to: expense.id, at: now)
-        let base = CoreDataRepository(controller: rig.controller)
+        let base = CoreDataRepository(controller: rig.controller, preferences: rig.preferences)
         let updater = PendingBadgeUpdater(center: rig.center, pendingCount: { try await base.pending().count })
         await withTaskGroup(of: Void.self) { group in
             for _ in 0..<10 { group.addTask { await updater.sync() } }

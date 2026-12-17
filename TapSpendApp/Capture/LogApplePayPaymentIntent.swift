@@ -84,6 +84,7 @@ extension CaptureCoordinator {
         wired(
             to: .shared,
             notifier: NotificationClient.live,
+            preferences: .live,
             foregroundState: {
                 if UIApplication.shared.applicationState == .active { return .active }
                 return intent.systemContext.currentMode.canContinueInForeground ? .canContinue : .unavailable
@@ -98,7 +99,7 @@ extension CaptureCoordinator {
     static func wired(
         to session: AppSession,
         notifier: any FallbackNotifying,
-        preferences: AppPreferences = AppPreferences(),
+        preferences: AppPreferences,
         foregroundState: @escaping @MainActor () -> ForegroundState,
         continueInForeground: @escaping @MainActor () async throws -> Void
     ) -> CaptureCoordinator {

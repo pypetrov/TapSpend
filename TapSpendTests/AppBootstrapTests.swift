@@ -23,7 +23,7 @@ private final class OpenerProbe {
         let controller = try await TestStore.make()
         opened.append(controller)
         return AppDependencies(
-            repository: CoreDataRepository(controller: controller),
+            repository: CoreDataRepository(controller: controller, preferences: TestStore.isolatedPreferences()),
             preferences: TestStore.isolatedPreferences(),
             controller: controller
         )

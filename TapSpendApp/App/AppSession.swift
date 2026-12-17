@@ -24,8 +24,10 @@ final class AppSession {
 
     /// A session over the real store.
     static func live() -> AppSession {
-        AppSession(bootstrapper: AppBootstrapper(opener: {
-            try await AppDependencies.openLive(preferences: AppPreferences())
+        // A unit-test host must never open the real store or preferences (see `RuntimeEnvironment`).
+        precondition(!RuntimeEnvironment.isHostedByUnitTests, "A unit test reached the live AppSession; inject a test session instead.")
+        return AppSession(bootstrapper: AppBootstrapper(opener: {
+            try await AppDependencies.openLive(preferences: .live)
         }))
     }
 
