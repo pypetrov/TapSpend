@@ -53,6 +53,9 @@ struct OnboardingStepScaffold<Content: View>: View {
                 .padding()
                 .accessibilityIdentifier("onboarding.primary")
         }
+        // `.contain` makes this a real container element. Without it the identifier is pushed down
+        // onto every child, replacing their own (the primary button then reads as "onboarding.<step>").
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("onboarding.\(step)")
     }
 
