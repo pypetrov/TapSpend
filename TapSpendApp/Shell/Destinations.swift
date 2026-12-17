@@ -17,7 +17,8 @@ struct OverviewView: View {
         _setup = State(initialValue: dependencies.preferences.automationSetup)
         _guide = State(initialValue: AutomationGuideModel(launcher: dependencies.shortcuts))
     }
-var body: some View {
+
+    var body: some View {
         VStack(spacing: 12) {
             if setup.needsSetupReminder {
                 SetupReminderBanner { isGuidePresented = true }
@@ -46,7 +47,7 @@ var body: some View {
                     .toolbar { Button("Close") { isGuidePresented = false } }
             }
         }
-}
+    }
 }
 
 /// Stand-in until the manual entry form is built.

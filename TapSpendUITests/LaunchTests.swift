@@ -34,25 +34,33 @@ final class LaunchTests: XCTestCase {
     @MainActor
     func testHomeReminderAndSettingsShowTheSameGuide() {
         let app = launchApp(completedOnboardingSteps: 5)
-        let reminder = app.buttons["overview.setupReminder"]
-        XCTAssertTrue(reminder.waitForExistence(timeout: 10))
-        reminder.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["automation.guide"].waitForExistence(timeout: 10))
-        app.buttons["Close"].tap()
 
         app.buttons["shell.settings"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["settings.lastCapture"].waitForExistence(timeout: 10))
+        let lastCapture = app.descendants(matching: .any)["settings.lastCapture"]
+        XCTAssertTrue(lastCapture.waitForExistence(timeout: 10))
+        XCTAssertTrue(lastCapture.label.contains("None yet"), "Last capture row: \(lastCapture.label)")
         app.descendants(matching: .any)["settings.automationGuide"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["automation.guide"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.descendants(matching: .any)["automation.step.mapping"].exists)
+        app.terminate()
+
+        let home = launchApp(completedOnboardingSteps: 5)
+        let reminder = home.buttons["overview.setupReminder"]
+        XCTAssertTrue(reminder.waitForExistence(timeout: 10))
+        reminder.tap()
+        XCTAssertTrue(home.descendants(matching: .any)["automation.guide"].waitForExistence(timeout: 10))
     }
 
-    /// Starts the app with onboarding progress set through a launch argument (read as a default
-    /// without being saved), so a test begins at any step regardless of earlier runs.
+    /// Starts the app with onboarding progress set through launch arguments, which act as defaults
+    /// for this launch only, so a test begins at any step whatever earlier runs saved. The empty
+    /// capture time is not a date, so the app sees "no automated capture yet".
     @MainActor
     private func launchApp(completedOnboardingSteps: Int) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-tapspend.onboarding.completedStep", String(completedOnboardingSteps)]
+        app.launchArguments = [
+            "-tapspend.onboarding.completedStep", String(completedOnboardingSteps),
+            "-tapspend.lastAutomatedCapture", "",
+        ]
         app.launch()
         return app
     }

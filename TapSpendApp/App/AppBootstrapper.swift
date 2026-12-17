@@ -16,8 +16,10 @@ struct AppDependencies: Sendable {
 
     /// Asks for notification permission, for onboarding. Nil in tests that do not need it.
     let notifications: NotificationClient?
+
     /// Opens the Shortcuts app from the Automation Guide. Tests pass a recording opener.
     let shortcuts: ShortcutsLauncher
+
     init(
         repository: any ExpenseRepository,
         preferences: AppPreferences,

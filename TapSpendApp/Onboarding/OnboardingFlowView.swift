@@ -8,7 +8,8 @@ struct OnboardingFlowView: View {
     @State private var quickCategories: QuickCategoriesModel
     @State private var notifications: NotificationStepModel
     @State private var automationGuide: AutomationGuideModel
-init(coordinator: OnboardingCoordinator, dependencies: AppDependencies) {
+
+    init(coordinator: OnboardingCoordinator, dependencies: AppDependencies) {
         self.coordinator = coordinator
         _quickCategories = State(initialValue: QuickCategoriesModel(
             store: dependencies.quickSets ?? UnavailableQuickSetStore()
@@ -17,7 +18,7 @@ init(coordinator: OnboardingCoordinator, dependencies: AppDependencies) {
             requestAuthorization: { await dependencies.requestNotificationPermission() }
         ))
         _automationGuide = State(initialValue: AutomationGuideModel(launcher: dependencies.shortcuts))
-}
+    }
 
     var body: some View {
         Group {
