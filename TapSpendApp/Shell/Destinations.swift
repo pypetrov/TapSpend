@@ -33,6 +33,8 @@ var body: some View {
             }
         }
         .padding()
+        // A real container, so the reminder and pending identifiers inside are kept.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("overview")
         .task(id: session.refreshToken) {
             pendingCount = (try? await dependencies.repository.pending())?.count
@@ -95,6 +97,7 @@ struct SettingsPlaceholderView: View {
             .toolbar { Button("Close") { dismiss() } }
             .task(id: session.refreshToken) { setup = dependencies.preferences.automationSetup }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("destination.settings")
     }
 }
