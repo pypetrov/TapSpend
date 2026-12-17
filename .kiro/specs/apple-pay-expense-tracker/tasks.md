@@ -242,7 +242,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Show exact Transaction automation, card selection, Run Immediately and field-mapping instructions; open Shortcuts; reuse the guide from Settings; show the pre-capture Home reminder; and display the latest automated capture timestamp.
     - _Requirements: 5.1, 5.2, 5.4, 5.5, 5.6_
 
-  - [ ] 7.3 Implement category management UI
+  - [x] 7.3 Implement category management UI
     List active and archived built-in and custom categories, add and edit validated name, symbol and color values, archive and restore with quick-set protection, and show category changes on historical expenses immediately.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.6, 3.7_
 
