@@ -84,9 +84,10 @@ struct InsightsReferencePropertyTests {
 
             var expectedTotal = Decimal(0)
             var expectedCount = 0
-            for (index, expense) in expenses.enumerated() {
-                let atStart = offsets[edges[index].0]
-                let included = atStart.0 == query.interval.start ? atStart.1 >= 0 : atStart.1 < 0
+            // Judged on the date itself: in a one-minute window, "start + 60 s" is the end and is excluded.
+            for expense in expenses {
+                let date = expense.paymentDate
+                let included = date >= query.interval.start && date < query.interval.end
                 if included, let money = expense.money { expectedTotal += money.amount; expectedCount += 1 }
             }
             #expect(snapshot.currencies.first?.total ?? 0 == expectedTotal)
