@@ -1,3 +1,4 @@
+import ExpenseCore
 import SwiftUI
 
 /// Shows the coordinator's current step. Each step reports completion back to the coordinator,

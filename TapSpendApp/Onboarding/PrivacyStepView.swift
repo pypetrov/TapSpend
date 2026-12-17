@@ -1,3 +1,4 @@
+import ExpenseCore
 import SwiftUI
 
 /// Step 1: what TapSpend does and does not do with the user's data (requirements 1.2, 16.1, 16.2).

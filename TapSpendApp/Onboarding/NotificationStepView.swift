@@ -1,3 +1,4 @@
+import ExpenseCore
 import SwiftUI
 
 /// Step 3: asks for permission to show alerts, play sounds and set badges as soon as it appears

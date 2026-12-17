@@ -1,3 +1,4 @@
+import ExpenseCore
 import SwiftUI
 
 /// Step 4. A bounded stand-in: task 7.2 replaces the body with the reusable Automation Guide

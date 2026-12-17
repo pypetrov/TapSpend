@@ -1,3 +1,4 @@
+import ExpenseCore
 import SwiftUI
 
 /// Step 5. A bounded stand-in: task 10.1 replaces the body with the optional App Lock choice.
