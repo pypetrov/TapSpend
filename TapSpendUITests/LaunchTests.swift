@@ -51,6 +51,54 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(home.descendants(matching: .any)["automation.guide"].waitForExistence(timeout: 10))
     }
 
+    /// Requirements 2.2, 2.5 and 2.6: add a custom category, rename it, then archive it from the
+    /// Settings list. The name is unique per run because the simulator keeps the app's store.
+    @MainActor
+    func testCategoriesCanBeAddedRenamedAndArchived() {
+        let app = launchApp(completedOnboardingSteps: 5)
+        let name = "UI \(UUID().uuidString.prefix(6))"
+        let renamed = name + " 2"
+        app.buttons["shell.settings"].tap()
+        app.descendants(matching: .any)["settings.categories"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["category.list"].waitForExistence(timeout: 10))
+
+        app.buttons["category.list.add"].tap()
+        enterName(name, in: app)
+        app.buttons["category.form.save"].tap()
+        let row = categoryRow(named: name, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Added category is not listed")
+
+        row.tap()
+        enterName(renamed, replacing: name, in: app)
+        app.buttons["category.form.save"].tap()
+        let renamedRow = categoryRow(named: renamed, in: app)
+        XCTAssertTrue(renamedRow.waitForExistence(timeout: 10), "Renamed category is not listed")
+        XCTAssertFalse(categoryRow(named: name, in: app).exists)
+
+        renamedRow.swipeLeft()
+        app.buttons["Archive"].tap()
+        // An archived category is offered Restore instead of Archive.
+        let archivedRow = categoryRow(named: renamed, in: app)
+        XCTAssertTrue(archivedRow.waitForExistence(timeout: 10))
+        archivedRow.swipeLeft()
+        XCTAssertTrue(app.buttons["Restore"].waitForExistence(timeout: 10), "Category was not archived")
+    }
+
+    private func categoryRow(named name: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'category.row.' AND label == %@", name)).firstMatch
+    }
+
+    private func enterName(_ name: String, replacing old: String = "", in app: XCUIApplication) {
+        let field = app.textFields["category.form.name"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        // Tapping the right edge puts the cursor after the existing text.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        if !old.isEmpty {
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
+        }
+        field.typeText(name)
+    }
+
     /// Starts the app with its saved state set through launch arguments, which act as defaults for
     /// this launch only. A UI test owns the state it asserts on, whatever the simulator's app
     /// already stored: the onboarding step is the test's starting point, and an empty capture time

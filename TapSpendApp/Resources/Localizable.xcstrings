@@ -350,6 +350,966 @@
         }
       }
     },
+    "category.action.archive": {
+      "comment": "Swipe action that archives a category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive"
+          }
+        }
+      }
+    },
+    "category.action.restore": {
+      "comment": "Swipe action that restores an archived category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore"
+          }
+        }
+      }
+    },
+    "category.color.blue": {
+      "comment": "VoiceOver name of the color blue",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blue"
+          }
+        }
+      }
+    },
+    "category.color.brown": {
+      "comment": "VoiceOver name of the color brown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brown"
+          }
+        }
+      }
+    },
+    "category.color.cyan": {
+      "comment": "VoiceOver name of the color cyan",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cyan"
+          }
+        }
+      }
+    },
+    "category.color.gray": {
+      "comment": "VoiceOver name of the color gray",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gray"
+          }
+        }
+      }
+    },
+    "category.color.green": {
+      "comment": "VoiceOver name of the color green",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Green"
+          }
+        }
+      }
+    },
+    "category.color.indigo": {
+      "comment": "VoiceOver name of the color indigo",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indigo"
+          }
+        }
+      }
+    },
+    "category.color.mint": {
+      "comment": "VoiceOver name of the color mint",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mint"
+          }
+        }
+      }
+    },
+    "category.color.orange": {
+      "comment": "VoiceOver name of the color orange",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orange"
+          }
+        }
+      }
+    },
+    "category.color.pink": {
+      "comment": "VoiceOver name of the color pink",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pink"
+          }
+        }
+      }
+    },
+    "category.color.purple": {
+      "comment": "VoiceOver name of the color purple",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purple"
+          }
+        }
+      }
+    },
+    "category.color.red": {
+      "comment": "VoiceOver name of the color red",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red"
+          }
+        }
+      }
+    },
+    "category.color.teal": {
+      "comment": "VoiceOver name of the color teal",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teal"
+          }
+        }
+      }
+    },
+    "category.color.yellow": {
+      "comment": "VoiceOver name of the color yellow",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yellow"
+          }
+        }
+      }
+    },
+    "category.form.addTitle": {
+      "comment": "Title of the add category sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New category"
+          }
+        }
+      }
+    },
+    "category.form.cancel": {
+      "comment": "Closes the category sheet without saving",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "category.form.color": {
+      "comment": "Color picker section title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        }
+      }
+    },
+    "category.form.editTitle": {
+      "comment": "Title of the edit category sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit category"
+          }
+        }
+      }
+    },
+    "category.form.name": {
+      "comment": "Category name field label and placeholder",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "category.form.preview": {
+      "comment": "Section showing the category as it will look",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview"
+          }
+        }
+      }
+    },
+    "category.form.save": {
+      "comment": "Saves the category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "category.form.symbol": {
+      "comment": "Symbol picker section title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol"
+          }
+        }
+      }
+    },
+    "category.issue.cannotArchiveOnlyDefault": {
+      "comment": "Shown when archiving the only default quick category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose another quick category before archiving this one."
+          }
+        }
+      }
+    },
+    "category.issue.dismiss": {
+      "comment": "Dismisses the category alert",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "category.issue.nameDuplicate": {
+      "comment": "Validation message: duplicate category name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another active category already has this name."
+          }
+        }
+      }
+    },
+    "category.issue.nameEmpty": {
+      "comment": "Validation message: empty category name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a name."
+          }
+        }
+      }
+    },
+    "category.issue.nameTooLong.format": {
+      "comment": "Validation message: category name too long; the number is the limit",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The name can be at most %lld characters."
+          }
+        }
+      }
+    },
+    "category.issue.notFound": {
+      "comment": "Shown when a category was removed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This category no longer exists."
+          }
+        }
+      }
+    },
+    "category.issue.restoreNameTaken": {
+      "comment": "Shown when restoring would duplicate an active name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An active category already has this name. Rename one of them first."
+          }
+        }
+      }
+    },
+    "category.issue.storageFailed": {
+      "comment": "Shown when saving fails for another reason",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The change couldn't be saved. Try again."
+          }
+        }
+      }
+    },
+    "category.issue.title": {
+      "comment": "Title of the alert shown when archive or restore is refused",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't change this category"
+          }
+        }
+      }
+    },
+    "category.list.add": {
+      "comment": "Toolbar button that adds a custom category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add category"
+          }
+        }
+      }
+    },
+    "category.list.loadFailed": {
+      "comment": "Shown when the category list cannot be read",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories couldn't be loaded"
+          }
+        }
+      }
+    },
+    "category.list.retry": {
+      "comment": "Retry button on the category list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again"
+          }
+        }
+      }
+    },
+    "category.list.title": {
+      "comment": "Title of the category list and its Settings row",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories"
+          }
+        }
+      }
+    },
+    "category.section.archived": {
+      "comment": "Section of archived categories",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived"
+          }
+        }
+      }
+    },
+    "category.section.builtIn": {
+      "comment": "Section of the built-in categories",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in"
+          }
+        }
+      }
+    },
+    "category.section.custom": {
+      "comment": "Section of the user's own categories",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        }
+      }
+    },
+    "category.symbol.airplane": {
+      "comment": "VoiceOver name of the symbol airplane",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Airplane"
+          }
+        }
+      }
+    },
+    "category.symbol.arrow.triangle.2.circlepath": {
+      "comment": "VoiceOver name of the symbol arrow.triangle.2.circlepath",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat"
+          }
+        }
+      }
+    },
+    "category.symbol.bag": {
+      "comment": "VoiceOver name of the symbol bag",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bag"
+          }
+        }
+      }
+    },
+    "category.symbol.banknote": {
+      "comment": "VoiceOver name of the symbol banknote",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banknote"
+          }
+        }
+      }
+    },
+    "category.symbol.basket": {
+      "comment": "VoiceOver name of the symbol basket",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basket"
+          }
+        }
+      }
+    },
+    "category.symbol.bicycle": {
+      "comment": "VoiceOver name of the symbol bicycle",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bicycle"
+          }
+        }
+      }
+    },
+    "category.symbol.book": {
+      "comment": "VoiceOver name of the symbol book",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Book"
+          }
+        }
+      }
+    },
+    "category.symbol.briefcase": {
+      "comment": "VoiceOver name of the symbol briefcase",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Briefcase"
+          }
+        }
+      }
+    },
+    "category.symbol.bus": {
+      "comment": "VoiceOver name of the symbol bus",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bus"
+          }
+        }
+      }
+    },
+    "category.symbol.camera": {
+      "comment": "VoiceOver name of the symbol camera",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera"
+          }
+        }
+      }
+    },
+    "category.symbol.car": {
+      "comment": "VoiceOver name of the symbol car",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Car"
+          }
+        }
+      }
+    },
+    "category.symbol.cart": {
+      "comment": "VoiceOver name of the symbol cart",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cart"
+          }
+        }
+      }
+    },
+    "category.symbol.creditcard": {
+      "comment": "VoiceOver name of the symbol creditcard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Credit card"
+          }
+        }
+      }
+    },
+    "category.symbol.cross.case": {
+      "comment": "VoiceOver name of the symbol cross.case",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medical case"
+          }
+        }
+      }
+    },
+    "category.symbol.cup.and.saucer": {
+      "comment": "VoiceOver name of the symbol cup.and.saucer",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cup and saucer"
+          }
+        }
+      }
+    },
+    "category.symbol.doc.text": {
+      "comment": "VoiceOver name of the symbol doc.text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Document"
+          }
+        }
+      }
+    },
+    "category.symbol.ellipsis.circle": {
+      "comment": "VoiceOver name of the symbol ellipsis.circle",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ellipsis"
+          }
+        }
+      }
+    },
+    "category.symbol.figure.run": {
+      "comment": "VoiceOver name of the symbol figure.run",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running figure"
+          }
+        }
+      }
+    },
+    "category.symbol.film": {
+      "comment": "VoiceOver name of the symbol film",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film"
+          }
+        }
+      }
+    },
+    "category.symbol.flame": {
+      "comment": "VoiceOver name of the symbol flame",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flame"
+          }
+        }
+      }
+    },
+    "category.symbol.fork.knife": {
+      "comment": "VoiceOver name of the symbol fork.knife",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fork and knife"
+          }
+        }
+      }
+    },
+    "category.symbol.fuelpump": {
+      "comment": "VoiceOver name of the symbol fuelpump",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel pump"
+          }
+        }
+      }
+    },
+    "category.symbol.gamecontroller": {
+      "comment": "VoiceOver name of the symbol gamecontroller",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game controller"
+          }
+        }
+      }
+    },
+    "category.symbol.gift": {
+      "comment": "VoiceOver name of the symbol gift",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gift"
+          }
+        }
+      }
+    },
+    "category.symbol.graduationcap": {
+      "comment": "VoiceOver name of the symbol graduationcap",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graduation cap"
+          }
+        }
+      }
+    },
+    "category.symbol.heart": {
+      "comment": "VoiceOver name of the symbol heart",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heart"
+          }
+        }
+      }
+    },
+    "category.symbol.house": {
+      "comment": "VoiceOver name of the symbol house",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "House"
+          }
+        }
+      }
+    },
+    "category.symbol.laptopcomputer": {
+      "comment": "VoiceOver name of the symbol laptopcomputer",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laptop"
+          }
+        }
+      }
+    },
+    "category.symbol.leaf": {
+      "comment": "VoiceOver name of the symbol leaf",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leaf"
+          }
+        }
+      }
+    },
+    "category.symbol.music.note": {
+      "comment": "VoiceOver name of the symbol music.note",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music note"
+          }
+        }
+      }
+    },
+    "category.symbol.pawprint": {
+      "comment": "VoiceOver name of the symbol pawprint",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paw print"
+          }
+        }
+      }
+    },
+    "category.symbol.phone": {
+      "comment": "VoiceOver name of the symbol phone",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone"
+          }
+        }
+      }
+    },
+    "category.symbol.pills": {
+      "comment": "VoiceOver name of the symbol pills",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pills"
+          }
+        }
+      }
+    },
+    "category.symbol.scissors": {
+      "comment": "VoiceOver name of the symbol scissors",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scissors"
+          }
+        }
+      }
+    },
+    "category.symbol.sparkles": {
+      "comment": "VoiceOver name of the symbol sparkles",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparkles"
+          }
+        }
+      }
+    },
+    "category.symbol.star": {
+      "comment": "VoiceOver name of the symbol star",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star"
+          }
+        }
+      }
+    },
+    "category.symbol.tag": {
+      "comment": "VoiceOver name of the symbol tag",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag"
+          }
+        }
+      }
+    },
+    "category.symbol.teddybear": {
+      "comment": "VoiceOver name of the symbol teddybear",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teddy bear"
+          }
+        }
+      }
+    },
+    "category.symbol.tshirt": {
+      "comment": "VoiceOver name of the symbol tshirt",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T-shirt"
+          }
+        }
+      }
+    },
+    "category.symbol.wineglass": {
+      "comment": "VoiceOver name of the symbol wineglass",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wine glass"
+          }
+        }
+      }
+    },
+    "category.symbol.wrench.and.screwdriver": {
+      "comment": "VoiceOver name of the symbol wrench.and.screwdriver",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrench and screwdriver"
+          }
+        }
+      }
+    },
     "onboarding.appLock.message": {
       "comment": "App Lock step placeholder intro",
       "extractionState": "manual",

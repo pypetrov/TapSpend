@@ -14,6 +14,8 @@ struct AppDependencies: Sendable {
     /// Categories and quick sets, for onboarding. Nil in tests that do not need them.
     let quickSets: (any QuickSetStoring)?
 
+    /// Category management, for Settings. Nil in tests that do not need it.
+    let categories: (any CategoryManaging)?
     /// Asks for notification permission, for onboarding. Nil in tests that do not need it.
     let notifications: NotificationClient?
 
@@ -26,6 +28,7 @@ struct AppDependencies: Sendable {
         controller: PersistenceController? = nil,
         pendingBadge: PendingBadgeUpdater? = nil,
         quickSets: (any QuickSetStoring)? = nil,
+        categories: (any CategoryManaging)? = nil,
         notifications: NotificationClient? = nil,
         shortcuts: ShortcutsLauncher = .system
     ) {
@@ -34,6 +37,7 @@ struct AppDependencies: Sendable {
         self.controller = controller
         self.pendingBadge = pendingBadge
         self.quickSets = quickSets
+        self.categories = categories
         self.notifications = notifications
         self.shortcuts = shortcuts
     }
@@ -75,6 +79,7 @@ struct AppDependencies: Sendable {
             controller: controller,
             pendingBadge: badge,
             quickSets: base,
+            categories: base,
             notifications: notifications
         )
     }
