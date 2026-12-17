@@ -194,7 +194,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Run `ios.yml`, confirm the generated project builds without signing and all ExpenseCore and persistence tests pass, and fix schema, migration and strict-concurrency diagnostics.
     - _Requirements: 17.5, 18.3_
 
-- [ ] 6. Integrate the application shell and the Apple Pay capture path
+- [x] 6. Integrate the application shell and the Apple Pay capture path
   Establish the dependency container, app lifecycle, root navigation and the event-driven route from Shortcuts to a persisted pending expense, then validate it on the iPhone.
   - _Requirements: 5.3, 6.1, 9.1, 16.6_
 
@@ -226,7 +226,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Add `scripts/install-on-iphone.sh` with local-IPA and GitHub-artifact modes. Verify the IPA bundle ID, checksum, one unlocked/trusted iOS 26+ device, usbmuxd, pinned xtool 1.24.0 and saved authentication; never accept credentials as arguments; explain exact recovery for missing device or login; then sign and install over USB under a stable effective bundle ID. Add injected-probe shell tests for every preflight failure.
     - _Requirements: 19.2, 19.3, 19.4, 19.5, 21.1_
 
-  - [ ] 6.8 Validate USB installation, data retention and the Wallet automation early
+  - [x] 6.8 Validate USB installation, data retention and the Wallet automation early
     Download the CI artifact, install it over the original Apple cable, create a sentinel manual expense, install a second build with the same xtool login, and confirm that the sentinel remains. Then create Transaction automations for available UBB, DSK and Revolut cards, make small payments, verify pending capture and picker or notification routing, and add the observed Wallet field formats as parser regressions.
     - _Requirements: 5.1, 6.1, 6.4, 8.1, 9.1, 9.2, 19.2, 19.3_
 
@@ -234,7 +234,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Implement the persistent first-run flow and native management screens without an account or non-Apple runtime dependency.
   - _Requirements: 1.1, 1.2, 5.1, 16.5_
 
-  - [ ] 7.1 Implement the resumable onboarding state machine and screens
+  - [x] 7.1 Implement the resumable onboarding state machine and screens
     Present the privacy, quick-category, notification-permission, automation-guide and App Lock steps in order; save each completion; handle denied notifications; and route completed users to Home.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8_
 
