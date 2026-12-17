@@ -43,6 +43,6 @@ public struct OnboardingProgress: Equatable, Sendable {
 
     /// The progress after `step` is done. Only the current step can be completed.
     public func completing(_ step: OnboardingStep) -> OnboardingProgress {
-        step == currentStep ? OnboardingProgress(completedCount: completedCount + 1) : self
+        step.rawValue >= completedCount ? OnboardingProgress(completedCount: completedCount + 1) : self
     }
 }
