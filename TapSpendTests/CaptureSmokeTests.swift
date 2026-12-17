@@ -82,8 +82,8 @@ private extension CaptureRig {
 /// The CI capture smoke test (task 6.6): representative Wallet fields go through the real intent,
 /// coordinator, router and notification client into a SQLite store. The store is then closed and
 /// reopened from the same file, because a captured payment must outlive the process that saved it.
-/// CI runs this suite on its own (`-only-testing:TapSpendTests/CaptureSmokeTests`) as well as in
-/// the full unit suite; rename it only together with `scripts/ci/run-capture-smoke.sh`.
+/// CI verifies this suite's result inside the full unit run (`scripts/ci/verify-capture-smoke.sh`
+/// looks it up by the name below); rename it only together with that script.
 @MainActor
 @Suite("Capture smoke")
 struct CaptureSmokeTests {

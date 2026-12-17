@@ -1,0 +1,33 @@
+{
+  "testNodes": [
+    {
+      "nodeType": "Test Plan",
+      "name": "TapSpend",
+      "children": [
+        {
+          "nodeType": "Unit test bundle",
+          "name": "TapSpendTests",
+          "children": [
+            {
+              "nodeType": "Test Suite",
+              "name": "Capture smoke",
+              "children": []
+            },
+            {
+              "nodeType": "Test Suite",
+              "name": "Other",
+              "children": [
+                {
+                  "nodeType": "Test Case",
+                  "name": "x()",
+                  "nodeIdentifier": "Other/x()",
+                  "result": "Failed"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

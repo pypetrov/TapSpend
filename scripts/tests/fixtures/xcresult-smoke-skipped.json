@@ -1,0 +1,53 @@
+{
+  "testNodes": [
+    {
+      "nodeType": "Test Plan",
+      "name": "TapSpend",
+      "children": [
+        {
+          "nodeType": "Unit test bundle",
+          "name": "TapSpendTests",
+          "children": [
+            {
+              "nodeType": "Test Suite",
+              "name": "Capture smoke",
+              "children": [
+                {
+                  "nodeType": "Test Case",
+                  "name": "routed()",
+                  "nodeIdentifier": "CaptureSmokeTests/routed()",
+                  "result": "Passed",
+                  "children": [
+                    {
+                      "nodeType": "Arguments",
+                      "name": "a",
+                      "result": "Passed"
+                    }
+                  ]
+                },
+                {
+                  "nodeType": "Test Case",
+                  "name": "oneCard()",
+                  "nodeIdentifier": "CaptureSmokeTests/oneCard()",
+                  "result": "Skipped"
+                }
+              ]
+            },
+            {
+              "nodeType": "Test Suite",
+              "name": "Other",
+              "children": [
+                {
+                  "nodeType": "Test Case",
+                  "name": "x()",
+                  "nodeIdentifier": "Other/x()",
+                  "result": "Failed"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -33,6 +33,35 @@ env:
   XCODEGEN_SHA256: "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b"
 
 jobs:
+  # ExpenseCore with Xcode's own Swift toolchain (requirement 18.3). Runs in parallel with the
+  # simulator job; both must pass for the workflow to succeed.
+  core:
+    name: ExpenseCore tests (Xcode's Swift)
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Script tests
+        run: |
+          scripts/tests/verify-test-suite.test.sh
+          scripts/tests/verify-package-pins.test.sh
+      # actions/cache v4.3.0. Only speeds up cloning; the pins are re-verified below.
+      - name: Cache SwiftPM dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            .build/checkouts
+            .build/repositories
+          key: spm-core-${{ runner.os }}-${{ hashFiles('Package.swift', 'Package.resolved') }}
+      - name: Resolve and verify pinned dependencies
+        run: |
+          swift package resolve --force-resolved-versions
+          scripts/ci/verify-package-pins.sh .build/checkouts
+      - name: ExpenseCore tests with Xcode's Swift (requirement 18.3)
+        run: swift test
   ios:
     name: build, test and package (Xcode 27)
     runs-on: xcode-27
@@ -62,6 +91,19 @@ jobs:
       - name: Generate the Xcode project
         run: xcodegen generate --spec project.yml
 
+      # actions/cache v4.3.0. Only speeds up cloning; the pins are re-verified below, and the
+      # project pins the exact version, so a stale or poisoned cache cannot go unnoticed.
+      - name: Cache SwiftPM dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: build/DerivedData/SourcePackages
+          key: spm-ios-${{ runner.os }}-${{ hashFiles('Package.resolved', 'project.yml') }}
+      - name: Resolve and verify pinned dependencies
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project TapSpend.xcodeproj -scheme TapSpend \
+            -derivedDataPath build/DerivedData
+          scripts/ci/verify-package-pins.sh build/DerivedData/SourcePackages/checkouts
       - name: Unit and UI tests in the iOS Simulator
         run: |
           mkdir -p build
@@ -75,11 +117,12 @@ jobs:
             -resultBundlePath build/TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO | tee build/xcodebuild-test.log | tail -n 60
 
-      # Task 6.6: the injected Wallet-field capture test, run alone so its result is its own check
-      # in the run, in addition to the full suite above. Fails if the suite did not execute.
-      - name: Capture smoke test (Wallet fields, durable pending data, picker/fallback routing)
+      # Task 6.6: the injected Wallet-field capture suite already ran inside the full run above.
+      # Verify it from that run's result bundle (no second simulator launch): fails if the suite
+      # did not run, ran zero tests or any smoke test did not pass.
+      - name: Verify capture smoke tests (Wallet fields, durable pending data, picker/fallback routing)
         if: ${{ !cancelled() }}
-        run: scripts/ci/run-capture-smoke.sh
+        run: scripts/ci/verify-capture-smoke.sh
       - name: Export test attachments (screenshots)
         if: always()
         run: |
@@ -147,7 +190,6 @@ jobs:
             build/TestResults.xcresult
             build/screenshots
             build/xcodebuild-test.log
-            build/CaptureSmoke.xcresult
-            build/capture-smoke.log
+            build/capture-smoke-results.json
           if-no-files-found: warn
           retention-days: 14
