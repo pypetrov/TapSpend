@@ -53,7 +53,7 @@ final class ScreenshotTourUITests: TapSpendUITestCase {
         ]
         for (scenario, screen) in scenarios {
             let app = launchPicker(scenario, extraArguments: configuration.launchArguments)
-            XCTAssertTrue(element("picker.tiles", in: app).waitForExistence(timeout: 20), "\(screen) did not open")
+            guard waitForPickerElement("picker.tiles", in: app, "\(screen) did not open") else { return }
             captureScreen(screen, in: configuration)
             // At accessibility text sizes one column of tiles runs below the screen: capture the rest too.
             if configuration.contentSizeCategory != nil {

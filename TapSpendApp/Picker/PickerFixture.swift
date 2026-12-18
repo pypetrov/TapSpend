@@ -1,5 +1,7 @@
 import ExpenseCore
 import Foundation
+import OSLog
+import Observation
 /// Debug-only test data for the UI tests: `-tapspend.uiTest.pickerFixture <scenario>` stores a
 /// deterministic pending payment after launch and opens the category picker for it, the way the
 /// capture intent does. A Release build ignores the argument (see `UITestLaunch`).
@@ -12,6 +14,21 @@ enum PickerFixture {
     static let cardName = "Revolut Visa"
     static let amountText = "12.50"
     static let merchant = "Costa Coffee"
+    private static let log = Logger(subsystem: "com.ppetrov.tapspend", category: "PickerFixture")
+    /// What the fixture is doing, or why it failed. Shown by `PickerFixtureDiagnostics`.
+    @MainActor
+    @Observable
+    final class Report {
+        /// The step the fixture is on, so a step that never returns is visible too.
+        var stage = "starting"
+        private(set) var error: String?
+        private(set) var isFinished = false
+        func fail(_ message: String) {
+            error = message
+            PickerFixture.log.error("Picker fixture failed: \(message, privacy: .public)")
+        }
+        func finish() { isFinished = true }
+    }
     #if DEBUG
     /// What one scenario stores. Every payment other than the one opened is already filed, so the
     /// opened payment is the only pending one.
@@ -40,14 +57,26 @@ enum PickerFixture {
     }
     #endif
     /// Stores the requested scenario and opens its picker. Does nothing without the launch argument
-    /// or in a Release build.
+    /// or in a Release build. A failure is never silent: it goes to `report`, which the shell shows
+    /// on screen for the UI tests (see `PickerFixtureDiagnostics`), and to the log.
     @MainActor
-    static func openIfRequested(on router: AppRouter, dependencies: AppDependencies) async {
+    static func openIfRequested(on router: AppRouter, dependencies: AppDependencies, report: Report) async {
         #if DEBUG
-        guard let name = requestedName,
-              let scenario = Scenario.named(name),
-              let expenseID = try? await seed(scenario, in: dependencies) else { return }
-        await router.open(.categoryPicker(expenseID))
+        guard let name = requestedName else { return }
+        guard let scenario = Scenario.named(name) else {
+            report.fail("Unknown picker scenario \(name)")
+            return
+        }
+        do {
+            let expenseID = try await seed(scenario, in: dependencies, report: report)
+            report.stage = "opening the picker"
+            await router.open(.categoryPicker(expenseID))
+            // The router opens nothing when the payment cannot be found; say so instead of staying on Home.
+            if router.presented != .categoryPicker(expenseID) { report.fail("The router did not present payment \(expenseID)") }
+            else { report.finish() }
+        } catch {
+            report.fail("\(report.stage): \(error)")
+        }
         #endif
     }
     #if DEBUG
@@ -58,7 +87,8 @@ enum PickerFixture {
         guard let index = arguments.firstIndex(of: "-" + argumentKey), index + 1 < arguments.count else { return nil }
         return arguments[index + 1]
     }
-    private static func seed(_ scenario: Scenario, in dependencies: AppDependencies) async throws -> UUID {
+    @MainActor
+    private static func seed(_ scenario: Scenario, in dependencies: AppDependencies, report: Report) async throws -> UUID {
         let repository = dependencies.repository
         let currency = dependencies.preferences.defaultCurrency
         let now = Date()
@@ -70,11 +100,13 @@ enum PickerFixture {
             }
             return expense
         }
+        report.stage = "storing earlier payments"
         // Earlier, filed payments: the card (with a color and its quick set), a second card for the
         // card menu, and the history the suggestion comes from.
         let hour: TimeInterval = 3_600
         let earlier = try await capture("5.00", "Bakery", card: cardName, at: now.addingTimeInterval(-4 * hour), fileAs: "food")
         _ = try await capture("7.00", "Bakery", card: "UBB Mastercard", at: now.addingTimeInterval(-4 * hour), fileAs: "food")
+        report.stage = "setting the card color and quick set"
         if let cardID = earlier.cardID {
             try await dependencies.cards?.recolorCard(id: cardID, colorToken: "purple", at: now)
             for key in scenario.quickKeys {
@@ -82,9 +114,11 @@ enum PickerFixture {
                 _ = try await dependencies.quickSets?.applyQuickSet(.add(categoryID: category.id, to: .card(cardID)), at: now)
             }
         }
+        report.stage = "storing the suggestion history"
         if let suggestionKey = scenario.suggestionKey {
             _ = try await capture("9.00", scenario.merchant, card: nil, at: now.addingTimeInterval(-3 * hour), fileAs: suggestionKey)
         }
+        report.stage = "storing the payment to file"
         let card = scenario.hasCard ? cardName : nil
         let amount = scenario.hasAmount ? amountText : nil
         if scenario.hasDuplicate {

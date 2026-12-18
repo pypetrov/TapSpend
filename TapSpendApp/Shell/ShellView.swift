@@ -5,6 +5,7 @@ import SwiftUI
 struct ShellView: View {
     let session: AppSession
     let dependencies: AppDependencies
+    @State private var fixtureReport = PickerFixture.Report()
 
     var body: some View {
         @Bindable var router = session.router
@@ -32,10 +33,13 @@ struct ShellView: View {
         .fullScreenCover(item: $router.fullScreenRoute) { route in
             destination(for: route)
         }
+        #if DEBUG
+        .overlay(alignment: .bottom) { PickerFixtureDiagnostics(report: fixtureReport).allowsHitTesting(false) }
+        #endif
         // The scene is ready once the hierarchy above exists; this releases a buffered route.
         .task {
             await router.sceneDidBecomeReady()
-            await PickerFixture.openIfRequested(on: router, dependencies: dependencies)
+            await PickerFixture.openIfRequested(on: router, dependencies: dependencies, report: fixtureReport)
         }
     }
 

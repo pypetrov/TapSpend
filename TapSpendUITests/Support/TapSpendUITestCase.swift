@@ -32,6 +32,31 @@ class TapSpendUITestCase: XCTestCase {
             extraArguments: ["-tapspend.uiTest.pickerFixture", scenario] + extraArguments
         )
     }
+    /// Waits for an element of the picker fixture's screen and fails the test with the fixture's own
+    /// message when it reports an error (`picker.fixture.error`) or is still busy at the timeout
+    /// (`picker.fixture.stage`), instead of a bare "did not open". Returns whether the element appeared.
+    @MainActor
+    @discardableResult
+    func waitForPickerElement(
+        _ identifier: String, in app: XCUIApplication, timeout: TimeInterval = 20, _ context: String = "The picker did not open",
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        let target = element(identifier, in: app)
+        let error = element("picker.fixture.error", in: app)
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if target.waitForExistence(timeout: 1) { return true }
+            if error.exists {
+                XCTFail("\(context): the fixture failed with \(error.label)", file: file, line: line)
+                return false
+            }
+        }
+        let stage = element("picker.fixture.stage", in: app)
+        let progress = stage.exists ? "the fixture is still at \(stage.label)" : "the fixture reported nothing"
+        XCTFail("\(context): \(progress)", file: file, line: line)
+        return false
+    }
+
     /// The element with this identifier, whatever its type.
     @MainActor
     func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {

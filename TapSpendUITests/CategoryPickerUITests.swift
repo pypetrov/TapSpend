@@ -6,7 +6,7 @@ final class CategoryPickerUITests: TapSpendUITestCase {
     @MainActor
     func testPickerShowsThePaymentAndTappingATileFilesIt() {
         let app = launchPicker("fourTiles")
-        XCTAssertTrue(element("destination.categoryPicker", in: app).waitForExistence(timeout: 20), "The picker did not open")
+        guard waitForPickerElement("destination.categoryPicker", in: app) else { return }
         // The header: amount, merchant and the card the payment is linked to.
         let amount = element("picker.amount", in: app)
         XCTAssertTrue(amount.waitForExistence(timeout: 10))
