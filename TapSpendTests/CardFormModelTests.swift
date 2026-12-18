@@ -14,7 +14,8 @@ struct CardFormModelTests {
     ) async throws {
         let fixture = try await CategoryFixture.make()
         defer { fixture.destroy() }
-        let card = try await existing.asyncMap { try await fixture.repository.addCard(walletName: $0) }
+        var card: CardSnapshot?
+        if let existing { card = try await fixture.repository.addCard(walletName: existing) }
         let model = CardFormModel(store: fixture.repository, mode: mode(card))
         await model.load()
         try await body(model, fixture, card)
@@ -176,15 +177,6 @@ struct CardFormModelTests {
         try await withEditForm { model, _, card in
             model.displayName = "  \(card.displayName)  "
             #expect(!model.canSave)
-        }
-    }
-}
-
-private extension Optional {
-    func asyncMap<T>(_ transform: (Wrapped) async throws -> T) async rethrows -> T? {
-        switch self {
-        case .none: return nil
-        case .some(let value): return try await transform(value)
         }
     }
 }
