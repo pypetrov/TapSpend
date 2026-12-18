@@ -32,7 +32,9 @@ struct NotificationClient: FallbackNotifying {
     /// discarded or deleted (requirement 9.6).
     func removeNotification(for expenseID: UUID) async {
         let identifier = PendingNotificationPayload.identifier(for: expenseID)
-        await center.removeDelivered(identifiers: [identifier])
-        await center.removePending(identifiers: [identifier])
+        // Together, so a center that does not answer costs one wait, not two.
+        async let delivered: Void = center.removeDelivered(identifiers: [identifier])
+        async let pending: Void = center.removePending(identifiers: [identifier])
+        _ = await (delivered, pending)
     }
 }

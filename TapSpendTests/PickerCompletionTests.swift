@@ -26,7 +26,9 @@ struct PickerCompletionTests {
     private func withHarness(
         amount: String? = "12.50", _ body: (CaptureRig, Harness) async throws -> Void
     ) async throws {
-        let rig = try await CaptureRig.make()
+        // The app cannot come to the foreground, so the payment waits behind a fallback notification
+        // (requirement 9), the state the picker is normally opened from.
+        let rig = try await CaptureRig.make(foreground: .unavailable)
         defer { rig.destroy() }
         let payment = try await rig.log(amount: amount).expense
         let recorder = Recorder()

@@ -44,10 +44,11 @@ struct SystemNotificationCenter: NotificationCentering {
         try await UNUserNotificationCenter.current().requestAuthorization(options: Self.authorizationOptions)
     }
 
-    /// How long to wait for the system's answer before treating notifications as not allowed.
-    static let permissionTimeout = Duration.seconds(2)
+    /// How long to wait for the system before moving on: a permission lookup then counts as "not
+    /// allowed", and removing a notification is left to the system.
+    static let systemCallTimeout = Duration.seconds(2)
     func permission() async -> NotificationPermission {
-        await answer(within: Self.permissionTimeout, fallback: NotificationPermission.denied) {
+        await answer(within: Self.systemCallTimeout, fallback: NotificationPermission.denied) {
             let settings = await UNUserNotificationCenter.current().notificationSettings()
             switch settings.authorizationStatus {
             case .notDetermined:
