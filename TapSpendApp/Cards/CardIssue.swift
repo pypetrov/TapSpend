@@ -23,7 +23,7 @@ enum CardIssue: Error, Equatable {
     init(_ error: CardRegistryError) {
         switch error {
         case .emptyWalletName: self = .walletNameEmpty
-        case .duplicateWalletName: self = .walletNameDuplicate
+        case .duplicateWalletName: self = .walletNameEmpty
         case .unknownCard: self = .notFound
         }
     }
