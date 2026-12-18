@@ -62,7 +62,10 @@ enum PickerFixture {
     @MainActor
     static func openIfRequested(on router: AppRouter, dependencies: AppDependencies, report: Report) async {
         #if DEBUG
-        guard let name = requestedName else { return }
+        guard let name = requestedName else {
+            report.finish()
+            return
+        }
         guard let scenario = Scenario.named(name) else {
             report.fail("Unknown picker scenario \(name)")
             return
@@ -87,9 +90,11 @@ enum PickerFixture {
         guard let index = arguments.firstIndex(of: "-" + argumentKey), index + 1 < arguments.count else { return nil }
         return arguments[index + 1]
     }
-    private enum FixtureError: Error { case noStore }
+    enum FixtureError: Error { case noStore }
+    /// Stores `scenario`'s payments and returns the id of the pending one to file. Internal so unit
+    /// tests can run the same data the UI tests open.
     @MainActor
-    private static func seed(_ scenario: Scenario, in dependencies: AppDependencies, report: Report) async throws -> UUID {
+    static func seed(_ scenario: Scenario, in dependencies: AppDependencies, report: Report) async throws -> UUID {
         // The store itself, not `dependencies.repository`: that one also posts notifications and
         // updates the badge, which is the app's behavior, not test data, and each of those waits on
         // the system notification center.

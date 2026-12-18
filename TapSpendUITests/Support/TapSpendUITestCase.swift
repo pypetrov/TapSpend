@@ -57,6 +57,30 @@ class TapSpendUITestCase: XCTestCase {
         return false
     }
 
+    /// Waits for the category picker to go away. When it does not, fails with what the picker says it
+    /// did with the last choice (`picker.choice`, Debug builds) and keeps a screenshot of the screen.
+    @MainActor
+    func waitForPickerToClose(
+        in app: XCUIApplication, timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let picker = element("destination.categoryPicker", in: app)
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: picker)
+        guard XCTWaiter().wait(for: [gone], timeout: timeout) != .completed else { return }
+        let choice = element("picker.choice", in: app)
+        let status = choice.exists ? choice.label : "no choice was reported (the tap did not reach `choose`)"
+        attachScreenshot(named: "picker-did-not-close")
+        XCTFail("The picker did not close within \(Int(timeout)) s: \(status)", file: file, line: line)
+    }
+
+    /// Keeps a screenshot of the screen with the test result, whether or not the test fails.
+    @MainActor
+    func attachScreenshot(named name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     /// The element with this identifier, whatever its type.
     @MainActor
     func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {

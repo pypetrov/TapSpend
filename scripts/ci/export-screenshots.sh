@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Exports the screenshots a UI-test run attached to its result bundle as PNG (or JPEG) files with
 # readable names, such as `dark-axl_settings.png`. Xcode names exported files with a UUID; the
-# manifest next to them maps each to the attachment's name, which the tests choose.
+# manifest next to them maps each to the attachment's name, which the tests choose. Attachments
+# that belong to a failed test step (screenshots and recordings Xcode keeps for a failure, and the
+# ones a test attaches while failing) get a `failure-` prefix, so they are easy to find.
 # Usage: export-screenshots.sh <TestResults.xcresult> <output-dir>
 # Needs xcrun (Xcode's xcresulttool) and /usr/bin/python3, both part of the macOS runner image.
 set -euo pipefail
@@ -30,13 +32,18 @@ used, count = set(), 0
 for test in tests:
     for attachment in test.get("attachments", []):
         stem, extension = os.path.splitext(attachment["suggestedHumanReadableName"])
+        source = os.path.join(raw, attachment["exportedFileName"])
+        # A name such as "UI Snapshot 10.10.28 PM" has no extension; ".28 PM" is part of the name.
+        if not re.fullmatch(r"\.[A-Za-z0-9]{1,5}", extension):
+            stem, extension = attachment["suggestedHumanReadableName"], ""
         name = re.sub(r"[^A-Za-z0-9._-]+", "-", suffix.sub("", stem)).strip("-") or "attachment"
+        if attachment.get("isAssociatedWithFailure"):
+            name = "failure-" + name
         candidate, n = name, 1
         while candidate in used:
             n += 1
             candidate = f"{name}-{n}"
         used.add(candidate)
-        source = os.path.join(raw, attachment["exportedFileName"])
         shutil.copyfile(source, os.path.join(output, candidate + (extension or os.path.splitext(source)[1])))
         count += 1
 print(f"Exported {count} attachments to {output}")

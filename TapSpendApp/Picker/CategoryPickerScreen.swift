@@ -14,6 +14,8 @@ struct CategoryPickerScreen: View {
     let onClose: () -> Void
     @State private var completion: PickerCompletion
     @State private var notice: PickerNotice?
+    /// Debug-only text for the UI tests; see `pickerChoiceDiagnostics`.
+    @State private var choiceReport = PickerChoiceReport()
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// `onDataChanged` tells the app that expenses changed, so Home reloads its pending count.
     init(
@@ -42,6 +44,7 @@ struct CategoryPickerScreen: View {
         // A real container, so the identifiers inside the picker are kept.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("destination.categoryPicker")
+        .pickerChoiceDiagnostics(choiceReport)
         .task { await model.observe() }
     }
     // MARK: - Ready
@@ -109,8 +112,11 @@ struct CategoryPickerScreen: View {
     }
     private func choose(_ categoryID: UUID) {
         Task {
+            choiceReport.choosing()
             let result = await model.choose(categoryID)
+            choiceReport.chose(result)
             notice = completion.finish(result)
+            choiceReport.completionRan()
         }
     }
     // MARK: - Other states

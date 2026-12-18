@@ -23,8 +23,7 @@ final class CategoryPickerUITests: TapSpendUITestCase {
         XCTAssertFalse(food.isSelected)
         food.tap()
         // The picker closes and Home no longer shows the filed payment, without a relaunch.
-        let pickerGone = NSPredicate(format: "exists == false")
-        wait(for: [XCTNSPredicateExpectation(predicate: pickerGone, object: element("destination.categoryPicker", in: app))], timeout: 10)
+        waitForPickerToClose(in: app)
         XCTAssertTrue(app.buttons["shell.settings"].waitForExistence(timeout: 10), "Home is not shown")
         XCTAssertFalse(element("overview.pending", in: app).waitForExistence(timeout: 3), "Home still counts the payment")
         // A new launch that keeps the store finds no pending payment left (requirement 10.4).

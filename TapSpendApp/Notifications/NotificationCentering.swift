@@ -45,7 +45,7 @@ struct SystemNotificationCenter: NotificationCentering {
     }
 
     /// How long to wait for the system before moving on: a permission lookup then counts as "not
-    /// allowed", and removing a notification is left to the system.
+    /// allowed", and a badge update that has not answered is left to the system.
     static let systemCallTimeout = Duration.seconds(2)
     func permission() async -> NotificationPermission {
         await answer(within: Self.systemCallTimeout, fallback: NotificationPermission.denied) {
@@ -81,7 +81,17 @@ struct SystemNotificationCenter: NotificationCentering {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
     }
 
+    /// Bounded like the other system calls: the badge is a side effect of filing a payment, and a
+    /// center that never answers must not hold up the picker closing. A late answer is dropped.
     func setBadgeCount(_ count: Int) async throws {
-        try await UNUserNotificationCenter.current().setBadgeCount(count)
+        let outcome = await answer(within: Self.systemCallTimeout, fallback: Result<Void, any Error>.success(())) {
+            do {
+                try await UNUserNotificationCenter.current().setBadgeCount(count)
+                return .success(())
+            } catch {
+                return .failure(error)
+            }
+        }
+        try outcome.get()
     }
 }
