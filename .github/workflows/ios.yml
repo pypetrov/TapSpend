@@ -3,6 +3,12 @@ name: ios
 # Builds and tests the TapSpend iOS app on GitHub's Xcode 27 macOS runner and
 # publishes an unsigned device build. No secret, certificate or Apple ID is used.
 # Runs only for pushes to main and manual starts (requirement 21.2).
+#
+# Layout: the app and all test bundles are built once (build-for-testing); the unit tests and
+# each UI-test shard then run in parallel jobs on their own Simulator (test-without-building).
+# Which UI test class belongs to which shard is defined only in scripts/ci/ui-test-shards.sh.
+# Manual starts can pass suite=unit to skip the UI shards and the device build, which is how
+# mutation checks run (see "Mutation checks" in README.md).
 on:
   push:
     branches: [main]
@@ -27,14 +33,10 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  XCODEGEN_VERSION: "2.49.1"
-  # SHA-256 of https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
-  XCODEGEN_SHA256: "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b"
 
 jobs:
   # ExpenseCore with Xcode's own Swift toolchain (requirement 18.3). Runs in parallel with the
-  # simulator job; both must pass for the workflow to succeed.
+  # simulator jobs; all jobs must pass for the workflow to succeed.
   core:
     name: ExpenseCore tests (Xcode's Swift)
     runs-on: xcode-27
@@ -49,6 +51,8 @@ jobs:
           scripts/tests/verify-test-suite.test.sh
           scripts/tests/verify-package-pins.test.sh
           scripts/tests/export-screenshots.test.sh
+          scripts/tests/verify-run.test.sh
+          scripts/tests/ui-test-shards.test.sh
       # actions/cache v4.3.0. Only speeds up cloning; the pins are re-verified below.
       - name: Cache SwiftPM dependencies
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -63,32 +67,32 @@ jobs:
           scripts/ci/verify-package-pins.sh .build/checkouts
       - name: ExpenseCore tests with Xcode's Swift (requirement 18.3)
         run: swift test
-  ios:
-    name: build, test and package (Xcode 27)
+  # Builds the app, the unit tests and the UI tests once. The test jobs below run these products.
+  build-for-testing:
+    name: build for testing (Xcode 27)
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 30
+    outputs:
+      ui-shards: ${{ steps.shards.outputs.names }}
     steps:
       # actions/checkout v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-
+      # Fails the run if a UI test class is in no shard, so a new class cannot go unrun.
+      - name: Check that every UI test class is in a shard
+        id: shards
+        run: |
+          scripts/ci/ui-test-shards.sh check TapSpendUITests
+          echo "names=$(scripts/ci/ui-test-shards.sh names)" >> "$GITHUB_OUTPUT"
       - name: Show Xcode and simulators
         run: |
           xcodebuild -version
           xcrun simctl list runtimes
-
       - name: Install XcodeGen (checksum verified)
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
-            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
-          echo "${XCODEGEN_SHA256}  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
-          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
-
+        run: scripts/ci/install-xcodegen.sh
       - name: Generate the Xcode project
         run: xcodegen generate --spec project.yml
-
       # actions/cache v4.3.0. Only speeds up cloning; the pins are re-verified below, and the
       # project pins the exact version, so a stale or poisoned cache cannot go unnoticed.
       - name: Cache SwiftPM dependencies
@@ -102,30 +106,148 @@ jobs:
             -project TapSpend.xcodeproj -scheme TapSpend \
             -derivedDataPath build/DerivedData
           scripts/ci/verify-package-pins.sh build/DerivedData/SourcePackages/checkouts
-      - name: Unit and UI tests in the iOS Simulator
+      - name: Build the app and the test bundles for the Simulator
+        run: scripts/ci/build-for-testing.sh
+      - name: Zip the Simulator build
         run: |
-          mkdir -p build
-          UDID="$(scripts/ci/pick-simulator.sh)"
-          set -o pipefail
-          xcodebuild test \
-            -project TapSpend.xcodeproj \
-            -scheme TapSpend \
-            -destination "platform=iOS Simulator,id=$UDID" \
-            -derivedDataPath build/DerivedData \
-            -resultBundlePath build/TestResults.xcresult \
-            CODE_SIGNING_ALLOWED=NO | tee build/xcodebuild-test.log | tail -n 60
+          app="$(find build/DerivedData/Build/Products -maxdepth 2 -name TapSpend.app -path '*iphonesimulator*' | head -1)"
+          [ -n "$app" ] || { echo "::error::No Simulator app found"; exit 1; }
+          ditto -c -k --keepParent "$app" build/TapSpend-simulator.zip
+      # actions/upload-artifact v7.0.2
+      - name: Upload the test products
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tapspend-test-products
+          path: build/test-products.tar
+          if-no-files-found: error
+          retention-days: 1
+      - name: Upload the Simulator build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tapspend-simulator
+          path: build/TapSpend-simulator.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload the build log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tapspend-build-log
+          path: build/xcodebuild-build-for-testing.log
+          if-no-files-found: warn
+          retention-days: 14
 
-      # Task 6.6: the injected Wallet-field capture suite already ran inside the full run above.
-      # Verify it from that run's result bundle (no second simulator launch): fails if the suite
-      # did not run, ran zero tests or any smoke test did not pass.
+  unit-tests:
+    name: unit tests (TapSpendTests)
+    needs: build-for-testing
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # actions/download-artifact v8.0.2
+      - name: Download the test products
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: tapspend-test-products
+          path: build
+      - name: Unpack the test products
+        run: tar -xf build/test-products.tar -C build
+      - name: Unit tests in the iOS Simulator
+        run: scripts/ci/run-tests-without-building.sh unit -only-testing:TapSpendTests
+      - name: Verify the run (at least one test, all passed)
+        if: ${{ !cancelled() }}
+        run: scripts/ci/verify-run.sh build/results/unit/TestResults.xcresult "Unit tests"
+      # Task 6.6: the injected Wallet-field capture suite is part of the unit tests. Verify it from
+      # their result bundle: fails if the suite did not run, ran zero tests or any smoke test
+      # did not pass.
       - name: Verify capture smoke tests (Wallet fields, durable pending data, picker/fallback routing)
         if: ${{ !cancelled() }}
-        run: scripts/ci/verify-capture-smoke.sh
-      # The screenshot tour (light/default size and dark/accessibility XL) attaches PNGs named
-      # <configuration>_<screen>; this turns them into plain files for review.
+        run: scripts/ci/verify-capture-smoke.sh build/results/unit/TestResults.xcresult
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tapspend-results-unit
+          path: |
+            build/results/unit
+            build/capture-smoke-results.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  # One job per shard in scripts/ci/ui-test-shards.sh. The screenshot tour (light/default size and
+  # dark/accessibility XL) attaches PNGs named <configuration>_<screen>, exported for review.
+  ui-tests:
+    name: UI tests (${{ matrix.shard }})
+    if: ${{ inputs.suite != 'unit' }}
+    needs: build-for-testing
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.build-for-testing.outputs.ui-shards) }}
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # actions/download-artifact v8.0.2
+      - name: Download the test products
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: tapspend-test-products
+          path: build
+      - name: Unpack the test products
+        run: tar -xf build/test-products.tar -C build
+      - name: UI tests in the iOS Simulator
+        run: |
+          scripts/ci/run-tests-without-building.sh "ui-$SHARD" \
+            $(scripts/ci/ui-test-shards.sh only-testing "$SHARD")
+      # Fails if the shard ran zero tests or any of its classes ran none.
+      - name: Verify the run (every class of the shard ran, all passed)
+        if: ${{ !cancelled() }}
+        run: |
+          scripts/ci/verify-run.sh "build/results/ui-$SHARD/TestResults.xcresult" "UI shard $SHARD" \
+            $(scripts/ci/ui-test-shards.sh classes "$SHARD")
       - name: Export test attachments (screenshots)
         if: always()
-        run: scripts/ci/export-screenshots.sh build/TestResults.xcresult build/screenshots
+        run: scripts/ci/export-screenshots.sh "build/results/ui-$SHARD/TestResults.xcresult" "build/screenshots/$SHARD"
+      - name: Upload test results and screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tapspend-results-ui-${{ matrix.shard }}
+          path: |
+            build/results/ui-${{ matrix.shard }}
+            build/screenshots
+          if-no-files-found: warn
+          retention-days: 14
+
+  device-build:
+    name: unsigned device build (Xcode 27)
+    if: ${{ inputs.suite != 'unit' }}
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install XcodeGen (checksum verified)
+        run: scripts/ci/install-xcodegen.sh
+      - name: Generate the Xcode project
+        run: xcodegen generate --spec project.yml
+      - name: Resolve and verify pinned dependencies
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project TapSpend.xcodeproj -scheme TapSpend \
+            -derivedDataPath build/DerivedDevice
+          scripts/ci/verify-package-pins.sh build/DerivedDevice/SourcePackages/checkouts
       - name: Build the unsigned device app
         run: |
           set -o pipefail
@@ -138,22 +260,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" | tail -n 40
-
       - name: Package TapSpend-unsigned.ipa
         run: |
           scripts/ci/package-ipa.sh \
             build/DerivedDevice/Build/Products/Release-iphoneos/TapSpend.app \
             build/artifacts
-
-      - name: Zip the Simulator build
-        run: |
-          app="$(find build/DerivedData/Build/Products -maxdepth 2 -name TapSpend.app -path '*iphonesimulator*' | head -1)"
-          if [ -n "$app" ]; then
-            ditto -c -k --keepParent "$app" build/artifacts/TapSpend-simulator.zip
-          else
-            echo "No Simulator app found"
-          fi
-
       # actions/upload-artifact v7.0.2
       - name: Upload the unsigned device build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -165,24 +276,3 @@ jobs:
             build/artifacts/build-info.txt
           if-no-files-found: error
           retention-days: 30
-
-      - name: Upload the Simulator build
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: tapspend-simulator
-          path: build/artifacts/TapSpend-simulator.zip
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Upload test results and screenshots
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: tapspend-test-results
-          path: |
-            build/TestResults.xcresult
-            build/screenshots
-            build/xcodebuild-test.log
-            build/capture-smoke-results.json
-          if-no-files-found: warn
-          retention-days: 14
