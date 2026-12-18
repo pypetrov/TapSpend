@@ -98,6 +98,8 @@ struct QuickSetEditorSections: View {
             Button { Task { await model.toggle(category.id) } } label: {
                 QuickSetRowLabel(category: category, isSelected: isSelected)
             }
+            // A button's label is tinted by default; names read as plain text, like the other lists.
+            .foregroundStyle(.primary)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
             .accessibilityIdentifier(identifier)
         } else {
@@ -119,7 +121,6 @@ private struct QuickSetRowLabel: View {
         HStack(spacing: 12) {
             CategoryIconView(symbolName: category.symbolName, colorToken: category.colorToken)
             Text(category.name)
-                .foregroundStyle(.primary)
             Spacer()
             if let isSelected {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "plus.circle")

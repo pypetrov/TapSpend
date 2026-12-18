@@ -84,11 +84,7 @@ private struct QuickSetSummaryRow: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
-            HStack(spacing: 4) {
-                ForEach(summary.categories) { category in
-                    CategoryIconView(symbolName: category.symbolName, colorToken: category.colorToken)
-                }
-            }
+            CategoryIconStrip(categories: summary.categories)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: label))
@@ -98,5 +94,18 @@ private struct QuickSetSummaryRow: View {
         let names = summary.categories.map(\.name).formatted(.list(type: .and))
         guard summary.usesDefault else { return "\(title), \(names)" }
         return "\(title), \(String(localized: "quickSet.usesDefault")), \(names)"
+    }
+}
+
+/// Category icons in a row that wraps onto more lines when large text makes them too wide.
+private struct CategoryIconStrip: View {
+    let categories: [CategorySnapshot]
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 32
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: iconSize), spacing: 4, alignment: .leading)], spacing: 4) {
+            ForEach(categories) { category in
+                CategoryIconView(symbolName: category.symbolName, colorToken: category.colorToken)
+            }
+        }
     }
 }

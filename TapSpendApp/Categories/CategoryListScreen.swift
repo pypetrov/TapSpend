@@ -94,6 +94,8 @@ struct CategoryListScreen: View {
                     .foregroundStyle(category.isArchived ? .secondary : .primary)
             }
         }
+        // A button's label is tinted by default; names read as plain text, like the other lists.
+        .foregroundStyle(.primary)
         .swipeActions(edge: .trailing) { archiveOrRestore(category) }
         .contextMenu { archiveOrRestore(category) }
         .accessibilityIdentifier("category.row.\(category.builtInKey ?? category.id.uuidString)")

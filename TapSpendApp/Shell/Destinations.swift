@@ -19,21 +19,26 @@ struct OverviewView: View {
     }
 
     var body: some View {
-        VStack(spacing: 12) {
-            if setup.needsSetupReminder {
-                SetupReminderBanner { isGuidePresented = true }
+        // Scrolls from the top, so the reminder sits under the title and large text cannot
+        // push content over it.
+        ScrollView {
+            VStack(spacing: 12) {
+                if setup.needsSetupReminder {
+                    SetupReminderBanner { isGuidePresented = true }
+                }
+                Image(systemName: "creditcard")
+                    .font(.system(size: 44))
+                    .accessibilityHidden(true)
+                Text("TapSpend")
+                    .font(.largeTitle.bold())
+                if let pendingCount, pendingCount > 0 {
+                    Text("\(pendingCount) payments need a category")
+                        .accessibilityIdentifier("overview.pending")
+                }
             }
-            Image(systemName: "creditcard")
-                .font(.system(size: 44))
-                .accessibilityHidden(true)
-            Text("TapSpend")
-                .font(.largeTitle.bold())
-            if let pendingCount, pendingCount > 0 {
-                Text("\(pendingCount) payments need a category")
-                    .accessibilityIdentifier("overview.pending")
-            }
+            .padding()
         }
-        .padding()
+        .scrollBounceBehavior(.basedOnSize)
         // A real container, so the reminder and pending identifiers inside are kept.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("overview")
