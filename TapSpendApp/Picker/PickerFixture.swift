@@ -94,12 +94,19 @@ enum PickerFixture {
         let now = Date()
         func capture(_ amount: String?, _ merchant: String?, card: String?, at date: Date, fileAs key: String?) async throws -> ExpenseSnapshot {
             let input = CapturedPaymentInput(amount: amount, merchant: merchant, cardName: card)
+            report.stage = "capturing \(merchant ?? "a payment")"
             let expense = try await repository.capture(input, at: date, defaultCurrency: currency).expense
             if let key, let category = CategoryCatalog.category(forKey: key) {
+                report.stage = "filing \(merchant ?? "a payment") as \(key)"
                 try await repository.assign(categoryID: category.id, to: expense.id, at: date)
             }
             return expense
         }
+        // Probe the two things every later call depends on, so a call that never returns is named.
+        report.stage = "reading the store"
+        _ = try await repository.pending()
+        report.stage = "reading the notification permission"
+        _ = await dependencies.notifications?.center.permission()
         report.stage = "storing earlier payments"
         // Earlier, filed payments: the card (with a color and its quick set), a second card for the
         // card menu, and the history the suggestion comes from.
