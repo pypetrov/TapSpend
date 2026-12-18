@@ -48,7 +48,8 @@ struct QuickSetEditorModelTests {
             await model.toggle(defaults[1])
             let expected: [UUID] = [defaults[0]] + defaults[2...] + [id("pets")]
             #expect(model.selected.map(\.id) == expected)
-            #expect(try await fixture.repository.quickSets().defaultCategoryIDs == expected)
+            let stored = try await fixture.repository.quickSets()
+            #expect(stored.defaultCategoryIDs == expected)
             #expect(model.issue == nil)
         }
     }
@@ -62,7 +63,8 @@ struct QuickSetEditorModelTests {
             await model.toggle(id("kids"))
             #expect(model.issue == .quickSetFull)
             #expect(model.issue?.message == "At most 7 categories are allowed.")
-            #expect(try await fixture.repository.quickSets().defaultCategoryIDs == full)
+            let stored = try await fixture.repository.quickSets()
+            #expect(stored.defaultCategoryIDs == full)
             #expect(model.selected.map(\.id) == full)
             // The next successful change clears the message.
             await model.toggle(id("fuel"))
@@ -77,7 +79,8 @@ struct QuickSetEditorModelTests {
             await model.toggle(defaults[0])
             #expect(model.issue == .quickSetNeedsOne)
             #expect(model.issue?.message == "At least 1 category is required.")
-            #expect(try await fixture.repository.quickSets().defaultCategoryIDs == [defaults[0]])
+            let stored = try await fixture.repository.quickSets()
+            #expect(stored.defaultCategoryIDs == [defaults[0]])
             model.dismissIssue()
             #expect(model.issue == nil)
         }
@@ -88,11 +91,13 @@ struct QuickSetEditorModelTests {
             // First row to just before the fourth: [b, c, a, d, e].
             await model.move(from: IndexSet(integer: 0), to: 3)
             let first: [UUID] = [defaults[1], defaults[2], defaults[0], defaults[3], defaults[4]]
-            #expect(try await fixture.repository.quickSets().defaultCategoryIDs == first)
+            let afterFirst = try await fixture.repository.quickSets()
+            #expect(afterFirst.defaultCategoryIDs == first)
             // Last row to the top.
             await model.move(from: IndexSet(integer: 4), to: 0)
             let second: [UUID] = [first[4]] + first[0..<4]
-            #expect(try await fixture.repository.quickSets().defaultCategoryIDs == second)
+            let afterSecond = try await fixture.repository.quickSets()
+            #expect(afterSecond.defaultCategoryIDs == second)
             #expect(model.selected.map(\.id) == second)
             #expect(model.issue == nil)
         }
@@ -127,7 +132,8 @@ struct QuickSetEditorModelTests {
             #expect(model.selected.map(\.id) == defaults)
             await model.toggle(id("pets"))
             await model.move(from: IndexSet(integer: 0), to: 3)
-            #expect(try await fixture.repository.quickSets().cardCategoryIDs[card.id] == nil)
+            let stored = try await fixture.repository.quickSets()
+            #expect(stored.cardCategoryIDs[card.id] == nil)
             #expect(model.selected.map(\.id) == defaults)
         }
     }
@@ -136,7 +142,8 @@ struct QuickSetEditorModelTests {
         try await withCardEditor { model, fixture, card in
             await model.createOverride()
             #expect(!model.isFallingBack && model.isEditable && model.canReset)
-            #expect(try await fixture.repository.quickSets().cardCategoryIDs[card.id] == defaults)
+            let stored = try await fixture.repository.quickSets()
+            #expect(stored.cardCategoryIDs[card.id] == defaults)
             await model.toggle(defaults[0])
             await model.toggle(id("pets"))
             let state = try await fixture.repository.quickSets()
