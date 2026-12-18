@@ -4,23 +4,30 @@ import SwiftUI
 /// payment header, the quick-category tiles, the full list under "More categories", amount entry
 /// when the amount is missing, and a warning for a possible duplicate.
 ///
-/// Seams for the next tasks:
-/// - Task 8.3 reacts to `.assigned` in `choose(_:)`: haptic feedback, then `onClose`. The picker
-///   does not close itself yet, so a chosen payment stays on screen with its tile marked.
-/// - Task 8.4 adds Skip and Discard (and the Undo window) to `bottomBar`, next to the duplicate warning.
+/// Choosing a category hands the result to `PickerCompletion`, which gives the haptic, refreshes the
+/// app's data and closes the picker.
+///
+/// Seam for task 8.4: it adds Skip and Discard (and the Undo window) to `bottomBar`, next to the duplicate warning.
 struct CategoryPickerScreen: View {
     @State private var model: CategoryPickerModel
-    /// Closes the picker (the router's `dismiss`). Used now for a payment that no longer exists.
+    /// Closes the picker (the router's `dismiss`). Also used for a payment that no longer exists.
     let onClose: () -> Void
+    @State private var completion: PickerCompletion
     @State private var notice: PickerNotice?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    init(expenseID: UUID, dependencies: AppDependencies, onClose: @escaping () -> Void) {
+    /// `onDataChanged` tells the app that expenses changed, so Home reloads its pending count.
+    init(
+        expenseID: UUID, dependencies: AppDependencies,
+        haptics: any HapticFeedback = SystemHaptics(),
+        onDataChanged: @escaping () -> Void, onClose: @escaping () -> Void
+    ) {
         _model = State(initialValue: CategoryPickerModel(
             expenseID: expenseID,
             store: LiveCategoryPickerStore(dependencies: dependencies),
             defaultCurrency: dependencies.preferences.defaultCurrency
         ))
         self.onClose = onClose
+        _completion = State(initialValue: PickerCompletion(haptics: haptics, dataDidChange: onDataChanged, close: onClose))
     }
     var body: some View {
         Group {
@@ -103,8 +110,7 @@ struct CategoryPickerScreen: View {
     private func choose(_ categoryID: UUID) {
         Task {
             let result = await model.choose(categoryID)
-            notice = PickerNotice(result)
-            // Task 8.3: on `.assigned`, play the confirming haptic and call `onClose()`.
+            notice = completion.finish(result)
         }
     }
     // MARK: - Other states

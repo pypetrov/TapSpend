@@ -51,7 +51,10 @@ struct ShellView: View {
         case .settings:
             SettingsPlaceholderView(session: session, dependencies: dependencies)
         case .categoryPicker(let id):
-            CategoryPickerScreen(expenseID: id, dependencies: dependencies, onClose: { session.router.dismiss() })
+            CategoryPickerScreen(
+                expenseID: id, dependencies: dependencies,
+                onDataChanged: { session.dataDidChange() }, onClose: { session.router.dismiss() }
+            )
         case .overview:
             EmptyView()
         }

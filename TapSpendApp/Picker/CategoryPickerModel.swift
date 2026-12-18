@@ -5,8 +5,8 @@ import Observation
 /// The category picker for one captured payment. It only reads until `choose(_:)` is called: loading,
 /// reloading and every projection leave the payment untouched (requirement 10.9).
 ///
-/// Closing the picker and haptics belong to the screen that reacts to `choose`'s result; Skip,
-/// Discard and Undo are further commands on this model. The user may also supply a missing amount
+/// Closing the picker and haptics belong to `PickerCompletion`, which reacts to `choose`'s result;
+/// Skip, Discard and Undo are further commands on this model. The user may also supply a missing amount
 /// (`setAmount`) or card (`selectCard`); neither files the payment.
 @MainActor
 @Observable

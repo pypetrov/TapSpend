@@ -1,7 +1,7 @@
 import XCTest
 /// Requirements 10.1, 10.2, 10.4 and 10.7 on screen: a captured payment opens the full-screen
-/// picker with its amount, merchant and card, and tapping a tile files the payment. Closing the
-/// picker after a tap is task 8.3, so the picker is still showing when the tile is marked.
+/// picker with its amount, merchant and card, and tapping a tile files the payment, closes the
+/// picker and lowers the pending count on Home (requirements 10.4 to 10.6, 12.7).
 final class CategoryPickerUITests: TapSpendUITestCase {
     @MainActor
     func testPickerShowsThePaymentAndTappingATileFilesIt() {
@@ -22,10 +22,11 @@ final class CategoryPickerUITests: TapSpendUITestCase {
         XCTAssertEqual(food.label, "Food")
         XCTAssertFalse(food.isSelected)
         food.tap()
-        // The tile is marked from the stored payment, which the picker reloads after saving.
-        let marked = NSPredicate(format: "isSelected == true")
-        wait(for: [XCTNSPredicateExpectation(predicate: marked, object: food)], timeout: 10)
-        XCTAssertFalse(suggested.isSelected)
+        // The picker closes and Home no longer shows the filed payment, without a relaunch.
+        let pickerGone = NSPredicate(format: "exists == false")
+        wait(for: [XCTNSPredicateExpectation(predicate: pickerGone, object: element("destination.categoryPicker", in: app))], timeout: 10)
+        XCTAssertTrue(app.buttons["shell.settings"].waitForExistence(timeout: 10), "Home is not shown")
+        XCTAssertFalse(element("overview.pending", in: app).waitForExistence(timeout: 3), "Home still counts the payment")
         // A new launch that keeps the store finds no pending payment left (requirement 10.4).
         app.terminate()
         let relaunched = XCUIApplication()
