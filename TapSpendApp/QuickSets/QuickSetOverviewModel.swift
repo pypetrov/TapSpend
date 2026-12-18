@@ -59,8 +59,8 @@ final class QuickSetOverviewModel {
             cards = try await store.cards().map { card in
                 Summary(
                     target: .card(card.id), card: card,
-                    categories: resolve(policy.categories(for: card.id, in: state)),
-                    usesDefault: state.cardCategoryIDs[card.id] == nil
+                    categories: resolve(state.cardCategoryIDs[card.id] ?? []),
+                    usesDefault: state.cardCategoryIDs[card.id] != nil
                 )
             }
             phase = .ready

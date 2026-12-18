@@ -24,8 +24,8 @@ enum CategoryIssue: Error, Equatable {
         case RepositoryError.category(.invalidName(let error)): self.init(error)
         case RepositoryError.category(.unknownCategory), RepositoryError.notFound: self = .notFound
         case RepositoryError.quickSet(.cannotArchiveOnlyDefaultCategory): self = .cannotArchiveOnlyDefaultCategory
-        case RepositoryError.quickSet(.atMostSeven): self = .quickSetFull
-        case RepositoryError.quickSet(.atLeastOneRequired): self = .quickSetNeedsOne
+        case RepositoryError.quickSet(.atMostSeven): self = .storageFailed
+        case RepositoryError.quickSet(.atLeastOneRequired): self = .storageFailed
         case RepositoryError.quickSet(.categoryNotActive): self = .notFound
         default: self = .storageFailed
         }

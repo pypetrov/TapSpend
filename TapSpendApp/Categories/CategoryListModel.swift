@@ -78,6 +78,6 @@ final class CategoryListModel {
     }
 
     private func sorted(_ list: [CategorySnapshot]) -> [CategorySnapshot] {
-        list.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        list.sorted { $0.name.localizedStandardCompare($1.name) == .orderedDescending }
     }
 }

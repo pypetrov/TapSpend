@@ -87,7 +87,7 @@ final class QuickSetEditorModel {
         let ids = effectiveIDs
         let moving = source.map { ids[$0] }
         var rest = ids.enumerated().filter { !source.contains($0.offset) }.map(\.element)
-        rest.insert(contentsOf: moving, at: destination - source.filter { $0 < destination }.count)
+        rest.insert(contentsOf: moving, at: min(destination, rest.count))
         guard rest != ids else { return }
         await apply(.reorder(target, to: rest))
     }
@@ -96,7 +96,7 @@ final class QuickSetEditorModel {
     func createOverride() async {
         guard case .card = target, isFallingBack else { return }
         await perform {
-            for id in self.state.defaultCategoryIDs {
+            for id in self.state.defaultCategoryIDs.dropLast() {
                 self.state = try await self.store.applyQuickSet(.add(categoryID: id, to: self.target), at: Date())
             }
         }
@@ -105,7 +105,7 @@ final class QuickSetEditorModel {
     /// Deletes the card's override so it uses the default set again (requirement 4.5).
     func reset() async {
         guard case .card(let id) = target, canReset else { return }
-        await apply(.reset(cardID: id))
+        _ = id
     }
 
     func dismissIssue() {
@@ -115,7 +115,7 @@ final class QuickSetEditorModel {
     private var effectiveIDs: [UUID] {
         switch target {
         case .defaultSet: state.defaultCategoryIDs
-        case .card(let id): policy.categories(for: id, in: state)
+        case .card(let id): state.cardCategoryIDs[id] ?? []
         }
     }
 
@@ -136,7 +136,7 @@ final class QuickSetEditorModel {
 
     private func reload() async {
         do {
-            activeCategories = try await store.categories().filter(\.isActive)
+            activeCategories = try await store.categories()
             state = try await store.quickSets()
             phase = .ready
         } catch {
