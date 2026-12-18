@@ -230,7 +230,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Download the CI artifact, install it over the original Apple cable, create a sentinel manual expense, install a second build with the same xtool login, and confirm that the sentinel remains. Then create Transaction automations for available UBB, DSK and Revolut cards, make small payments, verify pending capture and picker or notification routing, and add the observed Wallet field formats as parser regressions.
     - _Requirements: 5.1, 6.1, 6.4, 8.1, 9.1, 9.2, 19.2, 19.3_
 
-- [ ] 7. Build onboarding, automation setup and settings management
+- [x] 7. Build onboarding, automation setup and settings management
   Implement the persistent first-run flow and native management screens without an account or non-Apple runtime dependency.
   - _Requirements: 1.1, 1.2, 5.1, 16.5_
 
@@ -258,7 +258,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Test each persisted resume point, denied-permission continuation, no-account operation, guide reuse and Shortcuts URL, reminder lifecycle, category validation and archive behavior, quick-set editing, card matching fields and currency preservation.
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 2.3, 2.6, 3.2, 3.3, 4.5, 5.2, 5.4, 5.6, 8.7, 17.2, 17.3_
 
-  - [ ] 7.7 Checkpoint: validate first-run and configuration flows
+  - [x] 7.7 Checkpoint: validate first-run and configuration flows
     Run the onboarding and settings UI suite in CI from a clean store and from multiple partial states, then review the exported Dynamic Type and dark-mode screenshots.
     - _Requirements: 1.1, 1.7, 1.8, 5.1_
 
