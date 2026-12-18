@@ -25,8 +25,9 @@ struct CategoryPickerModelTests {
 
     /// A model that has loaded `payment`, with a fixed clock and locale.
     private func loadedModel(_ rig: CaptureRig, _ payment: ExpenseSnapshot) async -> CategoryPickerModel {
+        let chosenAt = Self.chosenAt
         let model = CategoryPickerModel(
-            expenseID: payment.id, store: store(rig), now: { Self.chosenAt },
+            expenseID: payment.id, store: store(rig), now: { chosenAt },
             formatter: MoneyFormatter(locale: Self.locale)
         )
         await model.retry()
