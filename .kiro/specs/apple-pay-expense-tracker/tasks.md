@@ -246,7 +246,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     List active and archived built-in and custom categories, add and edit validated name, symbol and color values, archive and restore with quick-set protection, and show category changes on historical expenses immediately.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.6, 3.7_
 
-  - [ ] 7.4 Implement default and per-card Quick Category editors
+  - [x] 7.4 Implement default and per-card Quick Category editors
     Provide selection, the 1–7 limits, drag ordering, validation messages, card override creation and reset, and default fallback previews.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
 
