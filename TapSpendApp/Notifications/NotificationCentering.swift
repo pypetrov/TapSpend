@@ -73,14 +73,18 @@ struct SystemNotificationCenter: NotificationCentering {
         try await UNUserNotificationCenter.current().add(unRequest)
     }
 
+    /// Bounded like every system call here (see `answer`): where the notification daemon does not
+    /// answer, these calls have been seen not to return, and filing a payment waits for them.
     func removeDelivered(identifiers: [String]) async {
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: identifiers)
+        await answer(within: Self.systemCallTimeout, fallback: ()) {
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: identifiers)
+        }
     }
-
     func removePending(identifiers: [String]) async {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
+        await answer(within: Self.systemCallTimeout, fallback: ()) {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
+        }
     }
-
     /// Bounded like the other system calls: the badge is a side effect of filing a payment, and a
     /// center that never answers must not hold up the picker closing. A late answer is dropped.
     func setBadgeCount(_ count: Int) async throws {
