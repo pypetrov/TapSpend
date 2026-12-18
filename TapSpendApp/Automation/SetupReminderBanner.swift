@@ -15,6 +15,8 @@ struct SetupReminderBanner: View {
                     Text("automation.reminder.title").font(.headline)
                     Text("automation.reminder.detail").font(.subheadline).foregroundStyle(.secondary)
                 }
+                // Show every line at large text sizes instead of truncating the detail.
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .foregroundStyle(.secondary)

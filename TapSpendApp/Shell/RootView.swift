@@ -21,6 +21,7 @@ struct RootView: View {
                 }
             }
         }
+        .preferredColorScheme(UITestLaunch.colorScheme)
         .task { await session.start() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {

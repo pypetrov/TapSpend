@@ -87,9 +87,12 @@ final class ScreenshotTourUITests: TapSpendUITestCase {
         app.collectionViews.firstMatch
     }
 
-    /// Taps the navigation bar's back button.
+    /// Taps the system back button. Recent iOS versions draw it outside the navigation bar's
+    /// accessibility subtree, so it is found by its `BackButton` identifier, not through `navigationBars`.
     @MainActor
     private func goBack(in app: XCUIApplication) {
-        app.navigationBars.buttons.firstMatch.tap()
+        let back = app.buttons["BackButton"]
+        XCTAssertTrue(back.waitForExistence(timeout: 10), "There is no back button")
+        back.tap()
     }
 }

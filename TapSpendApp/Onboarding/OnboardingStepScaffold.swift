@@ -47,6 +47,8 @@ struct OnboardingStepScaffold<Content: View>: View {
                 .frame(maxWidth: .infinity)
                 .disabled(!isPrimaryEnabled)
                 .padding()
+                // Opaque, so text scrolling under the button at large text sizes cannot overlap it.
+                .background(.bar)
                 .accessibilityIdentifier("onboarding.primary")
         }
         // `.contain` makes this a real container element. Without it the identifier is pushed down

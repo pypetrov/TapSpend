@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// Launch arguments that only the UI tests use. They exist in Debug builds only, so a Release
 /// build, and any normal launch, ignores them.
@@ -7,6 +7,23 @@ enum UITestLaunch {
     /// preferences and the expense store are deleted before the app opens anything. Other launch
     /// arguments (such as the onboarding step) are not saved preferences and still apply.
     static let resetStoreKey = "tapspend.uiTest.resetStore"
+
+    /// Pass `-tapspend.uiTest.colorScheme dark` (or `light`) to force the app's appearance. The
+    /// screenshot tour uses it because the simulator's own appearance setting is not reliable in CI.
+    static let colorSchemeKey = "tapspend.uiTest.colorScheme"
+
+    /// The forced appearance, or nil to follow the system. Always nil outside Debug builds.
+    static var colorScheme: ColorScheme? {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: colorSchemeKey) {
+        case "dark": .dark
+        case "light": .light
+        default: nil
+        }
+        #else
+        nil
+        #endif
+    }
 
     /// Call once at launch, before the store or the preferences are read.
     static func prepare() {

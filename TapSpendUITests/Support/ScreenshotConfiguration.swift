@@ -17,9 +17,13 @@ struct ScreenshotConfiguration {
         name: "dark-axl", appearance: .dark, contentSizeCategory: "UICTContentSizeCategoryAccessibilityXL"
     )
 
-    /// Launch arguments that set the text size for the app under test.
+    /// Launch arguments that set the appearance and text size for the app under test. The
+    /// appearance is also forced in the app, because the simulator-wide setting did not reach the
+    /// app in CI (the dark screenshots came out light).
     var launchArguments: [String] {
-        contentSizeCategory.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? []
+        let scheme = appearance == .dark ? "dark" : "light"
+        let textSize = contentSizeCategory.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? []
+        return ["-tapspend.uiTest.colorScheme", scheme] + textSize
     }
 }
 
