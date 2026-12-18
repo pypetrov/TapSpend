@@ -10,6 +10,7 @@ struct TapSpendApp: App {
             _session = State(initialValue: nil)
             return
         }
+        UITestLaunch.prepare()
         _session = State(initialValue: AppSession.shared)
         // Before the first scene, so a tap that launched the app is delivered to the router.
         NotificationDelegate.installLive()

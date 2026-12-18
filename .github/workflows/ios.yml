@@ -48,6 +48,7 @@ jobs:
         run: |
           scripts/tests/verify-test-suite.test.sh
           scripts/tests/verify-package-pins.test.sh
+          scripts/tests/export-screenshots.test.sh
       # actions/cache v4.3.0. Only speeds up cloning; the pins are re-verified below.
       - name: Cache SwiftPM dependencies
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -120,16 +121,11 @@ jobs:
       - name: Verify capture smoke tests (Wallet fields, durable pending data, picker/fallback routing)
         if: ${{ !cancelled() }}
         run: scripts/ci/verify-capture-smoke.sh
+      # The screenshot tour (light/default size and dark/accessibility XL) attaches PNGs named
+      # <configuration>_<screen>; this turns them into plain files for review.
       - name: Export test attachments (screenshots)
         if: always()
-        run: |
-          mkdir -p build/screenshots
-          if [ -d build/TestResults.xcresult ]; then
-            xcrun xcresulttool export attachments \
-              --path build/TestResults.xcresult \
-              --output-path build/screenshots || echo "No attachments exported"
-          fi
-
+        run: scripts/ci/export-screenshots.sh build/TestResults.xcresult build/screenshots
       - name: Build the unsigned device app
         run: |
           set -o pipefail

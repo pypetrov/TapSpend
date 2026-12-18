@@ -1,26 +1,28 @@
 import XCTest
 
-/// What every TapSpend UI test shares: starting the app in a known onboarding state, finding
-/// elements by accessibility identifier and typing into fields.
+/// What every TapSpend UI test shares: starting the app in a known state, finding elements by
+/// accessibility identifier and typing into fields.
 ///
-/// The simulator keeps the app's store and preferences between tests, so a test owns the state it
-/// asserts on: it sets the starting point with launch arguments and uses names that are unique to
-/// the run, or restores what it changed.
+/// The simulator keeps the app's data between tests, so every launch from `launchApp` starts from
+/// a first-install state: saved preferences and the expense store are deleted (see
+/// `UITestLaunch`). A test that relaunches the app without arguments keeps what the first launch
+/// saved, which is how the resume tests work.
 class TapSpendUITestCase: XCTestCase {
-    /// Starts the app with its saved state set through launch arguments, which act as defaults for
-    /// this launch only. The onboarding step is the test's starting point, and an empty capture
-    /// time is not a date, so the app sees "no automated capture yet".
+    /// Starts the app from a clean install with onboarding at the given step. The launch
+    /// arguments are defaults for this launch only. An empty capture time is not a date, so the
+    /// app sees "no automated capture yet". `extraArguments` adds to them, for example a
+    /// Dynamic Type size.
     @MainActor
-    func launchApp(completedOnboardingSteps: Int) -> XCUIApplication {
+    func launchApp(completedOnboardingSteps: Int, extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
+            "-tapspend.uiTest.resetStore", "YES",
             "-tapspend.onboarding.completedStep", String(completedOnboardingSteps),
             "-tapspend.lastAutomatedCapture", "",
-        ]
+        ] + extraArguments
         app.launch()
         return app
     }
-
     /// The element with this identifier, whatever its type.
     @MainActor
     func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {

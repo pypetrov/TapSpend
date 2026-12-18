@@ -1,0 +1,95 @@
+import XCTest
+
+/// Requirements 1.1, 1.7, 1.8 and 5.1 for review: every onboarding step and every Settings screen,
+/// captured in light mode at the default text size and in dark mode at an accessibility text size.
+/// The screenshots are attachments that CI exports as PNGs (`scripts/ci/export-screenshots.sh`).
+/// The tests assert only that each screen opens; what the screens look like is reviewed by eye.
+final class ScreenshotTourUITests: TapSpendUITestCase {
+    @MainActor
+    func testTourInLightModeAtDefaultSize() {
+        tour(in: .lightDefaultSize)
+    }
+
+    @MainActor
+    func testTourInDarkModeAtAccessibilityXL() {
+        tour(in: .darkAccessibilityXL)
+    }
+
+    @MainActor
+    private func tour(in configuration: ScreenshotConfiguration) {
+        apply(configuration)
+        captureOnboardingSteps(in: configuration)
+        let app = launchApp(completedOnboardingSteps: 5, extraArguments: configuration.launchArguments)
+        XCTAssertTrue(app.buttons["shell.settings"].waitForExistence(timeout: 10), "Home is not shown")
+        captureScreen("home", in: configuration)
+        app.buttons["shell.settings"].tap()
+        let settings = settingsList(in: app)
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        captureScreen("settings", in: configuration)
+
+        open("settings.categories", "category.list", form: ("category.list.add", "category.form", "category.form.cancel"),
+             screen: "categories", in: app, configuration)
+        open("settings.quickCategories", "quickSet.overview", screen: "quick-categories", in: app, configuration) {
+            self.element("quickSet.overview.default", in: app).tap()
+            XCTAssertTrue(self.element("quickSet.editor", in: app).waitForExistence(timeout: 10))
+            self.captureScreen("quick-categories-editor", in: configuration)
+            self.goBack(in: app)
+        }
+        open("settings.cards", "card.list", form: ("card.list.add", "card.form", "card.form.cancel"),
+             screen: "cards", in: app, configuration)
+        open("settings.currency", "currency.list", screen: "currency", in: app, configuration)
+        open("settings.automationGuide", "automation.guide", screen: "automation-guide", in: app, configuration)
+    }
+
+    /// One launch per step, starting at the privacy summary and ending at App Lock. Launching at
+    /// each step avoids the system notification prompt that tapping through the third step raises.
+    @MainActor
+    private func captureOnboardingSteps(in configuration: ScreenshotConfiguration) {
+        let steps = ["privacy", "quickCategories", "notifications", "automationGuide", "appLock"]
+        for (completed, step) in steps.enumerated() {
+            let app = launchApp(completedOnboardingSteps: completed, extraArguments: configuration.launchArguments)
+            XCTAssertTrue(onboardingStep(step, in: app).waitForExistence(timeout: 10), "\(step) is not shown")
+            captureScreen("onboarding-\(completed + 1)-\(step)", in: configuration)
+            app.terminate()
+        }
+    }
+
+    /// Opens a Settings row, captures its screen, optionally also its add form and a drill-down
+    /// screen (which `drillDown` must leave again), and goes back.
+    @MainActor
+    private func open(
+        _ row: String,
+        _ screenIdentifier: String,
+        form: (add: String, identifier: String, cancel: String)? = nil,
+        screen: String,
+        in app: XCUIApplication,
+        _ configuration: ScreenshotConfiguration,
+        then drillDown: @MainActor () -> Void = {}
+    ) {
+        app.scrollToElement(element(row, in: app), in: settingsList(in: app))
+        element(row, in: app).tap()
+        XCTAssertTrue(element(screenIdentifier, in: app).waitForExistence(timeout: 10), "\(screen) did not open")
+        captureScreen(screen, in: configuration)
+        if let form {
+            app.buttons[form.add].tap()
+            XCTAssertTrue(element(form.identifier, in: app).waitForExistence(timeout: 10), "\(screen) form did not open")
+            captureScreen("\(screen)-form", in: configuration)
+            app.buttons[form.cancel].tap()
+            XCTAssertTrue(element(screenIdentifier, in: app).waitForExistence(timeout: 10))
+        }
+        drillDown()
+        goBack(in: app)
+    }
+
+    /// The Settings list, which is the first list on screen once the sheet is open.
+    @MainActor
+    private func settingsList(in app: XCUIApplication) -> XCUIElement {
+        app.collectionViews.firstMatch
+    }
+
+    /// Taps the navigation bar's back button.
+    @MainActor
+    private func goBack(in app: XCUIApplication) {
+        app.navigationBars.buttons.firstMatch.tap()
+    }
+}
