@@ -25,6 +25,12 @@ on:
       - "scripts/ci/**"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
+    inputs:
+      suite:
+        description: "all = every job; unit = build, unit tests and ExpenseCore only (mutation checks)"
+        type: choice
+        options: [all, unit]
+        default: all
 
 permissions:
   contents: read
