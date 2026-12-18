@@ -49,6 +49,8 @@ final class CategoryPickerModel {
     @ObservationIgnored private let store: any CategoryPickerStoring
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private let formatter: MoneyFormatter
+    /// The currency an entered amount gets when the text names none.
+    @ObservationIgnored private let defaultCurrency: CurrencyCode
 
     init(
         expenseID: UUID,
