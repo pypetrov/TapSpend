@@ -87,9 +87,14 @@ enum PickerFixture {
         guard let index = arguments.firstIndex(of: "-" + argumentKey), index + 1 < arguments.count else { return nil }
         return arguments[index + 1]
     }
+    private enum FixtureError: Error { case noStore }
     @MainActor
     private static func seed(_ scenario: Scenario, in dependencies: AppDependencies, report: Report) async throws -> UUID {
-        let repository = dependencies.repository
+        // The store itself, not `dependencies.repository`: that one also posts notifications and
+        // updates the badge, which is the app's behavior, not test data, and each of those waits on
+        // the system notification center.
+        guard let controller = dependencies.controller else { throw FixtureError.noStore }
+        let repository = CoreDataRepository(controller: controller, preferences: dependencies.preferences)
         let currency = dependencies.preferences.defaultCurrency
         let now = Date()
         func capture(_ amount: String?, _ merchant: String?, card: String?, at date: Date, fileAs key: String?) async throws -> ExpenseSnapshot {
@@ -102,11 +107,6 @@ enum PickerFixture {
             }
             return expense
         }
-        // Probe the two things every later call depends on, so a call that never returns is named.
-        report.stage = "reading the store"
-        _ = try await repository.pending()
-        report.stage = "reading the notification permission"
-        _ = await dependencies.notifications?.center.permission()
         report.stage = "storing earlier payments"
         // Earlier, filed payments: the card (with a color and its quick set), a second card for the
         // card menu, and the history the suggestion comes from.

@@ -44,20 +44,23 @@ struct SystemNotificationCenter: NotificationCentering {
         try await UNUserNotificationCenter.current().requestAuthorization(options: Self.authorizationOptions)
     }
 
+    /// How long to wait for the system's answer before treating notifications as not allowed.
+    static let permissionTimeout = Duration.seconds(2)
     func permission() async -> NotificationPermission {
-        let settings = await UNUserNotificationCenter.current().notificationSettings()
-        switch settings.authorizationStatus {
-        case .notDetermined:
-            return .notDetermined
-        case .denied:
-            return .denied
-        case .authorized, .provisional, .ephemeral:
-            return NotificationPermission(status: .allowed, canBadge: settings.badgeSetting == .enabled)
-        @unknown default:
-            return .denied
+        await answer(within: Self.permissionTimeout, fallback: NotificationPermission.denied) {
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            switch settings.authorizationStatus {
+            case .notDetermined:
+                return .notDetermined
+            case .denied:
+                return .denied
+            case .authorized, .provisional, .ephemeral:
+                return NotificationPermission(status: .allowed, canBadge: settings.badgeSetting == .enabled)
+            @unknown default:
+                return .denied
+            }
         }
     }
-
     func add(_ request: LocalNotificationRequest) async throws {
         let content = UNMutableNotificationContent()
         content.title = request.title
