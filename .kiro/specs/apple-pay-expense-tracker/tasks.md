@@ -254,7 +254,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Add manual card registration, an immutable Wallet matching name with editable display name and color, duplicate-name validation, the EUR default and non-retroactive default-currency changes.
     - _Requirements: 8.4, 8.5, 8.6, 8.7, 17.1, 17.2, 17.3_
 
-  - [ ] 7.6 Add onboarding and settings integration and UI tests
+  - [x] 7.6 Add onboarding and settings integration and UI tests
     Test each persisted resume point, denied-permission continuation, no-account operation, guide reuse and Shortcuts URL, reminder lifecycle, category validation and archive behavior, quick-set editing, card matching fields and currency preservation.
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 2.3, 2.6, 3.2, 3.3, 4.5, 5.2, 5.4, 5.6, 8.7, 17.2, 17.3_
 
