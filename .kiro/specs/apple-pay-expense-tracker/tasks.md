@@ -270,7 +270,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Project the formatted amount, merchant and card; resolve ordered card or default quick categories; add exactly-once suggestions; expose missing-card and missing-amount controls and the duplicate state; and keep category mutation behind an explicit choose command.
     - _Requirements: 4.1, 4.2, 4.3, 10.1, 10.2, 10.3, 10.7, 10.8, 10.9, 10.15, 10.16_
 
-  - [ ] 8.2 Implement the native full-screen Category Picker UI
+  - [x] 8.2 Implement the native full-screen Category Picker UI
     Build the large payment header, colored card capsule, adaptive 1–7 tile grid, Suggested badge, More Categories list, validation and duplicate warning with SwiftUI, SF Symbols and native materials.
     - _Requirements: 9.7, 10.1, 10.2, 10.3, 10.8, 10.10, 10.15, 10.16_
 
