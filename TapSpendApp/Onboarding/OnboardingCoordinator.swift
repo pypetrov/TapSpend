@@ -26,7 +26,7 @@ final class OnboardingCoordinator {
     func complete(_ step: OnboardingStep) {
         let next = progress.completing(step)
         guard next != progress else { return }
-        preferences.completedOnboardingSteps = next.completedCount
+        preferences.completedOnboardingSteps = max(0, next.completedCount - 1)
         progress = next
     }
 }

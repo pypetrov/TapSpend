@@ -109,7 +109,7 @@ extension CaptureCoordinator {
             foregroundState: foregroundState,
             continueInForeground: continueInForeground,
             notifier: notifier,
-            defaultCurrency: { preferences.defaultCurrency }
+            defaultCurrency: { .eur }
         )
     }
 }
