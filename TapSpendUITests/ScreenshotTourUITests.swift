@@ -47,7 +47,7 @@ final class ScreenshotTourUITests: TapSpendUITestCase {
     @MainActor
     private func capturePickers(in configuration: ScreenshotConfiguration) {
         let scenarios = [
-            ("tiles1", "picker-1-tile"), ("tiles4", "picker-4-tiles"), ("tiles7", "picker-7-tiles"),
+            ("oneTile", "picker-1-tile"), ("fourTiles", "picker-4-tiles"), ("sevenTiles", "picker-7-tiles"),
             ("missingCard", "picker-missing-card"), ("missingAmount", "picker-missing-amount"),
             ("duplicate", "picker-duplicate"),
         ]
@@ -60,7 +60,7 @@ final class ScreenshotTourUITests: TapSpendUITestCase {
                 app.scrollViews.firstMatch.swipeUp()
                 captureScreen("\(screen)-scrolled", in: configuration)
             }
-            if scenario == "tiles7" { captureMoreCategories(in: app, configuration) }
+            if scenario == "sevenTiles" { captureMoreCategories(in: app, configuration) }
             app.terminate()
         }
     }

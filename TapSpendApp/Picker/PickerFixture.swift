@@ -4,7 +4,7 @@ import Foundation
 /// deterministic pending payment after launch and opens the category picker for it, the way the
 /// capture intent does. A Release build ignores the argument (see `UITestLaunch`).
 ///
-/// Scenarios: `tiles1`, `tiles4` and `tiles7` (that many tiles; `tiles7` is six quick categories
+/// Scenarios: `oneTile`, `fourTiles` and `sevenTiles` (`sevenTiles` is six quick categories
 /// plus a suggestion outside them), `missingCard`, `missingAmount` and `duplicate`.
 enum PickerFixture {
     static let argumentKey = "tapspend.uiTest.pickerFixture"
@@ -26,9 +26,9 @@ enum PickerFixture {
         var hasDuplicate = false
         static func named(_ name: String) -> Scenario? {
             switch name {
-            case "tiles1": Scenario(quickKeys: ["coffee"])
-            case "tiles4": Scenario()
-            case "tiles7": Scenario(
+            case "oneTile": Scenario(quickKeys: ["coffee"])
+            case "fourTiles": Scenario()
+            case "sevenTiles": Scenario(
                 quickKeys: ["groceries", "food", "coffee", "transport", "fuel", "entertainment"],
                 suggestionKey: "subscriptions", merchant: "Netflix")
             case "missingCard": Scenario(hasCard: false)
@@ -44,13 +44,20 @@ enum PickerFixture {
     @MainActor
     static func openIfRequested(on router: AppRouter, dependencies: AppDependencies) async {
         #if DEBUG
-        guard let name = UserDefaults.standard.string(forKey: argumentKey),
+        guard let name = requestedName,
               let scenario = Scenario.named(name),
               let expenseID = try? await seed(scenario, in: dependencies) else { return }
         await router.open(.categoryPicker(expenseID))
         #endif
     }
     #if DEBUG
+    /// The word after `-tapspend.uiTest.pickerFixture`, read from the raw arguments rather than
+    /// through UserDefaults, which parses argument values as property lists.
+    private static var requestedName: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-" + argumentKey), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }
     private static func seed(_ scenario: Scenario, in dependencies: AppDependencies) async throws -> UUID {
         let repository = dependencies.repository
         let currency = dependencies.preferences.defaultCurrency

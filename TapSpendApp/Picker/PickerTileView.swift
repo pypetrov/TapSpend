@@ -17,6 +17,8 @@ struct PickerTileView: View {
         Button(action: action) {
             content
                 .padding(padding)
+                // Keeps the Suggested badge, which straddles the top edge, clear of the symbol.
+                .padding(.top, padding / 2)
                 .frame(maxWidth: .infinity, minHeight: minHeight)
                 .background(.regularMaterial, in: shape)
                 .overlay { outline }

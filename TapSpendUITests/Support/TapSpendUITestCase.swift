@@ -24,7 +24,7 @@ class TapSpendUITestCase: XCTestCase {
         return app
     }
     /// Starts the app past onboarding with a stored pending payment and its category picker open.
-    /// `scenario` is one of `PickerFixture`'s names, such as `tiles4` or `missingAmount`.
+    /// `scenario` is one of `PickerFixture`'s names, such as `fourTiles` or `missingAmount`.
     @MainActor
     func launchPicker(_ scenario: String, extraArguments: [String] = []) -> XCUIApplication {
         launchApp(

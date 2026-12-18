@@ -5,7 +5,7 @@ import XCTest
 final class CategoryPickerUITests: TapSpendUITestCase {
     @MainActor
     func testPickerShowsThePaymentAndTappingATileFilesIt() {
-        let app = launchPicker("tiles4")
+        let app = launchPicker("fourTiles")
         XCTAssertTrue(element("destination.categoryPicker", in: app).waitForExistence(timeout: 20), "The picker did not open")
         // The header: amount, merchant and the card the payment is linked to.
         let amount = element("picker.amount", in: app)

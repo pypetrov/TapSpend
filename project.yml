@@ -50,6 +50,9 @@ targets:
     dependencies:
       - package: TapSpendPackage
         product: ExpenseCore
+      # Linked explicitly: with autolinking alone the build's metadata step can miss the
+      # dependency and skip extracting the App Intents metadata the system reads.
+      - sdk: AppIntents.framework
     info:
       path: TapSpendApp/Info.plist
       properties:
