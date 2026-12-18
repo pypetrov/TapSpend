@@ -88,58 +88,39 @@ struct OnboardingTests {
         #expect(await dependencies.requestNotificationPermission() == false)
     }
 
-    // MARK: - Quick categories step (real store)
-
-    private func withModel(_ body: (QuickCategoriesModel, CoreDataRepository) async throws -> Void) async throws {
+    // MARK: - Quick categories step (shared editor model, real store)
+    private func withModel(_ body: (QuickSetEditorModel, CoreDataRepository) async throws -> Void) async throws {
         let controller = try await TestStore.make()
         defer { TestStore.destroy(controller) }
         let repository = CoreDataRepository(controller: controller, preferences: TestStore.isolatedPreferences())
-        try await body(QuickCategoriesModel(store: repository), repository)
+        let model = QuickSetEditorModel(store: repository, target: .defaultSet)
+        await model.retry()
+        try await body(model, repository)
     }
-
     @Test func aNewInstallPreselectsTheSuggestedFive() async throws {
         try await withModel { model, _ in
-            await model.load()
             #expect(model.phase == .ready)
-            #expect(model.selection.ids == CategoryCatalog.suggestedDefaultCategoryIDs)
+            #expect(model.selected.map(\.id) == CategoryCatalog.suggestedDefaultCategoryIDs)
             #expect(model.canContinue)
         }
     }
-
-    @Test func savingAChoiceChangesTheStoredDefaultSet() async throws {
+    @Test func eachTapChangesTheStoredDefaultSetAtOnce() async throws {
         try await withModel { model, repository in
-            await model.load()
             let removed = CategoryCatalog.suggestedDefaultCategoryIDs[0]
             let added = try #require(CategoryCatalog.category(forKey: "pets")?.id)
-            model.toggle(removed)
-            model.toggle(added)
-            let saved = await model.save()
-            #expect(saved)
+            await model.toggle(removed)
+            await model.toggle(added)
             let stored = try await repository.quickSets().defaultCategoryIDs
-            #expect(stored == model.selection.ids)
+            #expect(stored == model.selected.map(\.id))
             #expect(stored.contains(added) && !stored.contains(removed))
         }
     }
-
-    @Test func anEmptyChoiceCannotBeSaved() async throws {
-        try await withModel { model, repository in
-            await model.load()
-            for id in model.selection.ids { model.toggle(id) }
-            #expect(!model.canContinue)
-            let saved = await model.save()
-            #expect(!saved)
-            let stored = try await repository.quickSets().defaultCategoryIDs
-            #expect(stored == CategoryCatalog.suggestedDefaultCategoryIDs)
-        }
-    }
-
     @Test func aMissingStoreShowsTheRetryStateInsteadOfFailing() async {
-        let model = QuickCategoriesModel(store: UnavailableQuickSetStore())
-        await model.load()
+        let model = QuickSetEditorModel(store: UnavailableQuickSetStore(), target: .defaultSet)
+        await model.retry()
         #expect(model.phase == .loadFailed)
         #expect(!model.canContinue)
     }
-
     @Test func existingPendingPaymentsSurviveOnboarding() async throws {
         let controller = try await TestStore.make()
         defer { TestStore.destroy(controller) }
@@ -149,9 +130,9 @@ struct OnboardingTests {
             at: Date(timeIntervalSince1970: 1_800_000_000),
             defaultCurrency: try #require(CurrencyCode(rawValue: "EUR"))
         )
-        let model = QuickCategoriesModel(store: repository)
-        await model.load()
-        #expect(await model.save())
+        let model = QuickSetEditorModel(store: repository, target: .defaultSet)
+        await model.retry()
+        await model.toggle(CategoryCatalog.suggestedDefaultCategoryIDs[0])
         let pending = try await repository.pending()
         #expect(pending.map(\.id) == [receipt.expense.id])
     }

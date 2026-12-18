@@ -66,7 +66,7 @@ struct AddExpensePlaceholderView: View {
     }
 }
 
-/// Settings so far: Categories, the Automation Guide and the latest automated capture. The remaining
+/// Settings so far: Categories, Quick categories, the Automation Guide and the latest automated capture. The remaining
 /// settings are added by later tasks.
 struct SettingsPlaceholderView: View {
     let session: AppSession
@@ -90,6 +90,12 @@ struct SettingsPlaceholderView: View {
                         CategoryListScreen(store: categories)
                     }
                     .accessibilityIdentifier("settings.categories")
+                }
+                if let quickSets = dependencies.quickSets {
+                    NavigationLink("quickSet.overview.title") {
+                        QuickSetOverviewScreen(store: quickSets)
+                    }
+                    .accessibilityIdentifier("settings.quickCategories")
                 }
                 Section("automation.settings.section") {
                     NavigationLink("automation.guide.title") {

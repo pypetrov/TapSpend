@@ -1,7 +1,7 @@
 import ExpenseCore
 import Foundation
 
-/// Why a category change was refused or failed, in terms the screens can show.
+/// Why a category or quick-set change was refused or failed, in terms the screens can show.
 /// The rules themselves live in `ExpenseCore`; this only translates their errors.
 enum CategoryIssue: Error, Equatable {
     case nameEmpty
@@ -9,6 +9,10 @@ enum CategoryIssue: Error, Equatable {
     case nameDuplicate
     /// Archiving would leave the default quick set empty (requirement 3.6).
     case cannotArchiveOnlyDefaultCategory
+    /// A quick set already holds the most categories it may (requirements 3.2 and 4.4).
+    case quickSetFull
+    /// A quick set may not be left empty (requirement 3.3).
+    case quickSetNeedsOne
     /// Restoring would give two active categories the same name (requirement 2.4).
     case restoreNameTaken
     case notFound
@@ -20,6 +24,9 @@ enum CategoryIssue: Error, Equatable {
         case RepositoryError.category(.invalidName(let error)): self.init(error)
         case RepositoryError.category(.unknownCategory), RepositoryError.notFound: self = .notFound
         case RepositoryError.quickSet(.cannotArchiveOnlyDefaultCategory): self = .cannotArchiveOnlyDefaultCategory
+        case RepositoryError.quickSet(.atMostSeven): self = .quickSetFull
+        case RepositoryError.quickSet(.atLeastOneRequired): self = .quickSetNeedsOne
+        case RepositoryError.quickSet(.categoryNotActive): self = .notFound
         default: self = .storageFailed
         }
     }
@@ -42,6 +49,8 @@ enum CategoryIssue: Error, Equatable {
         case .nameTooLong(let maximum): String(format: String(localized: "category.issue.nameTooLong.format"), maximum)
         case .nameDuplicate: String(localized: "category.issue.nameDuplicate")
         case .cannotArchiveOnlyDefaultCategory: String(localized: "category.issue.cannotArchiveOnlyDefault")
+        case .quickSetFull: String(localized: "category.issue.quickSetFull")
+        case .quickSetNeedsOne: String(localized: "category.issue.quickSetNeedsOne")
         case .restoreNameTaken: String(localized: "category.issue.restoreNameTaken")
         case .notFound: String(localized: "category.issue.notFound")
         case .storageFailed: String(localized: "category.issue.storageFailed")

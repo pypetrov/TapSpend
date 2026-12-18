@@ -698,6 +698,30 @@
         }
       }
     },
+    "category.issue.quickSetFull": {
+      "comment": "Shown when adding an eighth quick category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At most 7 categories are allowed."
+          }
+        }
+      }
+    },
+    "category.issue.quickSetNeedsOne": {
+      "comment": "Shown when removing the last quick category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At least 1 category is required."
+          }
+        }
+      }
+    },
     "category.issue.restoreNameTaken": {
       "comment": "Shown when restoring would duplicate an active name",
       "extractionState": "manual",
@@ -1514,30 +1538,6 @@
         }
       }
     },
-    "onboarding.quick.count.format": {
-      "comment": "Selected categories: chosen, maximum",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld of %2$lld chosen"
-          }
-        }
-      }
-    },
-    "onboarding.quick.loadFailed": {
-      "comment": "Shown when categories could not be loaded",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Categories couldn't be loaded."
-          }
-        }
-      }
-    },
     "onboarding.quick.message": {
       "comment": "Quick categories step intro",
       "extractionState": "manual",
@@ -1546,18 +1546,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "These appear first when a payment needs a category. Choose between 1 and 7."
-          }
-        }
-      }
-    },
-    "onboarding.quick.saveFailed": {
-      "comment": "Shown when the quick categories could not be saved",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your choice couldn't be saved. Try again."
           }
         }
       }
@@ -1574,18 +1562,6 @@
         }
       }
     },
-    "onboarding.retry": {
-      "comment": "Retry button when loading categories failed",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try Again"
-          }
-        }
-      }
-    },
     "onboarding.step.format": {
       "comment": "Progress label: step number, total steps",
       "extractionState": "manual",
@@ -1594,6 +1570,174 @@
           "stringUnit": {
             "state": "translated",
             "value": "Step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "quickSet.cards.empty": {
+      "comment": "Shown when there are no cards yet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards appear here after their first payment."
+          }
+        }
+      }
+    },
+    "quickSet.cards.section": {
+      "comment": "Header of the per-card quick set list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards"
+          }
+        }
+      }
+    },
+    "quickSet.count.format": {
+      "comment": "Quick categories chosen, maximum",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld chosen"
+          }
+        }
+      }
+    },
+    "quickSet.customize": {
+      "comment": "Button that creates a card's own quick set",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use different categories for this card"
+          }
+        }
+      }
+    },
+    "quickSet.default.footer": {
+      "comment": "Footer under the default quick set row",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown after a payment unless the card has its own quick categories."
+          }
+        }
+      }
+    },
+    "quickSet.default.title": {
+      "comment": "Row title for the default quick set",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default"
+          }
+        }
+      }
+    },
+    "quickSet.fallback.footer": {
+      "comment": "Footer when a card previews the default set",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This card has no quick categories of its own, so it uses the default ones."
+          }
+        }
+      }
+    },
+    "quickSet.loadFailed": {
+      "comment": "Shown when quick categories could not be loaded",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick categories couldn't be loaded."
+          }
+        }
+      }
+    },
+    "quickSet.overview.title": {
+      "comment": "Settings row and screen title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick categories"
+          }
+        }
+      }
+    },
+    "quickSet.reset": {
+      "comment": "Button that deletes a card's own quick set",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to default"
+          }
+        }
+      }
+    },
+    "quickSet.reset.footer": {
+      "comment": "Footer under the reset button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This card will use the default quick categories again."
+          }
+        }
+      }
+    },
+    "quickSet.retry": {
+      "comment": "Retry button after a failed load",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "quickSet.section.available": {
+      "comment": "Header of the categories that can be added to a quick set",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "quickSet.usesDefault": {
+      "comment": "Subtitle of a card that has no quick set of its own",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses default"
           }
         }
       }

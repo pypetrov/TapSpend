@@ -11,7 +11,7 @@ struct AppDependencies: Sendable {
     /// Brings the app icon badge in line with the pending count. Nil in tests that do not need it.
     let pendingBadge: PendingBadgeUpdater?
 
-    /// Categories and quick sets, for onboarding. Nil in tests that do not need them.
+    /// Categories, cards and quick sets, for onboarding and Settings. Nil in tests that do not need them.
     let quickSets: (any QuickSetStoring)?
 
     /// Category management, for Settings. Nil in tests that do not need it.

@@ -25,6 +25,21 @@ struct CategoryListModelTests {
         }
     }
 
+    /// Each section is in ascending name order, ignoring case and comparing numbers by value.
+    @Test func everySectionIsSortedByNameAscending() async throws {
+        try await withModel { model, fixture in
+            for name in ["Zebra", "apple", "Item 10", "Mango", "Item 2"] {
+                try await fixture.repository.addCategory(name: name, symbolName: "tag", colorToken: "blue")
+            }
+            for key in ["pets", "fuel", "coffee"] { await model.archive(fixture.builtIn(key).id) }
+            #expect(await eventually { model.customActive.count == 5 })
+            #expect(model.customActive.map(\.name) == ["apple", "Item 2", "Item 10", "Mango", "Zebra"])
+            #expect(model.archived.map(\.name) == ["Coffee", "Fuel", "Pets"])
+            let builtIn = model.builtInActive.map(\.name)
+            #expect(builtIn.first == "Beauty" && builtIn.last == "Travel")
+            #expect(builtIn == builtIn.sorted())
+        }
+    }
     @Test func aNewCustomCategoryAppearsWithoutReloading() async throws {
         try await withModel { model, fixture in
             try await fixture.repository.addCategory(name: "Books", symbolName: "book", colorToken: "teal")

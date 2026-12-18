@@ -5,14 +5,14 @@ import SwiftUI
 /// which saves it before the next step appears.
 struct OnboardingFlowView: View {
     let coordinator: OnboardingCoordinator
-    @State private var quickCategories: QuickCategoriesModel
+    @State private var quickCategories: QuickSetEditorModel
     @State private var notifications: NotificationStepModel
     @State private var automationGuide: AutomationGuideModel
 
     init(coordinator: OnboardingCoordinator, dependencies: AppDependencies) {
         self.coordinator = coordinator
-        _quickCategories = State(initialValue: QuickCategoriesModel(
-            store: dependencies.quickSets ?? UnavailableQuickSetStore()
+        _quickCategories = State(initialValue: QuickSetEditorModel(
+            store: dependencies.quickSets ?? UnavailableQuickSetStore(), target: .defaultSet
         ))
         _notifications = State(initialValue: NotificationStepModel(
             requestAuthorization: { await dependencies.requestNotificationPermission() }

@@ -11,6 +11,8 @@ struct OnboardingStepScaffold<Content: View>: View {
     let message: LocalizedStringKey
     var primaryTitle: LocalizedStringKey
     var isPrimaryEnabled: Bool
+    /// True when `content` is the sections of a `List`, which then scrolls the header with it.
+    var contentIsList: Bool
     let onPrimary: () -> Void
     @ViewBuilder let content: Content
 
@@ -21,6 +23,7 @@ struct OnboardingStepScaffold<Content: View>: View {
         message: LocalizedStringKey,
         primaryTitle: LocalizedStringKey = "onboarding.continue",
         isPrimaryEnabled: Bool = true,
+        contentIsList: Bool = false,
         onPrimary: @escaping () -> Void,
         @ViewBuilder content: () -> Content
     ) {
@@ -30,20 +33,13 @@ struct OnboardingStepScaffold<Content: View>: View {
         self.message = message
         self.primaryTitle = primaryTitle
         self.isPrimaryEnabled = isPrimaryEnabled
+        self.contentIsList = contentIsList
         self.onPrimary = onPrimary
         self.content = content()
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 24) {
-                header
-                content
-            }
-            .padding(.horizontal)
-            .padding(.top, 32)
-        }
-        .scrollBounceBehavior(.basedOnSize)
+        scrollingContent
         .safeAreaInset(edge: .bottom) {
             Button(primaryTitle, action: onPrimary)
                 .buttonStyle(.borderedProminent)
@@ -57,6 +53,30 @@ struct OnboardingStepScaffold<Content: View>: View {
         // onto every child, replacing their own (the primary button then reads as "onboarding.<step>").
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("onboarding.\(step)")
+    }
+
+    @ViewBuilder
+    private var scrollingContent: some View {
+        if contentIsList {
+            List {
+                header
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                content
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        } else {
+            ScrollView {
+                VStack(spacing: 24) {
+                    header
+                    content
+                }
+                .padding(.horizontal)
+                .padding(.top, 32)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
     }
 
     private var header: some View {
