@@ -2,6 +2,7 @@
 # Runs already-built tests (the products of build-for-testing, extracted to build/Products) on a
 # Simulator that `boot-simulator.sh start` began booting earlier in the job. Extra arguments go to
 # xcodebuild, for example `-only-testing:...`.
+# Every log line is prefixed with the seconds since xcodebuild started, to show where time goes.
 # Output: build/results/<name>/TestResults.xcresult and build/results/<name>/xcodebuild-test.log
 # Usage: run-tests-without-building.sh <name> [xcodebuild argument...]
 set -euo pipefail
@@ -21,4 +22,5 @@ xcodebuild test-without-building \
   -xctestrun "${xctestruns[0]}" \
   -destination "id=$UDID" \
   -resultBundlePath "$results/TestResults.xcresult" \
-  "$@" | tee "$results/xcodebuild-test.log" | tail -n 60
+  "$@" | perl -MTime::HiRes=time -pe 'BEGIN { $| = 1; $t = time } printf "[%5.0fs] ", time - $t' \
+  | tee "$results/xcodebuild-test.log" | tail -n 60

@@ -89,6 +89,7 @@ jobs:
         run: |
           xcodebuild -version
           xcrun simctl list runtimes
+          xcrun simctl list devices available
       - name: Install XcodeGen (checksum verified)
         run: scripts/ci/install-xcodegen.sh
       - name: Generate the Xcode project
