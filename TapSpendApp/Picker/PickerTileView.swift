@@ -16,9 +16,11 @@ struct PickerTileView: View {
     var body: some View {
         Button(action: action) {
             content
-                .padding(padding)
+                // Narrow tiles (four to a row) give the name the width the side padding would take.
+                .padding(.horizontal, stacksIconAboveName ? padding / 2 : padding)
+                .padding(.bottom, padding)
                 // Keeps the Suggested badge, which straddles the top edge, clear of the symbol.
-                .padding(.top, padding / 2)
+                .padding(.top, padding * 1.5)
                 .frame(maxWidth: .infinity, minHeight: minHeight)
                 .background(.regularMaterial, in: shape)
                 .overlay { outline }
@@ -41,8 +43,9 @@ struct PickerTileView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(stacksIconAboveName ? .center : .leading)
-                .lineLimit(stacksIconAboveName ? 2 : nil)
-                .minimumScaleFactor(0.75)
+                // One line that shrinks, never a name broken mid-word ("Gro-ceries") in a narrow tile.
+                .lineLimit(stacksIconAboveName ? 1 : nil)
+                .minimumScaleFactor(stacksIconAboveName ? 0.5 : 0.75)
             if !stacksIconAboveName { Spacer(minLength: 0) }
         }
     }
