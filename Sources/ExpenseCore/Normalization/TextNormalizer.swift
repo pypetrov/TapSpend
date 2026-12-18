@@ -15,7 +15,7 @@ public enum TextNormalizer {
     }
 
     /// Trims and collapses every run of Unicode whitespace to one space.
-    static func collapseWhitespace(_ value: String) -> String {
+    public static func collapseWhitespace(_ value: String) -> String {
         value.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).joined(separator: " ")
     }
 }
