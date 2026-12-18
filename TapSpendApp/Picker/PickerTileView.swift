@@ -1,3 +1,4 @@
+import ExpenseCore
 import SwiftUI
 /// One quick-category button: a large symbol and the name on a native material. It is a single
 /// VoiceOver element ("Groceries, suggested") with the identifier `picker.tile.<key>`.

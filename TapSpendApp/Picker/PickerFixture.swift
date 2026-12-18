@@ -41,6 +41,7 @@ enum PickerFixture {
     #endif
     /// Stores the requested scenario and opens its picker. Does nothing without the launch argument
     /// or in a Release build.
+    @MainActor
     static func openIfRequested(on router: AppRouter, dependencies: AppDependencies) async {
         #if DEBUG
         guard let name = UserDefaults.standard.string(forKey: argumentKey),

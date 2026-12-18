@@ -25,7 +25,7 @@ struct LiveCategoryPickerStore: CategoryPickerStoring {
     let catalog: any QuickSetStoring
     /// The app's real stores. Without a catalog the picker shows its failed state instead of crashing.
     init(dependencies: AppDependencies) {
-        self.init(expenses: dependencies.repository, catalog: dependencies.quickSets ?? UnavailableQuickSetStore())
+        self.init(expenses: dependencies.repository, catalog: dependencies.quickSets ?? UnavailableQuickSetStore() as any QuickSetStoring)
     }
     init(expenses: any ExpenseRepository, catalog: any QuickSetStoring) {
         self.expenses = expenses

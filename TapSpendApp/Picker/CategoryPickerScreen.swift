@@ -54,7 +54,7 @@ struct CategoryPickerScreen: View {
                 if let notice, notice != .amountRequired { noticeBanner(notice) }
                 tileGrid(content)
                 MoreCategoriesSection(
-                    categories: content.moreCategories, chosenID: content.assignedCategoryID, onChoose: choose
+                    categories: content.moreCategories, chosenID: content.assignedCategoryID, onChoose: { choose($0) }
                 )
             }
             .padding(.horizontal, 16)

@@ -5,7 +5,7 @@ struct AmountEntryView: View {
     /// True after a category was tapped without an amount: the prompt turns into the error.
     let isRequired: Bool
     /// Saves the typed text and reports what happened; `.invalidAmount` is explained under the field.
-    let onSave: (String) async -> CategoryPickerModel.EditResult
+    let onSave: @MainActor (String) async -> CategoryPickerModel.EditResult
     @State private var text = ""
     @State private var issue: AmountEntry.Issue?
     @FocusState private var isFocused: Bool

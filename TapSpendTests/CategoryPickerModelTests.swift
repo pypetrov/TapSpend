@@ -272,7 +272,8 @@ struct CategoryPickerModelTests {
         try await withRig { rig in
             let payment = try await rig.log(amount: nil).expense
             let model = await loadedModel(rig, payment)
-            for (text, issue) in [("", AmountEntry.Issue.empty), ("0", .notPositive), ("x", .unreadable)] {
+            let cases: [(String, AmountEntry.Issue)] = [("", .empty), ("0", .notPositive), ("x", .unreadable)]
+            for (text, issue) in cases {
                 let result = await model.setAmount(text)
                 #expect(result == .invalidAmount(issue), "\(text)")
             }
