@@ -129,13 +129,14 @@ struct OnboardingFactRow: View {
     let symbol: String
     let title: LocalizedStringKey
     let detail: LocalizedStringKey
+    @ScaledMetric(relativeTo: .title2) private var iconWidth: CGFloat = 32
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
             Image(systemName: symbol)
                 .font(.title2)
                 .foregroundStyle(.tint)
-                .frame(width: 32)
+                .frame(width: iconWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
