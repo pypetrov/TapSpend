@@ -266,7 +266,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Implement the focused one-tap payment experience and every recovery path over the shared repository.
   - _Requirements: 10.1, 11.1, 12.1_
 
-  - [ ] 8.1 Implement the Category Picker view model
+  - [x] 8.1 Implement the Category Picker view model
     Project the formatted amount, merchant and card; resolve ordered card or default quick categories; add exactly-once suggestions; expose missing-card and missing-amount controls and the duplicate state; and keep category mutation behind an explicit choose command.
     - _Requirements: 4.1, 4.2, 4.3, 10.1, 10.2, 10.3, 10.7, 10.8, 10.9, 10.15, 10.16_
 
