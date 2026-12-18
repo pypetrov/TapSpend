@@ -26,7 +26,7 @@ public struct CardRegistry: Equatable, Sendable {
     public func match(walletName: String) -> CardSnapshot? {
         let key = TextNormalizer.walletOrMerchant(walletName)
         guard !key.isEmpty else { return nil }
-        return cards.first { $0.displayName.lowercased() == key }
+        return cards.first { $0.normalizedWalletName == key }
     }
 
     /// Finds the card for a name Wallet reported, registering a new one when none matches

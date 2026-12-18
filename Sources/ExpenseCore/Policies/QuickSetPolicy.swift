@@ -69,7 +69,7 @@ public struct QuickSetPolicy: Sendable {
     /// The categories to show for a payment: the card's override when one exists, otherwise
     /// the default set (requirements 4.1 to 4.3).
     public func categories(for cardID: UUID?, in state: QuickSetState) -> [UUID] {
-        
+        if let cardID, let override = state.cardCategoryIDs[cardID], !override.isEmpty { return override }
         return state.defaultCategoryIDs
     }
 

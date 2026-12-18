@@ -138,7 +138,6 @@ final class CoreDataRepository: ExpenseRepository, @unchecked Sendable {
     func saveManual(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot {
         guard let money = draft.money, money.amount > 0 else { throw RepositoryError.invalidAmount }
         guard let categoryID = draft.categoryID else { throw RepositoryError.categoryRequired }
-        preferences.lastAutomatedCapture = date
         return try await run { context in
             try Self.requireActiveCategory(categoryID, in: context)
             let expense = ExpenseSnapshot(
