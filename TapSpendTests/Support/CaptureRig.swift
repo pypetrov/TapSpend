@@ -23,7 +23,9 @@ struct LoggedPayment {
 @MainActor
 final class CaptureRig {
     let center: FakeNotificationCenter
-    let session: AppSession
+    /// The preferences of this installation; they outlive every `relaunch()`.
+    let preferences: AppPreferences
+    private(set) var session: AppSession
     var router: AppRouter { session.router }
 
     /// What `foregroundState` reports to the coordinator.
@@ -35,8 +37,7 @@ final class CaptureRig {
     private(set) var momentAtContinuation: StoreMoment?
     private(set) var momentAtNotification: StoreMoment?
 
-    private let controller: PersistenceController
-    private let preferences: AppPreferences
+    private var controller: PersistenceController
 
     /// Opens the store and, unless `sceneReady` is false, reports the scene as ready.
     static func make(
@@ -47,16 +48,23 @@ final class CaptureRig {
         let preferences = TestStore.isolatedPreferences()
         let controller = try await TestStore.make(preferences: preferences)
         let center = FakeNotificationCenter(permission)
-        let session = AppSession(bootstrapper: AppBootstrapper(opener: {
-            AppDependencies.assemble(controller: controller, preferences: preferences, center: center)
-        }))
-        await session.start()
-        if sceneReady { await session.router.sceneDidBecomeReady() }
+        let session = await launchSession(controller: controller, preferences: preferences, center: center, sceneReady: sceneReady)
         let rig = CaptureRig(center: center, session: session, controller: controller, preferences: preferences, foreground: foreground)
         await center.observeAdds { [weak rig] _ in await rig?.recordNotificationMoment() }
         return rig
     }
 
+    /// What the app does at launch: opens the dependencies over an opened store and shows the scene.
+    private static func launchSession(
+        controller: PersistenceController, preferences: AppPreferences, center: FakeNotificationCenter, sceneReady: Bool
+    ) async -> AppSession {
+        let session = AppSession(bootstrapper: AppBootstrapper(opener: {
+            AppDependencies.assemble(controller: controller, preferences: preferences, center: center)
+        }))
+        await session.start()
+        if sceneReady { await session.router.sceneDidBecomeReady() }
+        return session
+    }
     private init(
         center: FakeNotificationCenter, session: AppSession, controller: PersistenceController,
         preferences: AppPreferences, foreground: ForegroundState
@@ -69,6 +77,18 @@ final class CaptureRig {
     }
 
     func destroy() { TestStore.destroy(controller) }
+    // MARK: Launching
+    /// What the screens are built from once the store is open.
+    var dependencies: AppDependencies { session.bootstrapper.dependencies! }
+    /// The onboarding state the next screen would start from, read from this installation's preferences.
+    func makeOnboarding() -> OnboardingCoordinator { OnboardingCoordinator(preferences: dependencies.preferences) }
+    /// Ends the process and starts the app again: the same store file, preferences and notification
+    /// center, with a new Core Data stack, session and router. Whatever survives is what a user
+    /// would find after closing and reopening the app.
+    func relaunch(sceneReady: Bool = true) async throws {
+        _ = try await reopenStore()
+        session = await Self.launchSession(controller: controller, preferences: preferences, center: center, sceneReady: sceneReady)
+    }
 
     // MARK: Capture
 
@@ -125,6 +145,7 @@ final class CaptureRig {
         for store in coordinator.persistentStores { try coordinator.remove(store) }
         let reopened = PersistenceController(storeURL: controller.storeURL)
         try await reopened.load(preferences: preferences)
+        controller = reopened
         return CoreDataRepository(controller: reopened, preferences: preferences)
     }
 
