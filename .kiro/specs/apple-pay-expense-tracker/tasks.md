@@ -274,7 +274,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Build the large payment header, colored card capsule, adaptive 1–7 tile grid, Suggested badge, More Categories list, validation and duplicate warning with SwiftUI, SF Symbols and native materials.
     - _Requirements: 9.7, 10.1, 10.2, 10.3, 10.8, 10.10, 10.15, 10.16_
 
-  - [ ] 8.3 Implement one-tap assignment completion
+  - [x] 8.3 Implement one-tap assignment completion
     Persist the selected category, update `categorizedAt`, emit haptic confirmation, close the picker, remove its notification and refresh the pending badge and observed insights.
     - _Requirements: 10.4, 10.5, 10.6, 12.7_
 
