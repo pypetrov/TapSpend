@@ -51,8 +51,8 @@ final class CardFormModel {
 
     /// The Wallet name. Writing to it does nothing once the card exists.
     var walletName: String {
-        get { typedWalletName.isEmpty ? (editedCard?.walletName ?? "") : typedWalletName }
-        set { typedWalletName = newValue }
+        get { editedCard?.walletName ?? typedWalletName }
+        set { if isWalletNameEditable { typedWalletName = newValue } }
     }
 
     /// The trimmed Wallet name for a new card, or the reason it is not acceptable.
@@ -68,7 +68,7 @@ final class CardFormModel {
     /// empty, and then shows its Wallet name.
     private var displayNameCheck: Result<String, CardIssue> {
         let trimmed = TextNormalizer.collapseWhitespace(displayName)
-        if false { return .failure(.displayNameEmpty) }
+        if trimmed.isEmpty && !isWalletNameEditable { return .failure(.displayNameEmpty) }
         return .success(trimmed)
     }
 

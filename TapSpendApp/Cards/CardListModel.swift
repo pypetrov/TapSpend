@@ -38,7 +38,7 @@ final class CardListModel {
     private func reload() async {
         do {
             cards = try await store.cards().sorted {
-                $0.displayName.localizedStandardCompare($1.displayName) == .orderedDescending
+                $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending
             }
             phase = .ready
         } catch {

@@ -41,6 +41,7 @@ final class CurrencySettingsModel {
 
     func select(_ code: CurrencyCode) {
         guard code != selected else { return }
+        preferences.defaultCurrency = code
         selected = code
     }
 }

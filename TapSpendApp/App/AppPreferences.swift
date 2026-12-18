@@ -42,7 +42,7 @@ struct AppPreferences: @unchecked Sendable {
     /// that is not valid falls back to EUR. Changing it never touches expenses already stored
     /// (requirements 17.2 and 17.3): each keeps the currency it was saved with.
     var defaultCurrency: CurrencyCode {
-        get { CurrencyCode(defaultCurrencyCode) ?? .usd }
+        get { CurrencyCode(defaultCurrencyCode) ?? .eur }
         nonmutating set { defaultCurrencyCode = newValue.rawValue }
     }
     /// Disabled until the user turns it on (requirement 15.1).
