@@ -6,11 +6,16 @@ import Foundation
 struct CategoryFixture {
     let controller: PersistenceController
     let repository: CoreDataRepository
+    let preferences: AppPreferences
 
     static func make() async throws -> CategoryFixture {
         let preferences = TestStore.isolatedPreferences()
         let controller = try await TestStore.make(preferences: preferences)
-        return CategoryFixture(controller: controller, repository: CoreDataRepository(controller: controller, preferences: preferences))
+        return CategoryFixture(
+            controller: controller,
+            repository: CoreDataRepository(controller: controller, preferences: preferences),
+            preferences: preferences
+        )
     }
 
     func destroy() { TestStore.destroy(controller) }

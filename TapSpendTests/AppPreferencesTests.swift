@@ -20,6 +20,15 @@ struct AppPreferencesTests {
         #expect(prefs.categorySeedVersion == 0)
     }
 
+    @Test func theTypedDefaultCurrencyFollowsTheStoredCodeAndFallsBackToEuro() {
+        let prefs = makePreferences()
+        #expect(prefs.defaultCurrency == .eur)
+        prefs.defaultCurrency = .gbp
+        #expect(prefs.defaultCurrencyCode == "GBP")
+        prefs.defaultCurrencyCode = "nonsense"
+        #expect(prefs.defaultCurrency == .eur)
+    }
+
     @Test func valuesRoundTrip() {
         let prefs = makePreferences()
         let moment = Date(timeIntervalSince1970: 1_800_000_000)

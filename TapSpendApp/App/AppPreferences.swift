@@ -38,6 +38,13 @@ struct AppPreferences: @unchecked Sendable {
         nonmutating set { defaults.set(newValue, forKey: Key.defaultCurrency) }
     }
 
+    /// The currency for captures without an indicator and for new manual expenses. A stored code
+    /// that is not valid falls back to EUR. Changing it never touches expenses already stored
+    /// (requirements 17.2 and 17.3): each keeps the currency it was saved with.
+    var defaultCurrency: CurrencyCode {
+        get { CurrencyCode(defaultCurrencyCode) ?? .eur }
+        nonmutating set { defaultCurrencyCode = newValue.rawValue }
+    }
     /// Disabled until the user turns it on (requirement 15.1).
     var isAppLockEnabled: Bool {
         get { defaults.bool(forKey: Key.appLockEnabled) }

@@ -85,6 +85,36 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(app.buttons["category.action.restore"].waitForExistence(timeout: 10), "Category was not archived")
     }
 
+    /// Requirements 8.4, 8.6 and 8.7: add a card by Wallet name, see it listed, then change only its
+    /// display name. The Wallet name is shown read-only. Names are unique per run because the
+    /// simulator keeps the app's store.
+    @MainActor
+    func testCardCanBeAddedAndItsDisplayNameChanged() {
+        let app = launchApp(completedOnboardingSteps: 5)
+        let walletName = "UI Card \(UUID().uuidString.prefix(6))"
+        let displayName = walletName + " renamed"
+        app.buttons["shell.settings"].tap()
+        app.descendants(matching: .any)["settings.cards"].tap()
+        let list = app.descendants(matching: .any)["card.list"]
+        XCTAssertTrue(list.waitForExistence(timeout: 10))
+        app.buttons["card.list.add"].tap()
+        enterText(walletName, into: app.textFields["card.form.walletName"])
+        app.buttons["card.form.save"].tap()
+        let row = cardRow(named: walletName, in: app)
+        app.scrollToElement(row, in: list)
+        row.tap()
+        // The Wallet name is fixed once the card exists.
+        XCTAssertTrue(app.descendants(matching: .any)["card.form.walletName.readonly"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.textFields["card.form.walletName"].exists)
+        // The field starts with the Wallet name, so typing appends the suffix.
+        enterText(" renamed", into: app.textFields["card.form.displayName"])
+        app.buttons["card.form.save"].tap()
+        let renamedRow = cardRow(named: displayName, in: app)
+        app.scrollToElement(renamedRow, in: list)
+        XCTAssertFalse(cardRow(named: walletName, in: app).exists, "The old display name is still listed")
+        XCTAssertEqual(renamedRow.value as? String, walletName, "The Wallet name changed")
+    }
+
     /// Requirements 3.1 and 3.4: the default quick set is reached from Settings, a category is added
     /// to it and removed again. The test restores what it changed, because the simulator keeps the store.
     @MainActor
@@ -124,14 +154,21 @@ final class LaunchTests: XCTestCase {
     }
 
     private func enterName(_ name: String, replacing old: String = "", in app: XCUIApplication) {
-        let field = app.textFields["category.form.name"]
+        enterText(name, replacing: old, into: app.textFields["category.form.name"])
+    }
+
+    private func enterText(_ text: String, replacing old: String = "", into field: XCUIElement) {
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         // Tapping the right edge puts the cursor after the existing text.
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         if !old.isEmpty {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         }
-        field.typeText(name)
+        field.typeText(text)
+    }
+
+    private func cardRow(named name: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'card.row.' AND label == %@", name)).firstMatch
     }
 
     /// Starts the app with its saved state set through launch arguments, which act as defaults for

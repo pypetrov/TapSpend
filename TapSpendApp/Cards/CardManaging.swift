@@ -1,0 +1,18 @@
+import ExpenseCore
+import Foundation
+
+/// What the card screens need from the store. A narrow view of the repository so the view models
+/// can be tested without a database; `CoreDataRepository` is the real implementation and applies
+/// the `ExpenseCore` card rules (matching, duplicate Wallet names) in one transaction per call.
+protocol CardManaging: Sendable {
+    func cards() async throws -> [CardSnapshot]
+    @discardableResult
+    func addCard(walletName: String, displayName: String?, colorToken: String, at date: Date) async throws -> CardSnapshot
+    /// Changes only the display name; the Wallet name used for matching never changes (requirement 8.4).
+    func renameCard(id: UUID, displayName: String, at date: Date) async throws
+    func recolorCard(id: UUID, colorToken: String, at date: Date) async throws
+    /// Emits after any save to the store, so screens can reload (requirements 8.5 and 12.7).
+    func changes() -> AsyncStream<Void>
+}
+
+extension CoreDataRepository: CardManaging {}

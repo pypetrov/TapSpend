@@ -350,6 +350,258 @@
         }
       }
     },
+    "card.form.addTitle": {
+      "comment": "Title of the add card sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add card"
+          }
+        }
+      }
+    },
+    "card.form.cancel": {
+      "comment": "Closes the card sheet without saving",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "card.form.color": {
+      "comment": "Section title of the card color picker",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        }
+      }
+    },
+    "card.form.displayName": {
+      "comment": "Label and placeholder of the display name field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display name"
+          }
+        }
+      }
+    },
+    "card.form.editTitle": {
+      "comment": "Title of the edit card sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit card"
+          }
+        }
+      }
+    },
+    "card.form.preview": {
+      "comment": "Section title of the card preview",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview"
+          }
+        }
+      }
+    },
+    "card.form.quickCategories": {
+      "comment": "Row in the card sheet that opens this card's quick categories",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick categories"
+          }
+        }
+      }
+    },
+    "card.form.save": {
+      "comment": "Saves the card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "card.form.walletName": {
+      "comment": "Label and placeholder of the Wallet name field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wallet name"
+          }
+        }
+      }
+    },
+    "card.form.walletName.hintAdd": {
+      "comment": "Explains the Wallet name when adding a card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the card name exactly as Wallet shows it. It is used to recognise payments and can't be changed later."
+          }
+        }
+      }
+    },
+    "card.form.walletName.hintEdit": {
+      "comment": "Explains why the Wallet name is read-only",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Wallet name is used to recognise payments and can't be changed. Only the display name and color can."
+          }
+        }
+      }
+    },
+    "card.issue.displayNameEmpty": {
+      "comment": "Shown when the display name is empty",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display name can't be empty."
+          }
+        }
+      }
+    },
+    "card.issue.notFound": {
+      "comment": "Shown when the card no longer exists",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This card no longer exists."
+          }
+        }
+      }
+    },
+    "card.issue.storageFailed": {
+      "comment": "Shown when a card could not be saved",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The card couldn't be saved. Try again."
+          }
+        }
+      }
+    },
+    "card.issue.walletNameDuplicate": {
+      "comment": "Shown when another card already uses this Wallet name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another card already uses this Wallet name."
+          }
+        }
+      }
+    },
+    "card.issue.walletNameEmpty": {
+      "comment": "Shown when the Wallet name is empty",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the Wallet name of the card."
+          }
+        }
+      }
+    },
+    "card.list.add": {
+      "comment": "Toolbar button that registers a card by hand",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add card"
+          }
+        }
+      }
+    },
+    "card.list.empty": {
+      "comment": "Shown when no card is registered yet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cards yet. A card is added the first time you pay with it, or you can add one here."
+          }
+        }
+      }
+    },
+    "card.list.loadFailed": {
+      "comment": "Shown when the cards could not be loaded",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load your cards"
+          }
+        }
+      }
+    },
+    "card.list.retry": {
+      "comment": "Retry button after a failed load",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "card.list.title": {
+      "comment": "Settings row and screen title for the cards",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards"
+          }
+        }
+      }
+    },
     "category.action.archive": {
       "comment": "Swipe action that archives a category",
       "extractionState": "manual",
@@ -1330,6 +1582,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wrench and screwdriver"
+          }
+        }
+      }
+    },
+    "currency.footer": {
+      "comment": "Explains what the default currency applies to",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used for payments that don't state a currency and for new manual expenses. Expenses you already have keep their currency."
+          }
+        }
+      }
+    },
+    "currency.title": {
+      "comment": "Settings row and screen title for the default currency",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency"
           }
         }
       }
