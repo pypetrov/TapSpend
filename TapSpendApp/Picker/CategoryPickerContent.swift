@@ -30,6 +30,8 @@ struct CategoryPickerContent: Equatable {
 
     /// True while the payment has no amount: the UI must offer amount entry before a choice (10.15).
     var needsAmount: Bool { expense.money == nil }
+    /// The category the payment is filed under, once it is (it is never set by opening the picker).
+    var assignedCategoryID: UUID? { expense.categoryID }
     var isPossibleDuplicate: Bool { expense.isPossibleDuplicate }
 
     init(

@@ -24,6 +24,7 @@ private struct RecordingRepository: ExpenseRepository {
     func saveManual(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot { try await base.saveManual(draft, at: date) }
     func update(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot { try await base.update(draft, at: date) }
     func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws { try await base.assign(categoryID: categoryID, to: expenseID, at: date) }
+    func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws { try await base.apply(edit, to: expenseID, at: date) }
     func delete(id: UUID) async throws { try await base.delete(id: id) }
     func discard(id: UUID) async throws -> ExpenseSnapshot { try await base.discard(id: id) }
     func restore(_ snapshot: ExpenseSnapshot) async throws { try await base.restore(snapshot) }
@@ -38,6 +39,7 @@ private struct FailingRepository: ExpenseRepository {
     func saveManual(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot { throw TestFailure() }
     func update(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot { throw TestFailure() }
     func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws { throw TestFailure() }
+    func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws { throw TestFailure() }
     func delete(id: UUID) async throws { throw TestFailure() }
     func discard(id: UUID) async throws -> ExpenseSnapshot { throw TestFailure() }
     func restore(_ snapshot: ExpenseSnapshot) async throws { throw TestFailure() }

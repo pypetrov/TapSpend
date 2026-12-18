@@ -36,6 +36,10 @@ struct NotifyingRepository: ExpenseRepository {
         await badge.sync()
     }
 
+    func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws {
+        // Neither edit changes whether the payment is pending, so the badge and notification stay as they are.
+        try await base.apply(edit, to: expenseID, at: date)
+    }
     func delete(id: UUID) async throws {
         try await base.delete(id: id)
         await notifications.removeNotification(for: id)

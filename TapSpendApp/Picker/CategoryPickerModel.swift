@@ -6,7 +6,8 @@ import Observation
 /// reloading and every projection leave the payment untouched (requirement 10.9).
 ///
 /// Closing the picker and haptics belong to the screen that reacts to `choose`'s result; Skip,
-/// Discard and Undo are further commands on this model.
+/// Discard and Undo are further commands on this model. The user may also supply a missing amount
+/// (`setAmount`) or card (`selectCard`); neither files the payment.
 @MainActor
 @Observable
 final class CategoryPickerModel {
@@ -31,9 +32,19 @@ final class CategoryPickerModel {
         case ignored
     }
 
+    /// How `setAmount` or `selectCard` ended.
+    enum EditResult: Equatable {
+        case saved
+        /// The typed amount cannot be saved. Only `setAmount` returns this; nothing was written.
+        case invalidAmount(AmountEntry.Issue)
+        case expenseMissing
+        case failed
+        /// Another save is still running, or the picker is not showing a payment.
+        case ignored
+    }
     let expenseID: UUID
     private(set) var state: State = .loading
-    private(set) var isAssigning = false
+    private(set) var isSaving = false
 
     @ObservationIgnored private let store: any CategoryPickerStoring
     @ObservationIgnored private let now: @Sendable () -> Date
@@ -43,12 +54,14 @@ final class CategoryPickerModel {
         expenseID: UUID,
         store: any CategoryPickerStoring,
         now: @escaping @Sendable () -> Date = { Date() },
-        formatter: MoneyFormatter = MoneyFormatter()
+        formatter: MoneyFormatter = MoneyFormatter(),
+        defaultCurrency: CurrencyCode = .eur
     ) {
         self.expenseID = expenseID
         self.store = store
         self.now = now
         self.formatter = formatter
+        self.defaultCurrency = defaultCurrency
     }
 
     /// The loaded content, if the payment is showing.
@@ -72,7 +85,7 @@ final class CategoryPickerModel {
 
     /// Files the payment under `categoryID`. The only way the picker changes a category (requirement 10.9).
     func choose(_ categoryID: UUID) async -> ChooseResult {
-        guard let content, !isAssigning else { return .ignored }
+        guard let content, !isSaving else { return .ignored }
         let activeIDs = Set(content.moreCategories.map(\.id))
         let before = PickerState(cardID: content.expense.cardID, money: content.expense.money)
         let after = PickerReducer.reduce(before, .choose(categoryID), activeCategoryIDs: activeIDs)
@@ -80,8 +93,8 @@ final class CategoryPickerModel {
             return content.needsAmount ? .needsAmount : .categoryUnavailable
         }
 
-        isAssigning = true
-        defer { isAssigning = false }
+        isSaving = true
+        defer { isSaving = false }
         do {
             try await store.assign(categoryID: categoryID, to: expenseID, at: now())
             await reload()
@@ -97,6 +110,35 @@ final class CategoryPickerModel {
         }
     }
 
+    /// Saves the amount the user typed for a payment that has none (requirement 10.15). The payment
+    /// stays pending; choosing a category is a separate, explicit step.
+    func setAmount(_ text: String) async -> EditResult {
+        guard content != nil, !isSaving else { return .ignored }
+        switch AmountEntry.parse(text, defaultCurrency: defaultCurrency) {
+        case .failure(let issue): return .invalidAmount(issue)
+        case .success(let money): return await save(.amount(money))
+        }
+    }
+    /// Links the payment to a registered card (requirement 10.3).
+    func selectCard(_ cardID: UUID) async -> EditResult {
+        guard content != nil, !isSaving else { return .ignored }
+        return await save(.card(cardID))
+    }
+    private func save(_ edit: PendingPaymentEdit) async -> EditResult {
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            try await store.apply(edit, to: expenseID, at: now())
+            await reload()
+            return .saved
+        } catch RepositoryError.notFound {
+            // The payment or, for a card edit, the card is gone; a reload tells which.
+            await reload()
+            return state == .expenseMissing ? .expenseMissing : .failed
+        } catch {
+            return .failed
+        }
+    }
     private func reload() async {
         do {
             guard let expense = try await store.expense(id: expenseID) else {

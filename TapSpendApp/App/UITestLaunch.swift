@@ -11,6 +11,8 @@ enum UITestLaunch {
     /// Pass `-tapspend.uiTest.colorScheme dark` (or `light`) to force the app's appearance. The
     /// screenshot tour uses it because the simulator's own appearance setting is not reliable in CI.
     static let colorSchemeKey = "tapspend.uiTest.colorScheme"
+    // `-tapspend.uiTest.pickerFixture <scenario>` stores a pending payment after launch and opens its
+    // category picker; the scenarios are in `PickerFixture`, which reads the argument.
 
     /// The forced appearance, or nil to follow the system. Always nil outside Debug builds.
     static var colorScheme: ColorScheme? {

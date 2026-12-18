@@ -33,7 +33,10 @@ struct ShellView: View {
             destination(for: route)
         }
         // The scene is ready once the hierarchy above exists; this releases a buffered route.
-        .task { await router.sceneDidBecomeReady() }
+        .task {
+            await router.sceneDidBecomeReady()
+            await PickerFixture.openIfRequested(on: router, dependencies: dependencies)
+        }
     }
 
     @ViewBuilder
@@ -44,7 +47,7 @@ struct ShellView: View {
         case .settings:
             SettingsPlaceholderView(session: session, dependencies: dependencies)
         case .categoryPicker(let id):
-            CategoryPickerPlaceholderView(session: session, expenseID: id)
+            CategoryPickerScreen(expenseID: id, dependencies: dependencies, onClose: { session.router.dismiss() })
         case .overview:
             EmptyView()
         }

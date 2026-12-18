@@ -71,3 +71,11 @@ enum RepositoryError: Error, Equatable {
     case card(CardRegistryError)
     case quickSet(QuickSetError)
 }
+
+/// One detail the user supplies for a payment whose capture lacked it.
+enum PendingPaymentEdit: Sendable, Equatable {
+    /// The amount the capture could not read or did not receive. Must be greater than zero.
+    case amount(Money)
+    /// A registered card, for a payment captured without one or with one that was since removed.
+    case card(UUID)
+}

@@ -14,6 +14,8 @@ protocol ExpenseRepository: Sendable {
     func saveManual(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot
     func update(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot
     func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws
+    /// Fills in a detail the capture could not provide, without touching anything else (requirements 10.2, 10.3, 10.15).
+    func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws
     func delete(id: UUID) async throws
     /// Deletes a payment and returns exactly what was stored, so Undo can bring it back.
     func discard(id: UUID) async throws -> ExpenseSnapshot
@@ -193,6 +195,26 @@ final class CoreDataRepository: ExpenseRepository, @unchecked Sendable {
         }
     }
 
+    func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws {
+        try await run { context in
+            guard let record = try StoreFetch.first(Entity.expense, in: context, where: Self.byID(expenseID)),
+                  var expense = RecordMapping.expense(from: record) else { throw RepositoryError.notFound }
+            switch edit {
+            case .amount(let money):
+                guard money.amount > 0 else { throw RepositoryError.invalidAmount }
+                expense.money = money
+                // The text that could not be read is replaced by the amount the user entered.
+                expense.rawAmountText = nil
+            case .card(let cardID):
+                guard try StoreFetch.first(Entity.card, in: context, where: Self.byID(cardID)) != nil else {
+                    throw RepositoryError.notFound
+                }
+                expense.cardID = cardID
+            }
+            expense.modifiedAt = date
+            RecordMapping.write(expense, to: record)
+        }
+    }
     /// An archived category may stay on an expense that already uses it, but cannot be newly chosen.
     private static func requireActiveCategory(_ id: UUID, in context: NSManagedObjectContext, unless current: UUID? = nil) throws {
         if id == current { return }

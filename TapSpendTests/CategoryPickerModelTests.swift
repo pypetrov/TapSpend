@@ -243,6 +243,106 @@ struct CategoryPickerModelTests {
         }
     }
 
+    // MARK: - Supplying a missing amount or card
+    private func eur(_ text: String) -> Money {
+        Money(amount: Decimal(string: text, locale: Locale(identifier: "en_US_POSIX"))!, currency: .eur)
+    }
+    @Test func aTypedAmountIsSavedAndLetsTheUserChoose() async throws {
+        try await withRig { rig in
+            // "abc" cannot be read, so the capture keeps its raw text and has no amount.
+            let payment = try await rig.log(amount: "abc").expense
+            #expect(payment.money == nil && payment.rawAmountText == "abc")
+            let model = await loadedModel(rig, payment)
+            let blocked = await model.choose(id("food"))
+            #expect(blocked == .needsAmount)
+            let saved = await model.setAmount("12,50")
+            #expect(saved == .saved)
+            let loaded = try await rig.repository.expense(id: payment.id)
+            let stored = try #require(loaded)
+            #expect(stored.money == eur("12.5"))
+            #expect(stored.rawAmountText == nil)
+            // Saving the amount does not file the payment (requirement 10.9).
+            #expect(stored.categoryID == nil)
+            #expect(model.content?.needsAmount == false)
+            let chosen = await model.choose(id("food"))
+            #expect(chosen == .assigned)
+        }
+    }
+    @Test func anInvalidAmountChangesNothing() async throws {
+        try await withRig { rig in
+            let payment = try await rig.log(amount: nil).expense
+            let model = await loadedModel(rig, payment)
+            for (text, issue) in [("", AmountEntry.Issue.empty), ("0", .notPositive), ("x", .unreadable)] {
+                let result = await model.setAmount(text)
+                #expect(result == .invalidAmount(issue), "\(text)")
+            }
+            let stored = try await rig.repository.expense(id: payment.id)
+            #expect(stored == payment)
+        }
+    }
+    @Test func theRepositoryRefusesAZeroAmountAndAnUnknownCard() async throws {
+        try await withRig { rig in
+            let payment = try await rig.log(amount: nil).expense
+            do {
+                try await rig.repository.apply(.amount(eur("0")), to: payment.id, at: Date())
+                Issue.record("a zero amount was saved")
+            } catch { #expect(error as? RepositoryError == .invalidAmount) }
+            do {
+                try await rig.repository.apply(.card(UUID()), to: payment.id, at: Date())
+                Issue.record("an unknown card was linked")
+            } catch { #expect(error as? RepositoryError == .notFound) }
+            let stored = try await rig.repository.expense(id: payment.id)
+            #expect(stored == payment)
+        }
+    }
+    @Test func aChosenCardIsLinkedAndChangesNothingElse() async throws {
+        try await withRig { rig in
+            _ = try await rig.log(cardName: "UBB Visa")
+            let cards = try await rig.dependencies.quickSets!.cards()
+            let cardID = try #require(cards.first?.id)
+            let payment = try await rig.log(amount: nil, cardName: nil).expense
+            let model = await loadedModel(rig, payment)
+            guard case .missing(let choices) = model.content?.card else { Issue.record("expected a missing card"); return }
+            #expect(choices == cards)
+            let result = await model.selectCard(cardID)
+            #expect(result == .saved)
+            let loaded = try await rig.repository.expense(id: payment.id)
+            let stored = try #require(loaded)
+            var expected = payment
+            expected.cardID = cardID
+            expected.modifiedAt = Self.chosenAt
+            #expect(stored == expected)
+            guard case .linked(let linked) = model.content?.card else { Issue.record("expected a linked card"); return }
+            #expect(linked.id == cardID)
+        }
+    }
+    @Test func editingADeletedPaymentReportsItMissing() async throws {
+        try await withRig { rig in
+            let payment = try await rig.log(amount: nil).expense
+            let model = await loadedModel(rig, payment)
+            try await rig.repository.delete(id: payment.id)
+            let result = await model.setAmount("5")
+            #expect(result == .expenseMissing)
+            #expect(model.state == .expenseMissing)
+        }
+    }
+    @Test func aStoreThatCannotSaveReportsAFailedEditAndKeepsTheScreen() async throws {
+        try await withRig { rig in
+            let payment = try await rig.log(amount: nil).expense
+            let model = CategoryPickerModel(expenseID: payment.id, store: SaveFailingStore(base: store(rig)))
+            await model.retry()
+            let result = await model.setAmount("5")
+            #expect(result == .failed)
+            #expect(model.content?.needsAmount == true)
+            #expect(!model.isSaving)
+        }
+    }
+    @Test func editsAreIgnoredBeforeThePaymentHasLoaded() async {
+        let model = CategoryPickerModel(expenseID: UUID(), store: FailingPickerStore())
+        let amount = await model.setAmount("5")
+        let card = await model.selectCard(UUID())
+        #expect(amount == .ignored && card == .ignored)
+    }
     // MARK: - Live updates
 
     @Test func renamingACategoryWhileOpenUpdatesTheTiles() async throws {
@@ -272,4 +372,19 @@ private struct FailingPickerStore: CategoryPickerStoring {
     func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws {
         throw PersistenceError.storeUnavailable("test")
     }
+    func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws {
+        throw PersistenceError.storeUnavailable("test")
+    }
+}
+/// A readable store whose saves fail, for the failed-edit result.
+private struct SaveFailingStore: CategoryPickerStoring {
+    let base: LiveCategoryPickerStore
+    func expense(id: UUID) async throws -> ExpenseSnapshot? { try await base.expense(id: id) }
+    func history() async throws -> [ExpenseSnapshot] { try await base.history() }
+    func categories() async throws -> [CategorySnapshot] { try await base.categories() }
+    func cards() async throws -> [CardSnapshot] { try await base.cards() }
+    func quickSets() async throws -> QuickSetState { try await base.quickSets() }
+    func changes() -> AsyncStream<Void> { base.changes() }
+    func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws { throw PersistenceError.storeUnavailable("test") }
+    func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws { throw PersistenceError.storeUnavailable("test") }
 }

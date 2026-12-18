@@ -23,6 +23,15 @@ class TapSpendUITestCase: XCTestCase {
         app.launch()
         return app
     }
+    /// Starts the app past onboarding with a stored pending payment and its category picker open.
+    /// `scenario` is one of `PickerFixture`'s names, such as `tiles4` or `missingAmount`.
+    @MainActor
+    func launchPicker(_ scenario: String, extraArguments: [String] = []) -> XCUIApplication {
+        launchApp(
+            completedOnboardingSteps: 5,
+            extraArguments: ["-tapspend.uiTest.pickerFixture", scenario] + extraArguments
+        )
+    }
     /// The element with this identifier, whatever its type.
     @MainActor
     func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {

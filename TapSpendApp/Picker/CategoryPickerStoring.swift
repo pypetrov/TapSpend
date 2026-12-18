@@ -14,6 +14,8 @@ protocol CategoryPickerStoring: Sendable {
     func changes() -> AsyncStream<Void>
     /// Files the payment under the category (requirement 10.4).
     func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws
+    /// Saves the amount or card the user supplied for the payment (requirements 10.2, 10.3, 10.15).
+    func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws
 }
 
 /// Reads and writes expenses through the notifying repository, so assigning also removes the
@@ -21,6 +23,14 @@ protocol CategoryPickerStoring: Sendable {
 struct LiveCategoryPickerStore: CategoryPickerStoring {
     let expenses: any ExpenseRepository
     let catalog: any QuickSetStoring
+    /// The app's real stores. Without a catalog the picker shows its failed state instead of crashing.
+    init(dependencies: AppDependencies) {
+        self.init(expenses: dependencies.repository, catalog: dependencies.quickSets ?? UnavailableQuickSetStore())
+    }
+    init(expenses: any ExpenseRepository, catalog: any QuickSetStoring) {
+        self.expenses = expenses
+        self.catalog = catalog
+    }
 
     func expense(id: UUID) async throws -> ExpenseSnapshot? { try await expenses.expense(id: id) }
     func history() async throws -> [ExpenseSnapshot] { try await expenses.query(ExpenseQuery()) }
@@ -31,5 +41,8 @@ struct LiveCategoryPickerStore: CategoryPickerStoring {
 
     func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws {
         try await expenses.assign(categoryID: categoryID, to: expenseID, at: date)
+    }
+    func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws {
+        try await expenses.apply(edit, to: expenseID, at: date)
     }
 }

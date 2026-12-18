@@ -16,7 +16,7 @@ set -euo pipefail
 shard_table() {
   cat <<'TABLE'
 screenshots  ScreenshotTourUITests
-settings     CardSettingsUITests AutomationGuideUITests CurrencySettingsUITests
+settings     CardSettingsUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests
 onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests
 TABLE
 }

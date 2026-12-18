@@ -1,6 +1,6 @@
 import XCTest
 
-/// Requirements 1.1, 1.7, 1.8 and 5.1 for review: every onboarding step and every Settings screen,
+/// Requirements 1.1, 1.7, 1.8, 5.1 and 10 for review: every onboarding step, every Settings screen and the category picker,
 /// captured in light mode at the default text size and in dark mode at an accessibility text size.
 /// The screenshots are attachments that CI exports as PNGs (`scripts/ci/export-screenshots.sh`).
 /// The tests assert only that each screen opens; what the screens look like is reviewed by eye.
@@ -39,6 +39,39 @@ final class ScreenshotTourUITests: TapSpendUITestCase {
              screen: "cards", in: app, configuration)
         open("settings.currency", "currency.list", screen: "currency", in: app, configuration)
         open("settings.automationGuide", "automation.guide", screen: "automation-guide", in: app, configuration)
+        app.terminate()
+        capturePickers(in: configuration)
+    }
+    /// The category picker with 1, 4 and 7 tiles, and without a card, without an amount and with a
+    /// duplicate warning. One launch per scenario, because the fixture stores and opens its payment at launch.
+    @MainActor
+    private func capturePickers(in configuration: ScreenshotConfiguration) {
+        let scenarios = [
+            ("tiles1", "picker-1-tile"), ("tiles4", "picker-4-tiles"), ("tiles7", "picker-7-tiles"),
+            ("missingCard", "picker-missing-card"), ("missingAmount", "picker-missing-amount"),
+            ("duplicate", "picker-duplicate"),
+        ]
+        for (scenario, screen) in scenarios {
+            let app = launchPicker(scenario, extraArguments: configuration.launchArguments)
+            XCTAssertTrue(element("picker.tiles", in: app).waitForExistence(timeout: 20), "\(screen) did not open")
+            captureScreen(screen, in: configuration)
+            // At accessibility text sizes one column of tiles runs below the screen: capture the rest too.
+            if configuration.contentSizeCategory != nil {
+                app.scrollViews.firstMatch.swipeUp()
+                captureScreen("\(screen)-scrolled", in: configuration)
+            }
+            if scenario == "tiles7" { captureMoreCategories(in: app, configuration) }
+            app.terminate()
+        }
+    }
+    /// The expanded "More categories" list, scrolled into view.
+    @MainActor
+    private func captureMoreCategories(in app: XCUIApplication, _ configuration: ScreenshotConfiguration) {
+        let more = app.buttons["picker.more"]
+        app.scrollToElement(more, in: app.scrollViews.firstMatch)
+        more.tap()
+        app.scrollViews.firstMatch.swipeUp()
+        captureScreen("picker-more-categories", in: configuration)
     }
 
     /// One launch per step, starting at the privacy summary and ending at App Lock. Launching at

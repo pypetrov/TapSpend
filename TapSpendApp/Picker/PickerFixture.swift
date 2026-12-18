@@ -1,0 +1,89 @@
+import ExpenseCore
+import Foundation
+/// Debug-only test data for the UI tests: `-tapspend.uiTest.pickerFixture <scenario>` stores a
+/// deterministic pending payment after launch and opens the category picker for it, the way the
+/// capture intent does. A Release build ignores the argument (see `UITestLaunch`).
+///
+/// Scenarios: `tiles1`, `tiles4` and `tiles7` (that many tiles; `tiles7` is six quick categories
+/// plus a suggestion outside them), `missingCard`, `missingAmount` and `duplicate`.
+enum PickerFixture {
+    static let argumentKey = "tapspend.uiTest.pickerFixture"
+    /// The card the payment is linked to, and its display name.
+    static let cardName = "Revolut Visa"
+    static let amountText = "12.50"
+    static let merchant = "Costa Coffee"
+    #if DEBUG
+    /// What one scenario stores. Every payment other than the one opened is already filed, so the
+    /// opened payment is the only pending one.
+    struct Scenario: Equatable {
+        /// The card's quick categories, by built-in key. Ignored when the payment has no card.
+        var quickKeys = ["groceries", "food", "coffee", "transport"]
+        /// The category an earlier payment at the same merchant was filed under.
+        var suggestionKey: String? = "coffee"
+        var merchant = PickerFixture.merchant
+        var hasCard = true
+        var hasAmount = true
+        var hasDuplicate = false
+        static func named(_ name: String) -> Scenario? {
+            switch name {
+            case "tiles1": Scenario(quickKeys: ["coffee"])
+            case "tiles4": Scenario()
+            case "tiles7": Scenario(
+                quickKeys: ["groceries", "food", "coffee", "transport", "fuel", "entertainment"],
+                suggestionKey: "subscriptions", merchant: "Netflix")
+            case "missingCard": Scenario(hasCard: false)
+            case "missingAmount": Scenario(hasAmount: false)
+            case "duplicate": Scenario(hasDuplicate: true)
+            default: nil
+            }
+        }
+    }
+    #endif
+    /// Stores the requested scenario and opens its picker. Does nothing without the launch argument
+    /// or in a Release build.
+    static func openIfRequested(on router: AppRouter, dependencies: AppDependencies) async {
+        #if DEBUG
+        guard let name = UserDefaults.standard.string(forKey: argumentKey),
+              let scenario = Scenario.named(name),
+              let expenseID = try? await seed(scenario, in: dependencies) else { return }
+        await router.open(.categoryPicker(expenseID))
+        #endif
+    }
+    #if DEBUG
+    private static func seed(_ scenario: Scenario, in dependencies: AppDependencies) async throws -> UUID {
+        let repository = dependencies.repository
+        let currency = dependencies.preferences.defaultCurrency
+        let now = Date()
+        func capture(_ amount: String?, _ merchant: String?, card: String?, at date: Date, fileAs key: String?) async throws -> ExpenseSnapshot {
+            let input = CapturedPaymentInput(amount: amount, merchant: merchant, cardName: card)
+            let expense = try await repository.capture(input, at: date, defaultCurrency: currency).expense
+            if let key, let category = CategoryCatalog.category(forKey: key) {
+                try await repository.assign(categoryID: category.id, to: expense.id, at: date)
+            }
+            return expense
+        }
+        // Earlier, filed payments: the card (with a color and its quick set), a second card for the
+        // card menu, and the history the suggestion comes from.
+        let hour: TimeInterval = 3_600
+        let earlier = try await capture("5.00", "Bakery", card: cardName, at: now.addingTimeInterval(-4 * hour), fileAs: "food")
+        _ = try await capture("7.00", "Bakery", card: "UBB Mastercard", at: now.addingTimeInterval(-4 * hour), fileAs: "food")
+        if let cardID = earlier.cardID {
+            try await dependencies.cards?.recolorCard(id: cardID, colorToken: "purple", at: now)
+            for key in scenario.quickKeys {
+                guard let category = CategoryCatalog.category(forKey: key) else { continue }
+                _ = try await dependencies.quickSets?.applyQuickSet(.add(categoryID: category.id, to: .card(cardID)), at: now)
+            }
+        }
+        if let suggestionKey = scenario.suggestionKey {
+            _ = try await capture("9.00", scenario.merchant, card: nil, at: now.addingTimeInterval(-3 * hour), fileAs: suggestionKey)
+        }
+        let card = scenario.hasCard ? cardName : nil
+        let amount = scenario.hasAmount ? amountText : nil
+        if scenario.hasDuplicate {
+            // Within the detector's one-minute window, so the next capture is flagged.
+            _ = try await capture(amount, scenario.merchant, card: card, at: now.addingTimeInterval(-10), fileAs: "food")
+        }
+        return try await capture(amount, scenario.merchant, card: card, at: now, fileAs: nil).id
+    }
+    #endif
+}

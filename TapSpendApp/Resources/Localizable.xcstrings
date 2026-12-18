@@ -1850,6 +1850,294 @@
         }
       }
     },
+    "picker.amount.issue.empty": {
+      "comment": "Amount field error: nothing typed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an amount."
+          }
+        }
+      }
+    },
+    "picker.amount.issue.notPositive": {
+      "comment": "Amount field error: zero or negative",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The amount must be greater than zero."
+          }
+        }
+      }
+    },
+    "picker.amount.issue.unreadable": {
+      "comment": "Amount field error: text cannot be read as an amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That isn't a valid amount. Try a number like 12.50."
+          }
+        }
+      }
+    },
+    "picker.amount.placeholder": {
+      "comment": "Placeholder of the amount field in the picker",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount"
+          }
+        }
+      }
+    },
+    "picker.amount.prompt": {
+      "comment": "Prompt above the amount field in the picker",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This payment has no amount yet. Enter it to choose a category."
+          }
+        }
+      }
+    },
+    "picker.amount.save": {
+      "comment": "Button that saves the typed amount in the picker",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save amount"
+          }
+        }
+      }
+    },
+    "picker.card.choose": {
+      "comment": "Menu shown in the picker while the payment has no card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose card"
+          }
+        }
+      }
+    },
+    "picker.duplicate.detail": {
+      "comment": "Warning detail in the picker",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A payment with the same amount, merchant and card was captured a moment earlier."
+          }
+        }
+      }
+    },
+    "picker.duplicate.title": {
+      "comment": "Warning title in the picker",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possible duplicate"
+          }
+        }
+      }
+    },
+    "picker.failed.detail": {
+      "comment": "Picker state when loading failed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your payment has not been changed. Try again."
+          }
+        }
+      }
+    },
+    "picker.failed.retry": {
+      "comment": "Button that loads the picker again",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        }
+      }
+    },
+    "picker.failed.title": {
+      "comment": "Picker state when loading failed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't load this payment"
+          }
+        }
+      }
+    },
+    "picker.loading": {
+      "comment": "Shown while the picker loads",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading payment"
+          }
+        }
+      }
+    },
+    "picker.missing.close": {
+      "comment": "Button that leaves the picker for a payment that no longer exists",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to Overview"
+          }
+        }
+      }
+    },
+    "picker.missing.detail": {
+      "comment": "Picker state when the payment was deleted",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This payment no longer exists. It may have been deleted."
+          }
+        }
+      }
+    },
+    "picker.missing.title": {
+      "comment": "Picker state when the payment was deleted",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payment not found"
+          }
+        }
+      }
+    },
+    "picker.more": {
+      "comment": "Row that expands the list of every category in the picker",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More categories"
+          }
+        }
+      }
+    },
+    "picker.more.collapsed": {
+      "comment": "VoiceOver value of More categories while the list is hidden",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapsed"
+          }
+        }
+      }
+    },
+    "picker.more.expanded": {
+      "comment": "VoiceOver value of More categories while the list is shown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded"
+          }
+        }
+      }
+    },
+    "picker.notice.amountRequired": {
+      "comment": "Shown when a category is tapped while the payment has no amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the amount before choosing a category."
+          }
+        }
+      }
+    },
+    "picker.notice.categoryUnavailable": {
+      "comment": "Shown when the tapped category was archived",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That category is no longer available. Choose another one."
+          }
+        }
+      }
+    },
+    "picker.notice.saveFailed": {
+      "comment": "Shown when saving in the picker failed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save your change. Try again."
+          }
+        }
+      }
+    },
+    "picker.suggested": {
+      "comment": "Badge on the category tile suggested from the merchant's history",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested"
+          }
+        }
+      }
+    },
+    "picker.tile.label.suggested.format": {
+      "comment": "VoiceOver label of the suggested category tile; %@ is the category name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, suggested"
+          }
+        }
+      }
+    },
     "quickSet.cards.empty": {
       "comment": "Shown when there are no cards yet",
       "extractionState": "manual",

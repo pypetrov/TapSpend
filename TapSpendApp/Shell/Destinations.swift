@@ -129,20 +129,3 @@ struct SettingsPlaceholderView: View {
         .accessibilityIdentifier("destination.settings")
     }
 }
-
-/// Stand-in until the category picker is built.
-struct CategoryPickerPlaceholderView: View {
-    let session: AppSession
-    let expenseID: UUID
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Text("Choose a category")
-                .navigationTitle("Category")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar { Button("Close") { dismiss() } }
-        }
-        .accessibilityIdentifier("destination.categoryPicker")
-    }
-}
