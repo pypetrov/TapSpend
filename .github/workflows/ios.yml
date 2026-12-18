@@ -167,9 +167,9 @@ jobs:
         run: tar -xf build/test-products.tar -C build
       - name: Unit tests in the iOS Simulator
         run: scripts/ci/run-tests-without-building.sh unit -only-testing:TapSpendTests
-      - name: Verify the run (at least one test, all passed)
+      - name: Verify the run (every declared test ran and passed)
         if: ${{ !cancelled() }}
-        run: scripts/ci/verify-run.sh build/results/unit/TestResults.xcresult "Unit tests"
+        run: scripts/ci/verify-run.sh --expect-source TapSpendTests build/results/unit/TestResults.xcresult "Unit tests"
       # Task 6.6: the injected Wallet-field capture suite is part of the unit tests. Verify it from
       # their result bundle: fails if the suite did not run, ran zero tests or any smoke test
       # did not pass.

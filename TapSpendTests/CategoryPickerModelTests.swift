@@ -350,14 +350,14 @@ struct CategoryPickerModelTests {
         try await withRig { rig in
             let payment = try await rig.log().expense
             let model = CategoryPickerModel(expenseID: payment.id, store: store(rig))
-            let task = Task { await model.observe() }
-            defer { task.cancel() }
-            let loaded = await eventually { model.content != nil }
-            #expect(loaded)
+            try await observing({ await model.observe() }, during: {
+                let loaded = await eventually { model.content != nil }
+                #expect(loaded)
 
-            try await rig.dependencies.categories!.renameCategory(id: id("food"), to: "Dining", at: Date())
-            let renamed = await eventually { model.content?.tiles.contains { $0.category.name == "Dining" } == true }
-            #expect(renamed)
+                try await rig.dependencies.categories!.renameCategory(id: id("food"), to: "Dining", at: Date())
+                let renamed = await eventually { model.content?.tiles.contains { $0.category.name == "Dining" } == true }
+                #expect(renamed)
+            })
         }
     }
 }

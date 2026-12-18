@@ -190,20 +190,20 @@ struct QuickSetEditorModelTests {
         let custom = try await repository.addCard(walletName: "Revolut")
         try await repository.applyQuickSet(.add(categoryID: id("pets"), to: .card(custom.id)))
         let model = QuickSetOverviewModel(store: repository)
-        let observing = Task { await model.observe() }
-        defer { observing.cancel() }
-        #expect(await eventually { model.phase == .ready })
-        #expect(model.defaultSet?.categories.map(\.id) == defaults)
-        let summaries = Dictionary(uniqueKeysWithValues: model.cards.compactMap { summary in
-            summary.card.map { ($0.id, summary) }
+        try await observing({ await model.observe() }, during: {
+            #expect(await eventually { model.phase == .ready })
+            #expect(model.defaultSet?.categories.map(\.id) == defaults)
+            let summaries = Dictionary(uniqueKeysWithValues: model.cards.compactMap { summary in
+                summary.card.map { ($0.id, summary) }
+            })
+            #expect(summaries[plain.id]?.usesDefault == true)
+            #expect(summaries[plain.id]?.categories.map(\.id) == defaults)
+            #expect(summaries[custom.id]?.usesDefault == false)
+            #expect(summaries[custom.id]?.categories.map(\.id) == [id("pets")])
+            // A reset shows up without reloading the screen.
+            try await repository.applyQuickSet(.reset(cardID: custom.id))
+            #expect(await eventually { model.cards.first { $0.card?.id == custom.id }?.usesDefault == true })
         })
-        #expect(summaries[plain.id]?.usesDefault == true)
-        #expect(summaries[plain.id]?.categories.map(\.id) == defaults)
-        #expect(summaries[custom.id]?.usesDefault == false)
-        #expect(summaries[custom.id]?.categories.map(\.id) == [id("pets")])
-        // A reset shows up without reloading the screen.
-        try await repository.applyQuickSet(.reset(cardID: custom.id))
-        #expect(await eventually { model.cards.first { $0.card?.id == custom.id }?.usesDefault == true })
     }
 
     @Test func theOverviewShowsTheLoadFailureWhenTheStoreCannotBeRead() async {

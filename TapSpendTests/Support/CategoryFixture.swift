@@ -31,6 +31,24 @@ struct CategoryFixture {
     }
 }
 
+/// Runs `body` while `observe` follows the store, then stops it and waits until it has returned, so
+/// no reload is still reading the store when the test deletes it. A reload on a deleted store
+/// raises an uncatchable Core Data exception that takes the whole test process down.
+@MainActor
+func observing<T>(_ observe: @escaping @MainActor () async -> Void, during body: () async throws -> T) async throws -> T {
+    let task = Task { await observe() }
+    do {
+        let result = try await body()
+        task.cancel()
+        await task.value
+        return result
+    } catch {
+        task.cancel()
+        await task.value
+        throw error
+    }
+}
+
 /// Polls until `condition` holds, so a test can wait for a live update without a fixed sleep.
 @MainActor
 func eventually(timeout: Duration = .seconds(5), _ condition: () -> Bool) async -> Bool {

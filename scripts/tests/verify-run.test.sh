@@ -33,5 +33,21 @@ check "a required suite that is missing" bad pass.json A C
 check "a skipped test"                   bad skipped.json
 check "a failed test"                    bad failed.json
 check "a run with zero tests"            bad empty.json
+mkdir -p "$work/src"
+printf '@Test func a() {}\n@Test func b() {}\n' > "$work/src/T.swift"
+printf '{"testNodes":[%s,%s]}' "$(suite A Passed)" "$(suite B Passed)" > "$work/two.json"
+printf '{"testNodes":[%s]}' "$(suite A Passed)" > "$work/one.json"
+check_source() { # description expected-status fixture
+  local out status
+  out="$("$verify" --json "$work/$3" --expect-source "$work/src" unused.xcresult "Run" 2>&1)"
+  status=$?
+  if { [ "$2" = ok ] && [ "$status" -eq 0 ]; } || { [ "$2" = bad ] && [ "$status" -ne 0 ]; }; then
+    pass=$((pass + 1))
+  else
+    fail=$((fail + 1)); echo "FAIL: $1 (status $status)"; echo "$out"
+  fi
+}
+check_source "every declared test reported"   ok  two.json
+check_source "fewer tests than declared"      bad one.json
 echo "verify-run tests: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

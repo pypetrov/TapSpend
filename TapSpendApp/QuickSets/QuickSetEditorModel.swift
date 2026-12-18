@@ -60,10 +60,7 @@ final class QuickSetEditorModel {
 
     /// Loads the set, then keeps it current until the calling task is cancelled.
     func observe() async {
-        // Subscribe first, so a change that lands during the first load is not missed.
-        let changes = store.changes()
-        await reload()
-        for await _ in changes { await reload() }
+        await observeStoreChanges(subscribe: { store.changes() }, reload: { await reload() })
     }
 
     func retry() async {

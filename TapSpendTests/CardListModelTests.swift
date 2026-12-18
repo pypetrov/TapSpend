@@ -11,10 +11,10 @@ struct CardListModelTests {
         let fixture = try await CategoryFixture.make()
         defer { fixture.destroy() }
         let model = CardListModel(store: fixture.repository)
-        let observing = Task { await model.observe() }
-        defer { observing.cancel() }
-        #expect(await eventually { model.phase == .ready })
-        try await body(model, fixture)
+        try await observing({ await model.observe() }, during: {
+            #expect(await eventually { model.phase == .ready })
+            try await body(model, fixture)
+        })
     }
 
     @Test func aNewInstallHasNoCards() async throws {

@@ -230,9 +230,11 @@ extension CoreDataRepository {
 
 extension CoreDataRepository {
     /// Emits after any save to this store, so screens can reload without restarting the app.
+    /// A burst of saves while a screen is busy leaves one pending event: a reload that starts after
+    /// the last save already sees all of them.
     func changes() -> AsyncStream<Void> {
         let coordinator = controller.container.persistentStoreCoordinator
-        return AsyncStream { continuation in
+        return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
             let token = ObserverToken(NotificationCenter.default.addObserver(
                 forName: .NSManagedObjectContextDidSave, object: nil, queue: nil
             ) { notification in

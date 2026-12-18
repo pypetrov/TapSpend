@@ -82,8 +82,19 @@ class TapSpendUITestCase: XCTestCase {
     @MainActor
     func enterText(_ text: String, replacing old: String = "", into field: XCUIElement) {
         XCTAssertTrue(field.waitForExistence(timeout: 10))
-        // Tapping the right edge puts the cursor after the existing text.
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        // Tapping the right edge puts the cursor after the existing text. A tap that lands while the
+        // sheet is still animating in does not always focus the field, and typing then fails with
+        // "Neither element nor any descendant has keyboard focus", so tap again until it has focus.
+        var focused = false
+        for _ in 0..<4 where !focused {
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            let deadline = Date().addingTimeInterval(3)
+            while !focused && Date() < deadline {
+                focused = field.value(forKey: "hasKeyboardFocus") as? Bool ?? false
+                if !focused { Thread.sleep(forTimeInterval: 0.1) }
+            }
+        }
+        XCTAssertTrue(focused, "The field did not take keyboard focus")
         if !old.isEmpty {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
         }
