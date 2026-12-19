@@ -4,7 +4,7 @@
 # class in TapSpendUITests is in no shard, in two shards, or a listed class does not exist.
 #
 # Groups are balanced by the per-class durations of CI run 50311475135 (about 4 minutes each);
-# the screenshot tour is slowest and runs alone.
+# each screenshot tour (about 12 app launches) is slowest and runs alone on its own Simulator.
 #
 # Usage:
 #   ui-test-shards.sh names                  JSON array of shard names, for the workflow matrix
@@ -15,7 +15,8 @@ set -euo pipefail
 
 shard_table() {
   cat <<'TABLE'
-screenshots  ScreenshotTourUITests
+screenshots-light  ScreenshotTourLightUITests
+screenshots-dark   ScreenshotTourDarkUITests
 settings     CardSettingsUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests
 onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests
 TABLE

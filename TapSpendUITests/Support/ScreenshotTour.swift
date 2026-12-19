@@ -1,22 +1,16 @@
-import XCTest
-
-/// Requirements 1.1, 1.7, 1.8, 5.1 and 10 for review: every onboarding step, every Settings screen and the category picker,
-/// captured in light mode at the default text size and in dark mode at an accessibility text size.
+/// The screenshot tour: every onboarding step, every Settings screen and the category picker
+/// (requirements 1.1, 1.7, 1.8, 5.1 and 10), captured in one `ScreenshotConfiguration`.
 /// The screenshots are attachments that CI exports as PNGs (`scripts/ci/export-screenshots.sh`).
-/// The tests assert only that each screen opens; what the screens look like is reviewed by eye.
-final class ScreenshotTourUITests: TapSpendUITestCase {
+/// The tour asserts only that each screen opens; what the screens look like is reviewed by eye.
+///
+/// Each configuration runs as its own test class, and CI gives each class its own shard and Simulator
+/// (`scripts/ci/ui-test-shards.sh`). A tour relaunches the app about twelve times; run back to back
+/// on one Simulator, the second tour hit "Failed to terminate" hangs of about 70 s in CI runs
+/// 50392047044 and 50477492580, at different steps (a picker step, then the last onboarding step) and
+/// with no app-side cause. The Simulator slows down over a long session, so each tour starts fresh.
+extension TapSpendUITestCase {
     @MainActor
-    func testTourInLightModeAtDefaultSize() {
-        tour(in: .lightDefaultSize)
-    }
-
-    @MainActor
-    func testTourInDarkModeAtAccessibilityXL() {
-        tour(in: .darkAccessibilityXL)
-    }
-
-    @MainActor
-    private func tour(in configuration: ScreenshotConfiguration) {
+    func runScreenshotTour(in configuration: ScreenshotConfiguration) {
         apply(configuration)
         captureOnboardingSteps(in: configuration)
         let app = launchApp(completedOnboardingSteps: 5, extraArguments: configuration.launchArguments)
@@ -45,7 +39,7 @@ final class ScreenshotTourUITests: TapSpendUITestCase {
     /// The category picker with 1, 4 and 7 tiles, and without a card, without an amount and with a
     /// duplicate warning. One launch per scenario, because the fixture stores and opens its payment at launch.
     @MainActor
-    private func capturePickers(in configuration: ScreenshotConfiguration) {
+    fileprivate func capturePickers(in configuration: ScreenshotConfiguration) {
         let scenarios = [
             ("oneTile", "picker-1-tile"), ("fourTiles", "picker-4-tiles"), ("sevenTiles", "picker-7-tiles"),
             ("missingCard", "picker-missing-card"), ("missingAmount", "picker-missing-amount"),
@@ -66,7 +60,7 @@ final class ScreenshotTourUITests: TapSpendUITestCase {
     }
     /// The expanded "More categories" list, scrolled into view.
     @MainActor
-    private func captureMoreCategories(in app: XCUIApplication, _ configuration: ScreenshotConfiguration) {
+    fileprivate func captureMoreCategories(in app: XCUIApplication, _ configuration: ScreenshotConfiguration) {
         let more = app.buttons["picker.more"]
         app.scrollToElement(more, in: app.scrollViews.firstMatch)
         more.tap()
@@ -77,7 +71,7 @@ final class ScreenshotTourUITests: TapSpendUITestCase {
     /// One launch per step, starting at the privacy summary and ending at App Lock. Launching at
     /// each step avoids the system notification prompt that tapping through the third step raises.
     @MainActor
-    private func captureOnboardingSteps(in configuration: ScreenshotConfiguration) {
+    fileprivate func captureOnboardingSteps(in configuration: ScreenshotConfiguration) {
         let steps = ["privacy", "quickCategories", "notifications", "automationGuide", "appLock"]
         for (completed, step) in steps.enumerated() {
             let app = launchApp(completedOnboardingSteps: completed, extraArguments: configuration.launchArguments)
@@ -90,7 +84,7 @@ final class ScreenshotTourUITests: TapSpendUITestCase {
     /// Opens a Settings row, captures its screen, optionally also its add form and a drill-down
     /// screen (which `drillDown` must leave again), and goes back.
     @MainActor
-    private func open(
+    fileprivate func open(
         _ row: String,
         _ screenIdentifier: String,
         form: (add: String, identifier: String, cancel: String)? = nil,
@@ -116,14 +110,14 @@ final class ScreenshotTourUITests: TapSpendUITestCase {
 
     /// The Settings list, which is the first list on screen once the sheet is open.
     @MainActor
-    private func settingsList(in app: XCUIApplication) -> XCUIElement {
+    fileprivate func settingsList(in app: XCUIApplication) -> XCUIElement {
         app.collectionViews.firstMatch
     }
 
     /// Taps the system back button. Recent iOS versions draw it outside the navigation bar's
     /// accessibility subtree, so it is found by its `BackButton` identifier, not through `navigationBars`.
     @MainActor
-    private func goBack(in app: XCUIApplication) {
+    fileprivate func goBack(in app: XCUIApplication) {
         let back = app.buttons["BackButton"]
         XCTAssertTrue(back.waitForExistence(timeout: 10), "There is no back button")
         back.tap()
