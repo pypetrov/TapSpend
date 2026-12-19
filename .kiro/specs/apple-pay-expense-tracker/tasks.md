@@ -262,7 +262,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Run the onboarding and settings UI suite in CI from a clean store and from multiple partial states, then review the exported Dynamic Type and dark-mode screenshots.
     - _Requirements: 1.1, 1.7, 1.8, 5.1_
 
-- [ ] 8. Build payment categorization, pending recovery and manual editing
+- [x] 8. Build payment categorization, pending recovery and manual editing
   Implement the focused one-tap payment experience and every recovery path over the shared repository.
   - _Requirements: 10.1, 11.1, 12.1_
 
@@ -294,7 +294,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Test card and default sets, suggested category placement, explicit-only assignment, missing fields, haptic invocation, close routing, Skip, Discard and Undo boundaries, the duplicate warning, pending order and navigation, and all manual validation and CRUD paths.
     - _Requirements: 9.6, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11, 10.12, 10.13, 10.14, 10.15, 10.16, 11.1, 11.2, 11.3, 11.4, 12.1, 12.3, 12.4, 12.5, 12.6, 12.7_
 
-  - [ ] 8.8 Checkpoint: validate the complete capture-to-category recovery path
+  - [x] 8.8 Checkpoint: validate the complete capture-to-category recovery path
     In CI, exercise injected valid, invalid, duplicate and missing-card captures through the picker, Skip, Pending Inbox, category assignment, Discard and Undo and the manual fallback, and rerun all affected tests.
     - _Requirements: 6.4, 6.5, 6.6, 6.7, 10.4, 10.11, 10.14, 11.3, 12.1_
 
