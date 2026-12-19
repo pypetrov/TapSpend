@@ -44,7 +44,7 @@ struct OverviewFilterOptionsTests {
 
     @Test func anArchivedCategoryMovesToTheArchivedListAndStaysSelectable() async throws {
         try await withModel { model, fixture in
-            let category = try await fixture.repository.addCategory(name: "Gifts", symbolName: "gift", colorToken: "pink", at: Date())
+            let category = try await fixture.repository.addCategory(name: "Filter test archive", symbolName: "tag", colorToken: "pink", at: Date())
             #expect(await eventually { model.activeCategories.contains { $0.id == category.id } })
             try await fixture.repository.archiveCategory(id: category.id, at: Date())
             #expect(await eventually { model.archivedCategories.map(\.id) == [category.id] })
