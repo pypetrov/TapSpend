@@ -306,7 +306,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Provide all named and custom periods, keep the previous period after reversed custom dates, and apply all-or-one card and category selections.
     - _Requirements: 13.1, 13.9, 14.1, 14.2, 14.13_
 
-  - [ ] 9.2 Implement per-currency totals and category and card breakdowns
+  - [x] 9.2 Implement per-currency totals and category and card breakdowns
     Render exact aggregate results, shares and counts, Uncategorized and Unknown card rows, deterministic descending order and a separate section for every currency.
     - _Requirements: 14.3, 14.4, 14.5, 14.6, 14.7, 14.11_
 
