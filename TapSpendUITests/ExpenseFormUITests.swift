@@ -7,10 +7,7 @@ final class ExpenseFormUITests: TapSpendUITestCase {
     @MainActor
     private func openForm() -> XCUIApplication {
         let app = launchApp(completedOnboardingSteps: 5, extraArguments: ["-tapspend.uiTest.expenseDiagnostics", "YES"])
-        let add = app.buttons["shell.add"]
-        XCTAssertTrue(add.waitForExistence(timeout: 10), "Home shows no Add button")
-        add.tap()
-        XCTAssertTrue(element("expense.form", in: app).waitForExistence(timeout: 10), "The form did not open")
+        openExpenseForm(in: app)
         return app
     }
     @MainActor
@@ -39,9 +36,7 @@ final class ExpenseFormUITests: TapSpendUITestCase {
         XCTAssertFalse(save.isEnabled, "Save is on for an empty form")
         enterText("12.50", into: app.textFields["expense.form.amount"])
         XCTAssertFalse(save.isEnabled, "Save is on without a category")
-        let food = app.buttons["expense.form.category.food"]
-        app.scrollToElement(food, in: app.collectionViews.firstMatch)
-        food.tap()
+        chooseExpenseCategory("food", in: app)
         XCTAssertTrue(save.isEnabled, "Save is off with an amount and a category")
         save.tap()
         waitForFormToClose(in: app)

@@ -40,12 +40,15 @@ struct ExpenseCategorySection: View {
                 row(for: category)
             }
         } header: {
-            Text("expense.form.category")
-        } footer: {
-            if let message = model.categoryMessage {
-                Text(message)
-                    .foregroundStyle(.red)
-                    .accessibilityIdentifier("expense.form.categoryMessage")
+            // In the header, above the list, so the reason is seen without scrolling to the end.
+            VStack(alignment: .leading, spacing: 4) {
+                Text("expense.form.category")
+                if let message = model.categoryMessage {
+                    Text(message)
+                        .textCase(nil)
+                        .foregroundStyle(.red)
+                        .accessibilityIdentifier("expense.form.categoryMessage")
+                }
             }
         }
     }

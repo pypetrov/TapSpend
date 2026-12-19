@@ -44,15 +44,10 @@ extension TapSpendUITestCase {
     @MainActor
     fileprivate func captureExpenseForm(in configuration: ScreenshotConfiguration) {
         let app = launchApp(completedOnboardingSteps: 5, extraArguments: configuration.launchArguments)
-        let add = app.buttons["shell.add"]
-        XCTAssertTrue(add.waitForExistence(timeout: 10), "Home shows no Add button")
-        add.tap()
-        XCTAssertTrue(element("expense.form", in: app).waitForExistence(timeout: 10), "The expense form did not open")
+        openExpenseForm(in: app)
         captureScreen("expense-form-empty", in: configuration)
         enterText("12.50", into: app.textFields["expense.form.amount"])
-        let food = app.buttons["expense.form.category.food"]
-        app.scrollToElement(food, in: app.collectionViews.firstMatch)
-        food.tap()
+        chooseExpenseCategory("food", in: app)
         captureScreen("expense-form-filled", in: configuration)
         app.terminate()
     }

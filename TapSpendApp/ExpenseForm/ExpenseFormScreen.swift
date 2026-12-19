@@ -93,6 +93,8 @@ struct ExpenseFormScreen: View {
             }
             if model.editedID != nil { deleteSection }
         }
+        // The decimal keyboard has no return key; scrolling to the categories puts it away.
+        .scrollDismissesKeyboard(.immediately)
         .disabled(model.isSaving)
     }
     private var deleteSection: some View {
