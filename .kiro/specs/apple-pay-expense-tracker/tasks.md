@@ -302,7 +302,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   Connect ExpenseCore projections to native filters, charts, breakdowns and editable history.
   - _Requirements: 13.1, 14.1, 14.13_
 
-  - [ ] 9.1 Implement period, card and category filter controls
+  - [x] 9.1 Implement period, card and category filter controls
     Provide all named and custom periods, keep the previous period after reversed custom dates, and apply all-or-one card and category selections.
     - _Requirements: 13.1, 13.9, 14.1, 14.2, 14.13_
 
