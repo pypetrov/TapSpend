@@ -282,7 +282,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Keep skipped expenses pending, delete on explicit discard, present an injected-clock Undo action for exactly five seconds, restore original values when invoked and remove notifications at the correct transition.
     - _Requirements: 9.6, 10.11, 10.12, 10.13, 10.14_
 
-  - [ ] 8.5 Implement the Pending Inbox and Home pending recovery
+  - [x] 8.5 Implement the Pending Inbox and Home pending recovery
     Show the pending count banner, list every pending expense oldest first, route a selection to the correct picker and keep the badge consistent.
     - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
