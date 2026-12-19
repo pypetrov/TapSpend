@@ -1,7 +1,7 @@
 import XCTest
 
 /// The screenshot tour: every onboarding step, every Settings screen and the category picker
-/// (requirements 1.1, 1.7, 1.8, 5.1 and 10), captured in one `ScreenshotConfiguration`.
+/// (requirements 1.1, 1.7, 1.8, 5.1, 10 and 13 to 14), captured in one `ScreenshotConfiguration`.
 /// The screenshots are attachments that CI exports as PNGs (`scripts/ci/export-screenshots.sh`).
 /// The tour asserts only that each screen opens; what the screens look like is reviewed by eye.
 ///
@@ -62,10 +62,33 @@ extension TapSpendUITestCase {
         let banner = app.buttons["overview.pending"]
         XCTAssertTrue(banner.waitForExistence(timeout: 10), "Home shows no pending banner")
         captureScreen("home-pending", in: configuration)
+        captureOverviewFilters(in: app, configuration)
         banner.tap()
         XCTAssertTrue(element("pending.list", in: app).waitForExistence(timeout: 10), "The Pending Inbox did not open")
         captureScreen("pending-inbox", in: configuration)
         app.terminate()
+    }
+    /// The Overview's filter bar menus and the custom range sheet. The fixture's card is registered, so the card menu lists it.
+    /// Each menu closes by choosing the item that is already selected.
+    @MainActor
+    fileprivate func captureOverviewFilters(in app: XCUIApplication, _ configuration: ScreenshotConfiguration) {
+        let menus = [("period", "This month", "overview-period-menu"), ("card", "All cards", "overview-card-menu"),
+                     ("category", "All categories", "overview-category-menu")]
+        for (name, selected, screen) in menus {
+            let menu = app.descendants(matching: .any).matching(identifier: "overview.filter.\(name)").firstMatch
+            XCTAssertTrue(menu.waitForExistence(timeout: 10), "The \(name) filter is not shown")
+            menu.tap()
+            let item = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", selected)).firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 10), "The \(name) menu did not open")
+            captureScreen(screen, in: configuration)
+            item.tap()
+        }
+        let period = app.descendants(matching: .any).matching(identifier: "overview.filter.period").firstMatch
+        period.tap()
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Custom range")).firstMatch.tap()
+        XCTAssertTrue(element("overview.filter.custom", in: app).waitForExistence(timeout: 10), "The custom range sheet did not open")
+        captureScreen("overview-custom-range", in: configuration)
+        app.buttons["overview.filter.custom.cancel"].tap()
     }
     /// The category picker with 1, 4 and 7 tiles, and without a card, without an amount and with a
     /// duplicate warning. One launch per scenario, because the fixture stores and opens its payment at launch.

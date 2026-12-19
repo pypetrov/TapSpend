@@ -2246,6 +2246,258 @@
         }
       }
     },
+    "overview.custom.apply": {
+      "comment": "Custom range sheet: use the dates",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply"
+          }
+        }
+      }
+    },
+    "overview.custom.cancel": {
+      "comment": "Custom range sheet: close without changing the period",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "overview.custom.end": {
+      "comment": "Custom range sheet: last day",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End date"
+          }
+        }
+      }
+    },
+    "overview.custom.start": {
+      "comment": "Custom range sheet: first day",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start date"
+          }
+        }
+      }
+    },
+    "overview.custom.title": {
+      "comment": "Title of the custom range sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom range"
+          }
+        }
+      }
+    },
+    "overview.filter.card.all": {
+      "comment": "Card filter option that matches every card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All cards"
+          }
+        }
+      }
+    },
+    "overview.filter.card.label": {
+      "comment": "Accessibility label of the card filter menu",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card"
+          }
+        }
+      }
+    },
+    "overview.filter.category.all": {
+      "comment": "Category filter option that matches every category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All categories"
+          }
+        }
+      }
+    },
+    "overview.filter.category.archived": {
+      "comment": "Section of the category filter that lists archived categories",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived"
+          }
+        }
+      }
+    },
+    "overview.filter.category.label": {
+      "comment": "Accessibility label of the category filter menu",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category"
+          }
+        }
+      }
+    },
+    "overview.filter.period.label": {
+      "comment": "Accessibility label of the period filter menu",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Period"
+          }
+        }
+      }
+    },
+    "overview.period.custom": {
+      "comment": "Period menu item that opens the custom range sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom range"
+          }
+        }
+      }
+    },
+    "overview.period.issue.reversed": {
+      "comment": "Custom range error: start after end",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The start date is after the end date. The previous period is still selected."
+          }
+        }
+      }
+    },
+    "overview.period.issue.unavailable": {
+      "comment": "Period error: the calendar could not resolve it",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That period could not be used. The previous period is still selected."
+          }
+        }
+      }
+    },
+    "overview.period.lastMonth": {
+      "comment": "Period menu item",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last month"
+          }
+        }
+      }
+    },
+    "overview.period.lastWeek": {
+      "comment": "Period menu item",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last week"
+          }
+        }
+      }
+    },
+    "overview.period.thisMonth": {
+      "comment": "Period menu item",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month"
+          }
+        }
+      }
+    },
+    "overview.period.thisWeek": {
+      "comment": "Period menu item",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week"
+          }
+        }
+      }
+    },
+    "overview.period.thisYear": {
+      "comment": "Period menu item",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This year"
+          }
+        }
+      }
+    },
+    "overview.period.today": {
+      "comment": "Period menu item",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "overview.period.yesterday": {
+      "comment": "Period menu item",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday"
+          }
+        }
+      }
+    },
     "pending.banner %lld": {
       "comment": "Home banner that opens the Pending Inbox; %lld is the number of pending payments",
       "extractionState": "manual",
