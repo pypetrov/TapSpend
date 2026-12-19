@@ -343,7 +343,8 @@ struct CategoryPickerModelTests {
             let payment = try await rig.log().expense
             let model = await loadedModel(rig, payment)
             #expect(await model.discard() == .discarded(payment))
-            #expect(try await rig.repository.expense(id: payment.id) == nil)
+            let stored = try await rig.repository.expense(id: payment.id)
+            #expect(stored == nil)
             // A second discard finds nothing left to delete.
             #expect(await model.discard() == .expenseMissing)
             #expect(model.state == .expenseMissing)
@@ -356,7 +357,8 @@ struct CategoryPickerModelTests {
             await model.retry()
             #expect(await model.discard() == .failed)
             #expect(model.content != nil && !model.isSaving)
-            #expect(try await rig.repository.expense(id: payment.id) == payment)
+            let stored = try await rig.repository.expense(id: payment.id)
+            #expect(stored == payment)
         }
     }
     @Test func editsAreIgnoredBeforeThePaymentHasLoaded() async {

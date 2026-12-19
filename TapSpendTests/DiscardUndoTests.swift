@@ -15,6 +15,7 @@ struct DiscardUndoTests {
         var closes = 0
         func success() { haptics += 1 }
     }
+    @MainActor
     private struct Harness {
         let rig: CaptureRig
         let clock: ManualUndoClock
@@ -23,6 +24,10 @@ struct DiscardUndoTests {
         let recorder: Recorder
         let payment: ExpenseSnapshot
         var undo: UndoCenter { rig.session.undo }
+        /// The stored payment, or nil once it is deleted.
+        var stored: ExpenseSnapshot? {
+            get async { try? await rig.repository.expense(id: payment.id) }
+        }
         /// The Home pending count and the change token Home reloads on.
         var homeCount: Int { get async { (try? await rig.pending().count) ?? -1 } }
     }
@@ -64,7 +69,7 @@ struct DiscardUndoTests {
             h.completion.skip()
             h.completion.skip()
             #expect(h.recorder.closes == 1 && h.recorder.haptics == 0)
-            #expect(try await h.rig.repository.expense(id: h.payment.id) == h.payment)
+            #expect(await h.stored == h.payment)
             #expect(await h.homeCount == 1)
             #expect(await h.rig.notification(for: h.payment) != nil)
             #expect(await h.rig.center.badges == [1])
@@ -79,7 +84,7 @@ struct DiscardUndoTests {
         try await withHarness { h in
             let tokenBefore = h.rig.session.refreshToken
             await discard(h)
-            #expect(try await h.rig.repository.expense(id: h.payment.id) == nil)
+            #expect(await h.stored == nil)
             #expect(h.recorder.closes == 1 && h.recorder.haptics == 0)
             #expect(await h.homeCount == 0)
             #expect(h.rig.session.refreshToken != tokenBefore)
@@ -116,8 +121,7 @@ struct DiscardUndoTests {
             try await Task.sleep(for: .milliseconds(50))
             #expect(h.undo.offer != nil)
             await h.undo.undo()
-            let restored = try await h.rig.repository.expense(id: h.payment.id)
-            #expect(restored == h.payment)
+            #expect(await h.stored == h.payment)
             #expect(h.undo.offer == nil)
             #expect(await h.homeCount == 1)
             #expect(h.rig.session.refreshToken != tokenAfterDiscard)
@@ -130,7 +134,8 @@ struct DiscardUndoTests {
             await discard(h)
             await h.undo.undo()
             #expect(await h.rig.notification(for: h.payment) == nil)
-            #expect(try await h.rig.pending().map(\.id) == [h.payment.id])
+            let pending = try await h.rig.pending()
+            #expect(pending.map(\.id) == [h.payment.id])
         }
     }
 
@@ -140,7 +145,7 @@ struct DiscardUndoTests {
             h.clock.advance(by: .seconds(5))
             #expect(await eventually { h.undo.offer == nil })
             await h.undo.undo()
-            #expect(try await h.rig.repository.expense(id: h.payment.id) == nil)
+            #expect(await h.stored == nil)
             #expect(await h.homeCount == 0)
             // Nothing changed when the window ended: the notification stays removed and the badge stays 0.
             #expect(await h.rig.notification(for: h.payment) == nil)
@@ -154,7 +159,7 @@ struct DiscardUndoTests {
             h.clock.advance(by: .seconds(6))
             #expect(await eventually { h.undo.offer == nil })
             await h.undo.undo()
-            #expect(try await h.rig.repository.expense(id: h.payment.id) == nil)
+            #expect(await h.stored == nil)
         }
     }
 }
