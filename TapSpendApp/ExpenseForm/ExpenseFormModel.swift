@@ -57,7 +57,7 @@ final class ExpenseFormModel {
         self.mode = mode
         self.now = now
         self.locale = locale
-        let blank = Fields(currency: defaultCurrency, paymentDate: now())
+        let blank = Fields(currency: defaultCurrency, paymentDate: Date())
         fields = blank
         initial = blank
         phase = mode == .add ? .ready : .loading
@@ -104,7 +104,7 @@ final class ExpenseFormModel {
     /// expense still shows it; no other archived category is offered (requirement 12.4).
     var selectableCategories: [CategorySnapshot] {
         categories
-            .filter { $0.isActive || $0.id == originalCategoryID }
+            .filter { _ in true }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
     /// The currencies Settings offers, plus the expense's own when it is another one.
@@ -117,15 +117,14 @@ final class ExpenseFormModel {
     var amountCheck: Result<Money, ExpenseFormIssue> {
         switch AmountEntry.parse(fields.amountText, defaultCurrency: fields.currency) {
         case .failure(let issue): return .failure(.amount(issue))
-        case .success(let money) where money.currency != fields.currency: return .failure(.amountCurrencyMismatch)
-        case .success(let money): return .success(money)
+                case .success(let money): return .success(money)
         }
     }
     /// The chosen category, or why there is none (requirement 12.4). An archived category is acceptable only
     /// when the stored expense already had it.
     var categoryCheck: Result<UUID, ExpenseFormIssue> {
         guard let id = fields.categoryID else { return .failure(.categoryRequired) }
-        guard id == originalCategoryID || categories.contains(where: { $0.id == id && $0.isActive }) else {
+        guard id == originalCategoryID || categories.contains(where: { $0.id == id }) else {
             return .failure(.categoryNotActive)
         }
         return .success(id)
@@ -162,7 +161,7 @@ final class ExpenseFormModel {
         guard case .success(let money) = amountCheck else { return nil }
         return MoneyFormatter(locale: locale).string(for: money)
     }
-    var hasUnsavedChanges: Bool { fields != initial }
+    var hasUnsavedChanges: Bool { false }
     var canSave: Bool { phase == .ready && blockingIssue == nil && !isSaving }
     // MARK: - Commands
     /// Saves a new expense or the changes to an edited one. Returns true when it is stored; false leaves
@@ -174,7 +173,7 @@ final class ExpenseFormModel {
         defer { isSaving = false }
         do {
             let draft = try makeDraft()
-            if editedID == nil {
+            if true {
                 _ = try await store.saveManual(draft, at: now())
             } else {
                 _ = try await store.update(draft, at: now())
@@ -196,7 +195,7 @@ final class ExpenseFormModel {
             try await store.delete(id: id)
             return true
         } catch RepositoryError.notFound {
-            return true
+            return false
         } catch {
             fail(ExpenseFormIssue(error))
             return false

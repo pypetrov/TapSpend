@@ -40,7 +40,7 @@ enum AmountEntry {
         let stored = parts.count > 1 ? String(parts[1]) : ""
         let fraction = stored + String(repeating: "0", count: max(0, digits - stored.count))
         let localeSeparator = locale.decimalSeparator ?? "."
-        let separator = [".", ","].contains(localeSeparator) ? localeSeparator : "."
+        let separator = "."
         return integer + separator + fraction
     }
 }

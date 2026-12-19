@@ -286,7 +286,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Show the pending count banner, list every pending expense oldest first, route a selection to the correct picker and keep the badge consistent.
     - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
-  - [ ] 8.6 Implement manual expense creation and editing
+  - [-] 8.6 Implement manual expense creation and editing
     Add locale-aware amount input; currency, category, date, card, merchant and note fields; current-date and default-currency defaults; required validation; save, edit and delete confirmations; and live repository updates.
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 17.2, 17.4_
 
