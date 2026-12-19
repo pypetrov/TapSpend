@@ -278,7 +278,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Persist the selected category, update `categorizedAt`, emit haptic confirmation, close the picker, remove its notification and refresh the pending badge and observed insights.
     - _Requirements: 10.4, 10.5, 10.6, 12.7_
 
-  - [ ] 8.4 Implement Skip, Discard and five-second Undo
+  - [x] 8.4 Implement Skip, Discard and five-second Undo
     Keep skipped expenses pending, delete on explicit discard, present an injected-clock Undo action for exactly five seconds, restore original values when invoked and remove notifications at the correct transition.
     - _Requirements: 9.6, 10.11, 10.12, 10.13, 10.14_
 
