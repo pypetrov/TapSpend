@@ -46,6 +46,10 @@ struct ShellView: View {
         .task {
             await router.sceneDidBecomeReady()
             await PickerFixture.openIfRequested(on: router, dependencies: dependencies, report: fixtureReport)
+            #if DEBUG
+            // The fixture stores its payments behind the session's back; tell the screens that read the store.
+            session.dataDidChange()
+            #endif
         }
     }
 
