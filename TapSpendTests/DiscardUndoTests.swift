@@ -57,7 +57,7 @@ struct DiscardUndoTests {
     }
     /// Discards the harness's payment the way the screen does, and waits until the Undo window is running.
     private func discard(_ h: Harness) async {
-        h.completion.finish(await h.model.discard())
+        h.completion.finishDiscard(await h.model.discard())
         #expect(await eventually { h.clock.sleeperCount == 1 })
     }
 
@@ -106,7 +106,7 @@ struct DiscardUndoTests {
     @Test func aDiscardAfterThePickerClosedDoesNothing() async throws {
         try await withHarness { h in
             h.completion.skip()
-            #expect(h.completion.finish(.discarded(h.payment)) == nil)
+            #expect(h.completion.finishDiscard(.discarded(h.payment)) == nil)
             #expect(h.undo.offer == nil && h.recorder.closes == 1)
         }
     }

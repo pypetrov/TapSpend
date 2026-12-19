@@ -47,9 +47,10 @@ final class UndoCenter {
         expiry?.cancel()
         let offer = Offer(message: message, action: undo)
         self.offer = offer
+        let id = offer.id
         expiry = Task { [clock] in
             do { try await clock.sleep(for: Self.window) } catch { return }
-            dismiss(offer.id)
+            dismiss(id)
         }
     }
 

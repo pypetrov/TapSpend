@@ -113,7 +113,7 @@ struct CategoryPickerScreen: View {
         .background(.bar)
     }
     private func discard() {
-        Task { notice = completion.finish(await model.discard()) }
+        Task { notice = completion.finishDiscard(await model.discard()) }
     }
     private func choose(_ categoryID: UUID) {
         Task {

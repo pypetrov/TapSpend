@@ -44,7 +44,7 @@ final class PickerCompletion {
     }
     /// Acts on the end of a discard and returns the notice to show, if the picker stays open with one.
     @discardableResult
-    func finish(_ result: CategoryPickerModel.DiscardResult) -> PickerNotice? {
+    func finishDiscard(_ result: CategoryPickerModel.DiscardResult) -> PickerNotice? {
         guard !isClosed else { return nil }
         switch result {
         case .discarded(let snapshot):
