@@ -11,6 +11,10 @@ enum UITestLaunch {
     /// Pass `-tapspend.uiTest.colorScheme dark` (or `light`) to force the app's appearance. The
     /// screenshot tour uses it because the simulator's own appearance setting is not reliable in CI.
     static let colorSchemeKey = "tapspend.uiTest.colorScheme"
+    /// Pass `-tapspend.uiTest.customRange reversed` to open the Overview's custom-range sheet with the
+    /// start day after the end day, so a UI test can check the refusal without picking days in the
+    /// system calendar, whose day buttons do not take synthesized taps on iOS 26.
+    static let customRangeKey = "tapspend.uiTest.customRange"
     // `-tapspend.uiTest.pickerFixture <scenario>` stores a pending payment after launch and opens its
     // category picker; the scenarios are in `PickerFixture`, which reads the argument.
 
@@ -27,6 +31,14 @@ enum UITestLaunch {
         #endif
     }
 
+    /// The dates a new custom range starts with. Always today outside Debug builds.
+    static var newCustomRangeDates: OverviewFilterModel.NewRangeDates {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: customRangeKey) == "reversed" ? .reversed : .today
+        #else
+        .today
+        #endif
+    }
     /// Call once at launch, before the store or the preferences are read.
     static func prepare() {
         #if DEBUG

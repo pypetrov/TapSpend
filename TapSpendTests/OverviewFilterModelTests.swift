@@ -134,6 +134,16 @@ struct OverviewFilterModelTests {
         #expect(model.draftStart == wednesday && model.draftEnd == wednesday)
     }
 
+    @Test func theUITestDatesStartReversedAndAreRefused() {
+        let clock = ManualClock(wednesday)
+        let model = OverviewFilterModel(store: NoOptions(), calendar: sofia, now: { clock.now }, newRangeDates: .reversed)
+        model.select(.custom)
+        #expect(model.draftStart == wednesday)
+        #expect(model.draftEnd == Self.local(2026, 3, 17, 10, in: sofia))
+        model.applyCustomRange()
+        #expect(model.periodIssue == .reversedDates && model.period == .thisMonth)
+    }
+
     @Test func aValidCustomRangeIncludesBothDaysAndClosesTheSheet() {
         let model = makeModel(now: wednesday)
         model.select(.custom)

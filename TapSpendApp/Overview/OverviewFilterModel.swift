@@ -19,6 +19,13 @@ final class OverviewFilterModel {
         case unavailable
     }
 
+    /// The dates the sheet starts with for a new custom range: both today, or (for the UI tests, which
+    /// cannot pick a day in the system calendar reliably) a reversed range from today back to yesterday.
+    enum NewRangeDates {
+        case today
+        case reversed
+    }
+
     /// The selected period, as the last one that resolved.
     private(set) var period: ExpensePeriod = .thisMonth
     /// What the Overview shows: the period's interval and the selected card and category.
@@ -64,13 +71,18 @@ final class OverviewFilterModel {
     @ObservationIgnored private let store: any FilterOptionsStoring
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let newRangeDates: NewRangeDates
     @ObservationIgnored private let resolver = PeriodResolver()
 
     /// Starts on This month, all cards and all categories (requirement 14.13).
-    init(store: any FilterOptionsStoring, calendar: Calendar = .autoupdatingCurrent, now: @escaping () -> Date = { Date() }) {
+    init(
+        store: any FilterOptionsStoring, calendar: Calendar = .autoupdatingCurrent,
+        now: @escaping () -> Date = { Date() }, newRangeDates: NewRangeDates = .today
+    ) {
         self.store = store
         self.calendar = calendar
         self.now = now
+        self.newRangeDates = newRangeDates
         let start = now()
         // The calendar always has a month for a date; the empty interval only stands in if it ever does not.
         query = (try? InsightsQuery.launchDefault(now: start, calendar: calendar))
@@ -90,13 +102,16 @@ final class OverviewFilterModel {
         }
     }
 
-    /// Opens the custom-range sheet, starting from the current custom range or from today.
+    /// Opens the custom-range sheet, starting from the current custom range or from `newRangeDates`.
     func beginCustomRange() {
         if let days = customRangeDays {
             (draftStart, draftEnd) = days
         } else {
             draftStart = now()
-            draftEnd = draftStart
+            switch newRangeDates {
+            case .today: draftEnd = draftStart
+            case .reversed: draftEnd = calendar.date(byAdding: .day, value: -1, to: draftStart) ?? draftStart
+            }
         }
         periodIssue = nil
         isEditingCustomRange = true

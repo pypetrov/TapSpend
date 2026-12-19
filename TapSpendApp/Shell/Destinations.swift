@@ -18,7 +18,9 @@ struct OverviewView: View {
         self.session = session
         self.dependencies = dependencies
         _pending = State(initialValue: PendingOverviewModel(store: LivePendingStore(dependencies: dependencies)))
-        _filter = State(initialValue: OverviewFilterModel(store: CatalogFilterOptions(dependencies: dependencies)))
+        _filter = State(initialValue: OverviewFilterModel(
+            store: CatalogFilterOptions(dependencies: dependencies), newRangeDates: UITestLaunch.newCustomRangeDates
+        ))
         _setup = State(initialValue: dependencies.preferences.automationSetup)
         _guide = State(initialValue: AutomationGuideModel(launcher: dependencies.shortcuts))
     }
