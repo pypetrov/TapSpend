@@ -7,7 +7,8 @@ import Observation
 /// capture intent does. A Release build ignores the argument (see `UITestLaunch`).
 ///
 /// Scenarios: `oneTile`, `fourTiles` and `sevenTiles` (`sevenTiles` is six quick categories
-/// plus a suggestion outside them), `missingCard`, `missingAmount` and `duplicate`.
+/// plus a suggestion outside them), `missingCard`, `missingAmount` and `duplicate`, and
+/// `severalPending`: four pending payments (see `otherPending`), the newest of which opens.
 enum PickerFixture {
     static let argumentKey = "tapspend.uiTest.pickerFixture"
     /// The card the payment is linked to, and its display name.
@@ -30,6 +31,19 @@ enum PickerFixture {
         func finish() { isFinished = true }
     }
     #if DEBUG
+    /// A payment `severalPending` leaves pending, stored this long before the one that opens.
+    struct OtherPending {
+        let merchant: String
+        let amount: String?
+        let card: String?
+        let hoursAgo: Double
+    }
+    /// Oldest first: one with a card, one with no card and one with no amount.
+    static let otherPending = [
+        OtherPending(merchant: "Lidl", amount: "8.40", card: cardName, hoursAgo: 2),
+        OtherPending(merchant: "Shell", amount: "45.00", card: nil, hoursAgo: 1.5),
+        OtherPending(merchant: "Kaufland", amount: nil, card: cardName, hoursAgo: 1),
+    ]
     /// What one scenario stores. Every payment other than the one opened is already filed, so the
     /// opened payment is the only pending one.
     struct Scenario: Equatable {
@@ -41,6 +55,8 @@ enum PickerFixture {
         var hasCard = true
         var hasAmount = true
         var hasDuplicate = false
+        /// Also leaves the payments in `otherPending` pending, older than the one that opens.
+        var hasSeveralPending = false
         static func named(_ name: String) -> Scenario? {
             switch name {
             case "oneTile": Scenario(quickKeys: ["coffee"])
@@ -51,6 +67,7 @@ enum PickerFixture {
             case "missingCard": Scenario(hasCard: false)
             case "missingAmount": Scenario(hasAmount: false)
             case "duplicate": Scenario(hasDuplicate: true)
+            case "severalPending": Scenario(hasSeveralPending: true)
             default: nil
             }
         }
@@ -136,6 +153,12 @@ enum PickerFixture {
         if scenario.hasDuplicate {
             // Within the detector's one-minute window, so the next capture is flagged.
             _ = try await capture(amount, scenario.merchant, card: card, at: now.addingTimeInterval(-10), fileAs: "food")
+        }
+        if scenario.hasSeveralPending {
+            report.stage = "storing the other pending payments"
+            for other in otherPending {
+                _ = try await capture(other.amount, other.merchant, card: other.card, at: now.addingTimeInterval(-other.hoursAgo * hour), fileAs: nil)
+            }
         }
         return try await capture(amount, scenario.merchant, card: card, at: now, fileAs: nil).id
     }

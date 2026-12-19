@@ -36,7 +36,24 @@ extension TapSpendUITestCase {
         open("settings.currency", "currency.list", screen: "currency", in: app, configuration)
         open("settings.automationGuide", "automation.guide", screen: "automation-guide", in: app, configuration)
         app.terminate()
+        capturePendingInbox(in: configuration)
         capturePickers(in: configuration)
+    }
+    /// Home with the pending banner, then the Pending Inbox with four payments, one of them with no
+    /// amount and one with no card. The fixture opens the newest payment's picker, which Skip closes.
+    @MainActor
+    fileprivate func capturePendingInbox(in configuration: ScreenshotConfiguration) {
+        let app = launchPicker("severalPending", extraArguments: configuration.launchArguments)
+        guard waitForPickerElement("picker.tiles", in: app, "the pending picker did not open") else { return }
+        app.buttons["picker.skip"].tap()
+        waitForPickerToClose(in: app)
+        let banner = app.buttons["overview.pending"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 10), "Home shows no pending banner")
+        captureScreen("home-pending", in: configuration)
+        banner.tap()
+        XCTAssertTrue(element("pending.list", in: app).waitForExistence(timeout: 10), "The Pending Inbox did not open")
+        captureScreen("pending-inbox", in: configuration)
+        app.terminate()
     }
     /// The category picker with 1, 4 and 7 tiles, and without a card, without an amount and with a
     /// duplicate warning. One launch per scenario, because the fixture stores and opens its payment at launch.

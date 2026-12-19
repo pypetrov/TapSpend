@@ -1850,6 +1850,66 @@
         }
       }
     },
+    "pending.banner %lld": {
+      "comment": "Home banner that opens the Pending Inbox; %lld is the number of pending payments",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld payment needs a category"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld payments need a category"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pending.inbox.empty.description": {
+      "comment": "Pending Inbox empty state text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payments that still need a category appear here."
+          }
+        }
+      }
+    },
+    "pending.inbox.empty.title": {
+      "comment": "Pending Inbox empty state title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing pending"
+          }
+        }
+      }
+    },
+    "pending.inbox.title": {
+      "comment": "Title of the Pending Inbox",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pending payments"
+          }
+        }
+      }
+    },
     "picker.amount.issue.empty": {
       "comment": "Amount field error: nothing typed",
       "extractionState": "manual",

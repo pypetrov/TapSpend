@@ -1,7 +1,7 @@
 import ExpenseCore
 import SwiftUI
 
-/// The Overview shows how many payments are waiting. The full Home screen is built in later
+/// The Overview shows how many payments are waiting, with a banner that opens the Pending Inbox. The full Home screen is built in later
 /// tasks; the pending count follows the store, and the setup state reloads on every data change and app activation.
 struct OverviewView: View {
     let session: AppSession
@@ -33,8 +33,7 @@ struct OverviewView: View {
                 Text("TapSpend")
                     .font(.largeTitle.bold())
                 if pending.count > 0 {
-                    Text("\(pending.count) payments need a category")
-                        .accessibilityIdentifier("overview.pending")
+                    PendingBannerView(count: pending.count) { isInboxPresented = true }
                 }
             }
             .padding()
@@ -45,6 +44,13 @@ struct OverviewView: View {
         .accessibilityIdentifier("overview")
         // The count follows the store itself, so a payment captured while Home is open shows at once.
         .task { await pending.observe() }
+        // Pushed from a flag, not from the banner, so the Inbox stays open (showing its empty state)
+        // when the last payment is filed and the banner goes away.
+        .navigationDestination(isPresented: $isInboxPresented) {
+            PendingInboxScreen(model: pending) { route in
+                Task { await session.router.open(route) }
+            }
+        }
         .task(id: session.refreshToken) { setup = dependencies.preferences.automationSetup }
         .sheet(isPresented: $isGuidePresented) {
             NavigationStack {

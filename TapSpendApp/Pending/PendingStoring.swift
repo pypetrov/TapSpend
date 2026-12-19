@@ -5,10 +5,12 @@ import Foundation
 protocol PendingStoring: Sendable {
     /// Pending payments, oldest first (requirement 11.2).
     func pending() async throws -> [ExpenseSnapshot]
+    /// The registered cards, which name the card on each payment.
+    func cards() async throws -> [CardSnapshot]
     /// Emits after any save to the store, so the pending views follow payments captured or filed elsewhere (requirement 12.7).
     func changes() -> AsyncStream<Void>
 }
-/// Reads pending payments through the app's repository and the change stream from the base store.
+/// Reads pending payments through the app's repository, and cards and the change stream from the base store.
 struct LivePendingStore: PendingStoring {
     let expenses: any ExpenseRepository
     let catalog: any QuickSetStoring
@@ -21,5 +23,6 @@ struct LivePendingStore: PendingStoring {
         self.catalog = catalog
     }
     func pending() async throws -> [ExpenseSnapshot] { try await expenses.pending() }
+    func cards() async throws -> [CardSnapshot] { try await catalog.cards() }
     func changes() -> AsyncStream<Void> { catalog.changes() }
 }
