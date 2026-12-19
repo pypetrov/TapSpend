@@ -45,6 +45,7 @@ struct ShellView: View {
         // The scene is ready once the hierarchy above exists; this releases a buffered route.
         .task {
             await router.sceneDidBecomeReady()
+            await InsightsFixture.seedIfRequested(in: dependencies, report: fixtureReport)
             await PickerFixture.openIfRequested(on: router, dependencies: dependencies, report: fixtureReport)
             #if DEBUG
             // The fixture stores its payments behind the session's back; tell the screens that read the store.

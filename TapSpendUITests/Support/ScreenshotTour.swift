@@ -36,6 +36,7 @@ extension TapSpendUITestCase {
         open("settings.currency", "currency.list", screen: "currency", in: app, configuration)
         open("settings.automationGuide", "automation.guide", screen: "automation-guide", in: app, configuration)
         app.terminate()
+        captureInsights(in: configuration)
         capturePendingInbox(in: configuration)
         captureExpenseForm(in: configuration)
         capturePickers(in: configuration)
@@ -49,6 +50,21 @@ extension TapSpendUITestCase {
         enterText("12.50", into: app.textFields["expense.form.amount"])
         chooseExpenseCategory("food", in: app)
         captureScreen("expense-form-filled", in: configuration)
+        app.terminate()
+    }
+    /// The Overview with insights data in two currencies, from the top and then scrolled down page by page,
+    /// so the totals and every breakdown row can be checked for clipping at any text size.
+    @MainActor
+    fileprivate func captureInsights(in configuration: ScreenshotConfiguration) {
+        let app = launchInsights(extraArguments: configuration.launchArguments)
+        guard waitForPickerElement("insights.section.USD", in: app, "The insights did not appear") else { return }
+        waitForLabel("insights.total.EUR", containing: ["80.00", "5 expenses"], in: app)
+        captureScreen("insights", in: configuration)
+        let pages = configuration.contentSizeCategory == nil ? 2 : 4
+        for page in 1...pages {
+            app.scrollViews.firstMatch.swipeUp()
+            captureScreen("insights-\(page)", in: configuration)
+        }
         app.terminate()
     }
     /// Home with the pending banner, then the Pending Inbox with four payments, one of them with no

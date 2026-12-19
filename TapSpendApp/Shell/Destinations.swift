@@ -9,6 +9,8 @@ struct OverviewView: View {
     @State private var pending: PendingOverviewModel
     /// The period, card and category filters. Its `query` is what the totals, charts and list read.
     @State private var filter: OverviewFilterModel
+    /// The per-currency totals and breakdowns for the filter's query.
+    @State private var insights: InsightsModel
     @State private var setup: AutomationSetupState
     @State private var guide: AutomationGuideModel
     @State private var isGuidePresented = false
@@ -18,9 +20,11 @@ struct OverviewView: View {
         self.session = session
         self.dependencies = dependencies
         _pending = State(initialValue: PendingOverviewModel(store: LivePendingStore(dependencies: dependencies)))
-        _filter = State(initialValue: OverviewFilterModel(
+        let filter = OverviewFilterModel(
             store: CatalogFilterOptions(dependencies: dependencies), newRangeDates: UITestLaunch.newCustomRangeDates
-        ))
+        )
+        _filter = State(initialValue: filter)
+        _insights = State(initialValue: InsightsModel(store: LiveInsightsStore(dependencies: dependencies), calendar: filter.calendar))
         _setup = State(initialValue: dependencies.preferences.automationSetup)
         _guide = State(initialValue: AutomationGuideModel(launcher: dependencies.shortcuts))
     }
@@ -42,6 +46,7 @@ struct OverviewView: View {
                 if pending.count > 0 {
                     PendingBannerView(count: pending.count) { isInboxPresented = true }
                 }
+                InsightsView(model: insights)
             }
             .padding()
         }
@@ -53,6 +58,8 @@ struct OverviewView: View {
         .task { await pending.observe() }
         // The card and category options follow the store the same way.
         .task { await filter.observe() }
+        // The totals follow the filters and the store: a new query restarts the load and its observation.
+        .task(id: filter.query) { await insights.observe(query: filter.query) }
         // Pushed from a flag, not from the banner, so the Inbox stays open (showing its empty state)
         // when the last payment is filed and the banner goes away.
         .navigationDestination(isPresented: $isInboxPresented) {

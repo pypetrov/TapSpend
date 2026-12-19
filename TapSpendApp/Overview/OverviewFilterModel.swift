@@ -69,7 +69,8 @@ final class OverviewFilterModel {
     }
 
     @ObservationIgnored private let store: any FilterOptionsStoring
-    @ObservationIgnored private let calendar: Calendar
+    /// The calendar every period resolves with. The insights use the same one, so days and months agree.
+    @ObservationIgnored let calendar: Calendar
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let newRangeDates: NewRangeDates
     @ObservationIgnored private let resolver = PeriodResolver()

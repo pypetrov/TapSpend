@@ -2006,6 +2006,126 @@
         }
       }
     },
+    "insights.byCard.title": {
+      "comment": "Heading of the card breakdown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By card"
+          }
+        }
+      }
+    },
+    "insights.byCategory.title": {
+      "comment": "Heading of the category breakdown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By category"
+          }
+        }
+      }
+    },
+    "insights.card.unknown": {
+      "comment": "Card breakdown row for expenses with no card, or whose card cannot be found",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown card"
+          }
+        }
+      }
+    },
+    "insights.category.uncategorized": {
+      "comment": "Category breakdown row for payments with an amount that are not filed yet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uncategorized"
+          }
+        }
+      }
+    },
+    "insights.category.unknown": {
+      "comment": "Category breakdown row whose category cannot be found",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown category"
+          }
+        }
+      }
+    },
+    "insights.count %lld": {
+      "comment": "Number of expenses in a total or breakdown row; %lld is the count",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld expense"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld expenses"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "insights.empty": {
+      "comment": "Overview text when no expense matches the filters",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No expenses for this filter"
+          }
+        }
+      }
+    },
+    "insights.share.spoken %@": {
+      "comment": "Spoken share of a currency total; %@ is the number, such as 33.3",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ percent"
+          }
+        }
+      }
+    },
+    "insights.total.label": {
+      "comment": "Spoken before a currency's total on the Overview",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        }
+      }
+    },
     "onboarding.appLock.message": {
       "comment": "App Lock step placeholder intro",
       "extractionState": "manual",
