@@ -24,7 +24,7 @@ final class DiscardUndoUITests: TapSpendUITestCase {
         XCTAssertTrue(discard.waitForExistence(timeout: 10), "Discard is not shown")
         discard.tap()
         // Nothing is deleted until the user confirms.
-        let confirm = app.buttons["Discard payment"]
+        let confirm = app.confirmationButton("picker.discard.confirm")
         XCTAssertTrue(confirm.waitForExistence(timeout: 10), "The discard was not confirmed first")
         XCTAssertTrue(element("destination.categoryPicker", in: app).exists)
         confirm.tap()

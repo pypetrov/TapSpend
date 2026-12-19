@@ -2,11 +2,11 @@ import ExpenseCore
 import SwiftUI
 
 /// The Overview shows how many payments are waiting. The full Home screen is built in later
-/// tasks; this view already reloads on every data change and app activation.
+/// tasks; the pending count follows the store, and the setup state reloads on every data change and app activation.
 struct OverviewView: View {
     let session: AppSession
     let dependencies: AppDependencies
-    @State private var pendingCount: Int?
+    @State private var pending: PendingOverviewModel
     @State private var setup: AutomationSetupState
     @State private var guide: AutomationGuideModel
     @State private var isGuidePresented = false
@@ -14,6 +14,7 @@ struct OverviewView: View {
     init(session: AppSession, dependencies: AppDependencies) {
         self.session = session
         self.dependencies = dependencies
+        _pending = State(initialValue: PendingOverviewModel(store: LivePendingStore(dependencies: dependencies)))
         _setup = State(initialValue: dependencies.preferences.automationSetup)
         _guide = State(initialValue: AutomationGuideModel(launcher: dependencies.shortcuts))
     }
@@ -31,8 +32,8 @@ struct OverviewView: View {
                     .accessibilityHidden(true)
                 Text("TapSpend")
                     .font(.largeTitle.bold())
-                if let pendingCount, pendingCount > 0 {
-                    Text("\(pendingCount) payments need a category")
+                if pending.count > 0 {
+                    Text("\(pending.count) payments need a category")
                         .accessibilityIdentifier("overview.pending")
                 }
             }
@@ -42,10 +43,9 @@ struct OverviewView: View {
         // A real container, so the reminder and pending identifiers inside are kept.
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("overview")
-        .task(id: session.refreshToken) {
-            pendingCount = (try? await dependencies.repository.pending())?.count
-            setup = dependencies.preferences.automationSetup
-        }
+        // The count follows the store itself, so a payment captured while Home is open shows at once.
+        .task { await pending.observe() }
+        .task(id: session.refreshToken) { setup = dependencies.preferences.automationSetup }
         .sheet(isPresented: $isGuidePresented) {
             NavigationStack {
                 AutomationGuideScreen(model: guide)
