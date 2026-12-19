@@ -1,3 +1,5 @@
+import XCTest
+
 /// The screenshot tour: every onboarding step, every Settings screen and the category picker
 /// (requirements 1.1, 1.7, 1.8, 5.1 and 10), captured in one `ScreenshotConfiguration`.
 /// The screenshots are attachments that CI exports as PNGs (`scripts/ci/export-screenshots.sh`).
