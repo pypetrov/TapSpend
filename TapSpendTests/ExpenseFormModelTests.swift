@@ -91,7 +91,7 @@ struct ExpenseFormModelTests {
         try await withFixture { fixture in
             let model = makeModel(fixture, locale: example.locale)
             model.fields.amountText = example.text
-            #expect(try model.amountCheck.get() == money("12.5"))
+            #expect(model.amountCheck == .success(money("12.5")))
             let preview = try #require(model.amountPreview)
             #expect(preview.contains(example.preview), "\(preview)")
             #expect(model.amountMessage == nil)
@@ -101,10 +101,10 @@ struct ExpenseFormModelTests {
         try await withFixture { fixture in
             let model = makeModel(fixture)
             model.fields.amountText = "1 234 567,89"
-            #expect(try model.amountCheck.get() == money("1234567.89"))
+            #expect(model.amountCheck == .success(money("1234567.89")))
             model.fields.currency = .jpy
             model.fields.amountText = "1500"
-            #expect(try model.amountCheck.get() == money("1500", .jpy))
+            #expect(model.amountCheck == .success(money("1500", .jpy)))
         }
     }
     @Test(arguments: ["", "   ", "0", "0,00", "-5", "(5)", "abc", "12.5.5"])
@@ -138,7 +138,7 @@ struct ExpenseFormModelTests {
             model.fields.amountText = "5 лв"
             #expect(model.amountCheck == .failure(.amountCurrencyMismatch))
             model.fields.currency = .bgn
-            #expect(try model.amountCheck.get() == money("5", .bgn))
+            #expect(model.amountCheck == .success(money("5", .bgn)))
         }
     }
     // MARK: Category (requirement 12.4)
@@ -202,7 +202,8 @@ struct ExpenseFormModelTests {
                 #expect(model.canSave)
                 #expect(await model.save())
             }
-            let only = try #require(try await stored(fixture).first)
+            let all = try await stored(fixture)
+            let only = try #require(all.first)
             #expect(only.money == money("12.5", .usd))
             #expect(only.categoryID == food)
             #expect(only.paymentDate == paid)
@@ -223,7 +224,8 @@ struct ExpenseFormModelTests {
                 model.fields.merchant = "   "
                 #expect(await model.save())
             }
-            let only = try #require(try await stored(fixture).first)
+            let all = try await stored(fixture)
+            let only = try #require(all.first)
             #expect(only.cardID == nil && only.merchant == nil && only.note == nil)
         }
     }
