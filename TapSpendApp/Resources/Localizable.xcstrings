@@ -1934,6 +1934,66 @@
         }
       }
     },
+    "picker.discard": {
+      "comment": "Deletes the payment",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "picker.discard.confirm.action": {
+      "comment": "Destructive button that confirms the discard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard payment"
+          }
+        }
+      }
+    },
+    "picker.discard.confirm.cancel": {
+      "comment": "Button that cancels the discard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep payment"
+          }
+        }
+      }
+    },
+    "picker.discard.confirm.message": {
+      "comment": "Discard confirmation detail",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The payment is deleted. You can undo this for a few seconds."
+          }
+        }
+      }
+    },
+    "picker.discard.confirm.title": {
+      "comment": "Title of the discard confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard this payment?"
+          }
+        }
+      }
+    },
     "picker.duplicate.detail": {
       "comment": "Warning detail in the picker",
       "extractionState": "manual",
@@ -2110,6 +2170,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't save your change. Try again."
+          }
+        }
+      }
+    },
+    "picker.skip": {
+      "comment": "Leaves the payment waiting for a category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
           }
         }
       }
@@ -2302,6 +2374,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uses default"
+          }
+        }
+      }
+    },
+    "undo.action": {
+      "comment": "Button that reverses the last change",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        }
+      }
+    },
+    "undo.discarded": {
+      "comment": "Undo banner message after a discard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payment discarded"
           }
         }
       }

@@ -7,7 +7,8 @@ import SwiftUI
 /// Choosing a category hands the result to `PickerCompletion`, which gives the haptic, refreshes the
 /// app's data and closes the picker.
 ///
-/// Seam for task 8.4: it adds Skip and Discard (and the Undo window) to `bottomBar`, next to the duplicate warning.
+/// Skip closes the picker with the payment still pending. Discard asks first, then deletes the payment
+/// and closes the picker; the app offers Undo from there (`UndoCenter`).
 struct CategoryPickerScreen: View {
     @State private var model: CategoryPickerModel
     /// Closes the picker (the router's `dismiss`). Also used for a payment that no longer exists.
@@ -18,10 +19,12 @@ struct CategoryPickerScreen: View {
     @State private var choiceReport = PickerChoiceReport()
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// `onDataChanged` tells the app that expenses changed, so Home reloads its pending count.
+    /// `onDiscarded` receives the deleted payment, so the app can offer Undo.
     init(
         expenseID: UUID, dependencies: AppDependencies,
         haptics: any HapticFeedback = SystemHaptics(),
-        onDataChanged: @escaping () -> Void, onClose: @escaping () -> Void
+        onDataChanged: @escaping () -> Void, onClose: @escaping () -> Void,
+        onDiscarded: @escaping (ExpenseSnapshot) -> Void = { _ in }
     ) {
         _model = State(initialValue: CategoryPickerModel(
             expenseID: expenseID,
@@ -29,7 +32,8 @@ struct CategoryPickerScreen: View {
             defaultCurrency: dependencies.preferences.defaultCurrency
         ))
         self.onClose = onClose
-        _completion = State(initialValue: PickerCompletion(haptics: haptics, dataDidChange: onDataChanged, close: onClose))
+        _completion = State(initialValue: PickerCompletion(
+            haptics: haptics, dataDidChange: onDataChanged, close: onClose, offerUndo: onDiscarded))
     }
     var body: some View {
         Group {
@@ -96,19 +100,20 @@ struct CategoryPickerScreen: View {
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("picker.notice")
     }
-    /// Pinned under the content on a bar material. Holds the duplicate warning now; task 8.4 adds
-    /// Skip and Discard here, so the warning ends up next to Discard (requirement 10.16).
-    @ViewBuilder
+    /// Pinned under the content on a bar material: the duplicate warning above Skip and Discard, so the
+    /// warning sits next to Discard (requirement 10.16).
     private func bottomBar(_ content: CategoryPickerContent) -> some View {
-        if content.isPossibleDuplicate {
-            VStack(spacing: 12) {
-                DuplicateWarningBanner()
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity)
-            .background(.bar)
+        VStack(spacing: 12) {
+            if content.isPossibleDuplicate { DuplicateWarningBanner() }
+            PickerActionBar(isDisabled: model.isSaving, onSkip: { completion.skip() }, onDiscard: discard)
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+    }
+    private func discard() {
+        Task { notice = completion.finish(await model.discard()) }
     }
     private func choose(_ categoryID: UUID) {
         Task {

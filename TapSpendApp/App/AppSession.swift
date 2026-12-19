@@ -7,15 +7,18 @@ import Observation
 final class AppSession {
     let router: AppRouter
     let bootstrapper: AppBootstrapper
+    /// The Undo on offer to the user, shown on Home whatever screen made it.
+    let undo: UndoCenter
     /// Changes whenever stored expenses change, so the Overview reloads without a restart
     /// (requirement 12.7).
     private(set) var dataRevision = 0
     /// Changes every time the app becomes active, so the Overview refreshes after time away.
     private(set) var activationCount = 0
 
-    init(router: AppRouter = AppRouter(), bootstrapper: AppBootstrapper) {
+    init(router: AppRouter = AppRouter(), bootstrapper: AppBootstrapper, undo: UndoCenter = UndoCenter()) {
         self.router = router
         self.bootstrapper = bootstrapper
+        self.undo = undo
     }
 
     /// The one session of this process. The scene and the Shortcuts intent both use it, so the

@@ -23,6 +23,13 @@ enum PickerNotice: Equatable {
         case .saved, .invalidAmount, .expenseMissing, .ignored: return nil
         }
     }
+    /// A discard that failed keeps the picker open with the same message as a failed save.
+    init?(_ result: CategoryPickerModel.DiscardResult) {
+        switch result {
+        case .failed: self = .saveFailed
+        case .discarded, .expenseMissing, .ignored: return nil
+        }
+    }
     var message: String {
         switch self {
         case .amountRequired: String(localized: "picker.notice.amountRequired")

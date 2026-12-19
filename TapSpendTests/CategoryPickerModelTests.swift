@@ -338,11 +338,33 @@ struct CategoryPickerModelTests {
             #expect(!model.isSaving)
         }
     }
+    @Test func discardingDeletesThePaymentAndReturnsExactlyWhatWasStored() async throws {
+        try await withRig { rig in
+            let payment = try await rig.log().expense
+            let model = await loadedModel(rig, payment)
+            #expect(await model.discard() == .discarded(payment))
+            #expect(try await rig.repository.expense(id: payment.id) == nil)
+            // A second discard finds nothing left to delete.
+            #expect(await model.discard() == .expenseMissing)
+            #expect(model.state == .expenseMissing)
+        }
+    }
+    @Test func aStoreThatCannotDeleteReportsAFailedDiscardAndKeepsThePayment() async throws {
+        try await withRig { rig in
+            let payment = try await rig.log().expense
+            let model = CategoryPickerModel(expenseID: payment.id, store: SaveFailingStore(base: store(rig)))
+            await model.retry()
+            #expect(await model.discard() == .failed)
+            #expect(model.content != nil && !model.isSaving)
+            #expect(try await rig.repository.expense(id: payment.id) == payment)
+        }
+    }
     @Test func editsAreIgnoredBeforeThePaymentHasLoaded() async {
         let model = CategoryPickerModel(expenseID: UUID(), store: FailingPickerStore())
         let amount = await model.setAmount("5")
         let card = await model.selectCard(UUID())
         #expect(amount == .ignored && card == .ignored)
+        #expect(await model.discard() == .ignored)
     }
     // MARK: - Live updates
 
@@ -376,6 +398,7 @@ private struct FailingPickerStore: CategoryPickerStoring {
     func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws {
         throw PersistenceError.storeUnavailable("test")
     }
+    func discard(id: UUID) async throws -> ExpenseSnapshot { throw PersistenceError.storeUnavailable("test") }
 }
 /// A readable store whose saves fail, for the failed-edit result.
 private struct SaveFailingStore: CategoryPickerStoring {
@@ -388,4 +411,5 @@ private struct SaveFailingStore: CategoryPickerStoring {
     func changes() -> AsyncStream<Void> { base.changes() }
     func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws { throw PersistenceError.storeUnavailable("test") }
     func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws { throw PersistenceError.storeUnavailable("test") }
+    func discard(id: UUID) async throws -> ExpenseSnapshot { throw PersistenceError.storeUnavailable("test") }
 }

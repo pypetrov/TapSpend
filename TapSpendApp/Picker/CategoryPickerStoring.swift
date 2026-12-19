@@ -16,6 +16,8 @@ protocol CategoryPickerStoring: Sendable {
     func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws
     /// Saves the amount or card the user supplied for the payment (requirements 10.2, 10.3, 10.15).
     func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws
+    /// Deletes the payment and returns exactly what was stored, so Undo can restore it (requirement 10.12).
+    func discard(id: UUID) async throws -> ExpenseSnapshot
 }
 
 /// Reads and writes expenses through the notifying repository, so assigning also removes the
@@ -45,4 +47,5 @@ struct LiveCategoryPickerStore: CategoryPickerStoring {
     func apply(_ edit: PendingPaymentEdit, to expenseID: UUID, at date: Date) async throws {
         try await expenses.apply(edit, to: expenseID, at: date)
     }
+    func discard(id: UUID) async throws -> ExpenseSnapshot { try await expenses.discard(id: id) }
 }

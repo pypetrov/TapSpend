@@ -27,6 +27,7 @@ struct ShellView: View {
                     }
                 }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { UndoBanner(center: session.undo) }
         .sheet(item: $router.sheetRoute) { route in
             destination(for: route)
         }
@@ -53,7 +54,8 @@ struct ShellView: View {
         case .categoryPicker(let id):
             CategoryPickerScreen(
                 expenseID: id, dependencies: dependencies,
-                onDataChanged: { session.dataDidChange() }, onClose: { session.router.dismiss() }
+                onDataChanged: { session.dataDidChange() }, onClose: { session.router.dismiss() },
+                onDiscarded: { session.offerUndoOfDiscard(of: $0, using: dependencies.repository) }
             )
         case .overview:
             EmptyView()

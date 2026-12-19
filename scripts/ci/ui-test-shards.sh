@@ -17,7 +17,7 @@ shard_table() {
   cat <<'TABLE'
 screenshots  ScreenshotTourUITests
 settings     CardSettingsUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests
-onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests
+onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests
 TABLE
 }
 

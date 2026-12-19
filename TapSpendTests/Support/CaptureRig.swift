@@ -43,12 +43,14 @@ final class CaptureRig {
     static func make(
         permission: NotificationPermission = .allowedWithBadge,
         foreground: ForegroundState = .active,
-        sceneReady: Bool = true
+        sceneReady: Bool = true,
+        undoClock: any UndoClock = SystemUndoClock()
     ) async throws -> CaptureRig {
         let preferences = TestStore.isolatedPreferences()
         let controller = try await TestStore.make(preferences: preferences)
         let center = FakeNotificationCenter(permission)
-        let session = await launchSession(controller: controller, preferences: preferences, center: center, sceneReady: sceneReady)
+        let session = await launchSession(
+            controller: controller, preferences: preferences, center: center, sceneReady: sceneReady, undoClock: undoClock)
         let rig = CaptureRig(center: center, session: session, controller: controller, preferences: preferences, foreground: foreground)
         await center.observeAdds { [weak rig] _ in await rig?.recordNotificationMoment() }
         return rig
@@ -56,11 +58,12 @@ final class CaptureRig {
 
     /// What the app does at launch: opens the dependencies over an opened store and shows the scene.
     private static func launchSession(
-        controller: PersistenceController, preferences: AppPreferences, center: FakeNotificationCenter, sceneReady: Bool
+        controller: PersistenceController, preferences: AppPreferences, center: FakeNotificationCenter, sceneReady: Bool,
+        undoClock: any UndoClock = SystemUndoClock()
     ) async -> AppSession {
         let session = AppSession(bootstrapper: AppBootstrapper(opener: {
             AppDependencies.assemble(controller: controller, preferences: preferences, center: center)
-        }))
+        }), undo: UndoCenter(clock: undoClock))
         await session.start()
         if sceneReady { await session.router.sceneDidBecomeReady() }
         return session

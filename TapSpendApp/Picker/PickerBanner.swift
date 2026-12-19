@@ -22,7 +22,7 @@ struct PickerBanner<Content: View>: View {
     }
 }
 /// Shown while the payment is marked as a possible duplicate (requirement 10.16). It sits in the
-/// picker's bottom bar, where task 8.4 adds the Discard action next to it.
+/// picker's bottom bar, above Skip and Discard.
 struct DuplicateWarningBanner: View {
     var body: some View {
         PickerBanner(systemImage: "exclamationmark.triangle.fill", tint: .orange) {

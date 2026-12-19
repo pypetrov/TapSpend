@@ -5,8 +5,8 @@ import Observation
 /// The category picker for one captured payment. It only reads until `choose(_:)` is called: loading,
 /// reloading and every projection leave the payment untouched (requirement 10.9).
 ///
-/// Closing the picker and haptics belong to `PickerCompletion`, which reacts to `choose`'s result;
-/// Skip, Discard and Undo are further commands on this model. The user may also supply a missing amount
+/// Closing the picker and haptics belong to `PickerCompletion`, which reacts to the results of `choose`
+/// and `discard`; Skip only closes the picker, so it is not a command here, and Undo belongs to the app (`UndoCenter`). The user may also supply a missing amount
 /// (`setAmount`) or card (`selectCard`); neither files the payment.
 @MainActor
 @Observable
@@ -37,6 +37,15 @@ final class CategoryPickerModel {
         case saved
         /// The typed amount cannot be saved. Only `setAmount` returns this; nothing was written.
         case invalidAmount(AmountEntry.Issue)
+        case expenseMissing
+        case failed
+        /// Another save is still running, or the picker is not showing a payment.
+        case ignored
+    }
+    /// How `discard` ended.
+    enum DiscardResult: Equatable {
+        /// The payment is deleted. The snapshot is what Undo restores (requirements 10.12 to 10.14).
+        case discarded(ExpenseSnapshot)
         case expenseMissing
         case failed
         /// Another save is still running, or the picker is not showing a payment.
@@ -122,6 +131,21 @@ final class CategoryPickerModel {
     func selectCard(_ cardID: UUID) async -> EditResult {
         guard content != nil, !isSaving else { return .ignored }
         return await save(.card(cardID))
+    }
+    /// Deletes the payment, only when the user has confirmed (requirement 10.12). Undo is offered by the
+    /// caller from the returned snapshot.
+    func discard() async -> DiscardResult {
+        guard content != nil, !isSaving else { return .ignored }
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            return .discarded(try await store.discard(id: expenseID))
+        } catch RepositoryError.notFound {
+            state = .expenseMissing
+            return .expenseMissing
+        } catch {
+            return .failed
+        }
     }
     private func save(_ edit: PendingPaymentEdit) async -> EditResult {
         isSaving = true
