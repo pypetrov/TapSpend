@@ -1,33 +1,14 @@
 import XCTest
 /// Requirements 12.1, 12.3 and 12.4 on screen: Home's + opens the manual expense form, which keeps Save off
 /// until the amount and category are valid, stores the expense and closes. The stored expense is read from
-/// the Debug-only `diagnostics.expenses` line (there is no history screen yet). Edit and delete are covered
-/// by the form model's tests until the history list opens `AppRoute.editExpense`.
+/// the Debug-only `diagnostics.expenses` line (there is no history screen yet). Edit and delete are on screen
+/// in `ExpenseEditUITests`.
 final class ExpenseFormUITests: TapSpendUITestCase {
     @MainActor
     private func openForm() -> XCUIApplication {
         let app = launchApp(completedOnboardingSteps: 5, extraArguments: ["-tapspend.uiTest.expenseDiagnostics", "YES"])
         openExpenseForm(in: app)
         return app
-    }
-    @MainActor
-    private func waitForFormToClose(in app: XCUIApplication, timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
-        let form = element("expense.form", in: app)
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: form)
-        if XCTWaiter().wait(for: [gone], timeout: timeout) != .completed {
-            attachScreenshot(named: "form-did-not-close")
-            XCTFail("The form did not close within \(Int(timeout)) s", file: file, line: line)
-        }
-    }
-    /// Waits until the diagnostics line contains `text`, and fails with what it says instead.
-    @MainActor
-    private func assertStore(contains text: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        let summary = element("diagnostics.expenses", in: app)
-        XCTAssertTrue(summary.waitForExistence(timeout: 10), "There is no diagnostics line", file: file, line: line)
-        let matches = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", text), object: summary)
-        if XCTWaiter().wait(for: [matches], timeout: 10) != .completed {
-            XCTFail("Expected the store to contain \"\(text)\" but it says \"\(summary.label)\"", file: file, line: line)
-        }
     }
     @MainActor
     func testAddingAnExpenseStoresItAndClosesTheForm() {

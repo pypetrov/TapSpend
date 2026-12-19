@@ -23,4 +23,31 @@ extension TapSpendUITestCase {
         let selected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: row)
         XCTAssertEqual(XCTWaiter().wait(for: [selected], timeout: 5), .completed, "\(key) was not chosen", file: file, line: line)
     }
+    /// Waits for the expense form to go away; keeps a screenshot when it does not.
+    @MainActor
+    func waitForFormToClose(in app: XCUIApplication, timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
+        let form = element("expense.form", in: app)
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: form)
+        if XCTWaiter().wait(for: [gone], timeout: timeout) != .completed {
+            attachScreenshot(named: "form-did-not-close")
+            XCTFail("The form did not close within \(Int(timeout)) s", file: file, line: line)
+        }
+    }
+    /// Waits until the Debug-only diagnostics line (`-tapspend.uiTest.expenseDiagnostics YES`) contains
+    /// `text`, or does not contain it when `isPresent` is false, and fails with what the line says instead.
+    @MainActor
+    func assertStore(
+        contains text: String, isPresent: Bool = true, in app: XCUIApplication,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let summary = element("diagnostics.expenses", in: app)
+        XCTAssertTrue(summary.waitForExistence(timeout: 10), "There is no diagnostics line", file: file, line: line)
+        let format = isPresent ? "label CONTAINS %@" : "NOT (label CONTAINS %@)"
+        let matches = XCTNSPredicateExpectation(predicate: NSPredicate(format: format, text), object: summary)
+        if XCTWaiter().wait(for: [matches], timeout: 10) != .completed {
+            XCTFail(
+                "Expected the store \(isPresent ? "to contain" : "not to contain") \"\(text)\" but it says \"\(summary.label)\"",
+                file: file, line: line)
+        }
+    }
 }

@@ -9,6 +9,9 @@ import Observation
 /// Scenarios: `oneTile`, `fourTiles` and `sevenTiles` (`sevenTiles` is six quick categories
 /// plus a suggestion outside them), `missingCard`, `missingAmount` and `duplicate`, and
 /// `severalPending`: four pending payments (see `otherPending`), the newest of which opens.
+/// `missingAmountAndCard` opens a payment with neither an amount nor a card. `editFiled` stores a
+/// payment already filed under Food and opens its manual expense form (there is no history screen
+/// yet), for the edit and delete UI tests.
 enum PickerFixture {
     static let argumentKey = "tapspend.uiTest.pickerFixture"
     /// The card the payment is linked to, and its display name.
@@ -57,6 +60,12 @@ enum PickerFixture {
         var hasDuplicate = false
         /// Also leaves the payments in `otherPending` pending, older than the one that opens.
         var hasSeveralPending = false
+        /// The category the opened payment is filed under at once; nil leaves it pending.
+        var openedFileKey: String?
+        /// Opens the payment in the manual expense form instead of the category picker.
+        var opensEditor = false
+        /// Where the opened payment is shown.
+        func route(for expenseID: UUID) -> AppRoute { opensEditor ? .editExpense(expenseID) : .categoryPicker(expenseID) }
         static func named(_ name: String) -> Scenario? {
             switch name {
             case "oneTile": Scenario(quickKeys: ["coffee"])
@@ -68,6 +77,8 @@ enum PickerFixture {
             case "missingAmount": Scenario(hasAmount: false)
             case "duplicate": Scenario(hasDuplicate: true)
             case "severalPending": Scenario(hasSeveralPending: true)
+            case "missingAmountAndCard": Scenario(hasCard: false, hasAmount: false)
+            case "editFiled": Scenario(suggestionKey: nil, merchant: "Edit Cafe", openedFileKey: "food", opensEditor: true)
             default: nil
             }
         }
@@ -89,10 +100,11 @@ enum PickerFixture {
         }
         do {
             let expenseID = try await seed(scenario, in: dependencies, report: report)
-            report.stage = "opening the picker"
-            await router.open(.categoryPicker(expenseID))
+            report.stage = "opening the payment"
+            let route = scenario.route(for: expenseID)
+            await router.open(route)
             // The router opens nothing when the payment cannot be found; say so instead of staying on Home.
-            if router.presented != .categoryPicker(expenseID) { report.fail("The router did not present payment \(expenseID)") }
+            if router.presented != route { report.fail("The router did not present payment \(expenseID)") }
             else { report.finish() }
         } catch {
             report.fail("\(report.stage): \(error)")
@@ -108,7 +120,7 @@ enum PickerFixture {
         return arguments[index + 1]
     }
     enum FixtureError: Error { case noStore }
-    /// Stores `scenario`'s payments and returns the id of the pending one to file. Internal so unit
+    /// Stores `scenario`'s payments and returns the id of the one to open (pending unless `openedFileKey` files it). Internal so unit
     /// tests can run the same data the UI tests open.
     @MainActor
     static func seed(_ scenario: Scenario, in dependencies: AppDependencies, report: Report) async throws -> UUID {
@@ -160,7 +172,7 @@ enum PickerFixture {
                 _ = try await capture(other.amount, other.merchant, card: other.card, at: now.addingTimeInterval(-other.hoursAgo * hour), fileAs: nil)
             }
         }
-        return try await capture(amount, scenario.merchant, card: card, at: now, fileAs: nil).id
+        return try await capture(amount, scenario.merchant, card: card, at: now, fileAs: scenario.openedFileKey).id
     }
     #endif
 }

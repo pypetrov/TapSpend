@@ -3,7 +3,8 @@
 # To add a UI test class, put its name on a line below; `check` (run first in CI) fails if a
 # class in TapSpendUITests is in no shard, in two shards, or a listed class does not exist.
 #
-# Groups are balanced by the per-class durations of CI run 50311475135 (about 4 minutes each);
+# Groups are balanced by the job durations of CI run 50516268132 (onboarding 8, pending 9, settings 14
+# minutes; the two screenshot tours 11 minutes each);
 # each screenshot tour (about 12 app launches) is slowest and runs alone on its own Simulator.
 #
 # Usage:
@@ -18,8 +19,8 @@ shard_table() {
 screenshots-light  ScreenshotTourLightUITests
 screenshots-dark   ScreenshotTourDarkUITests
 settings     CardSettingsUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests
-onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests
-pending      PendingInboxUITests ExpenseFormUITests
+onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests ExpenseEditUITests
+pending      PendingInboxUITests ExpenseFormUITests PickerRecoveryUITests
 TABLE
 }
 
