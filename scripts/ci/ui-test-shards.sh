@@ -19,7 +19,7 @@ screenshots-light  ScreenshotTourLightUITests
 screenshots-dark   ScreenshotTourDarkUITests
 settings     CardSettingsUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests
 onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests
-pending      PendingInboxUITests
+pending      PendingInboxUITests ExpenseFormUITests
 TABLE
 }
 

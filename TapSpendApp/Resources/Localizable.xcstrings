@@ -2,6 +2,42 @@
   "sourceLanguage": "en",
   "strings": {
     "TapSpend": {},
+    "amount.issue.empty": {
+      "comment": "Amount field error: nothing typed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an amount."
+          }
+        }
+      }
+    },
+    "amount.issue.notPositive": {
+      "comment": "Amount field error: zero or negative",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The amount must be greater than zero."
+          }
+        }
+      }
+    },
+    "amount.issue.unreadable": {
+      "comment": "Amount field error: text cannot be read as an amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That isn't a valid amount. Try a number like 12.50."
+          }
+        }
+      }
+    },
     "automation.guide.title": {
       "comment": "Title of the automation guide screen and the Settings row",
       "extractionState": "manual",
@@ -1610,6 +1646,366 @@
         }
       }
     },
+    "expense.form.addTitle": {
+      "comment": "Title of the new expense form",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add expense"
+          }
+        }
+      }
+    },
+    "expense.form.amount": {
+      "comment": "Placeholder of the amount field in the expense form",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount"
+          }
+        }
+      }
+    },
+    "expense.form.cancel": {
+      "comment": "Closes the expense form",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "expense.form.card": {
+      "comment": "Label of the card menu",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card"
+          }
+        }
+      }
+    },
+    "expense.form.card.none": {
+      "comment": "The card menu choice for no card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "expense.form.category": {
+      "comment": "Header of the category list in the expense form",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category"
+          }
+        }
+      }
+    },
+    "expense.form.category.archived": {
+      "comment": "Marks an archived category still on the edited expense",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archived"
+          }
+        }
+      }
+    },
+    "expense.form.currency": {
+      "comment": "Label of the currency menu next to the amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency"
+          }
+        }
+      }
+    },
+    "expense.form.date": {
+      "comment": "Label of the payment date picker",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "expense.form.delete": {
+      "comment": "Button that starts deleting the edited expense",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete expense"
+          }
+        }
+      }
+    },
+    "expense.form.delete.action": {
+      "comment": "Confirms deleting the expense",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "expense.form.delete.cancel": {
+      "comment": "Keeps the expense",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "expense.form.delete.message": {
+      "comment": "Explains the delete confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is removed from your expenses. This can't be undone."
+          }
+        }
+      }
+    },
+    "expense.form.delete.title": {
+      "comment": "Title of the delete confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this expense?"
+          }
+        }
+      }
+    },
+    "expense.form.discard.action": {
+      "comment": "Closes the form and drops the changes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard Changes"
+          }
+        }
+      }
+    },
+    "expense.form.discard.keepEditing": {
+      "comment": "Keeps the form open",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Editing"
+          }
+        }
+      }
+    },
+    "expense.form.discard.title": {
+      "comment": "Title of the question when closing a form with unsaved changes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard your changes?"
+          }
+        }
+      }
+    },
+    "expense.form.editTitle": {
+      "comment": "Title of the edit expense form",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit expense"
+          }
+        }
+      }
+    },
+    "expense.form.failed.retry": {
+      "comment": "Reads the expense again",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "expense.form.failed.title": {
+      "comment": "Shown when the form could not read the store",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't open this expense"
+          }
+        }
+      }
+    },
+    "expense.form.merchant": {
+      "comment": "Placeholder of the merchant field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merchant"
+          }
+        }
+      }
+    },
+    "expense.form.notFound.detail": {
+      "comment": "Detail of the not-found state",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It may have been deleted. Close this screen to go back."
+          }
+        }
+      }
+    },
+    "expense.form.notFound.title": {
+      "comment": "Shown when the expense to edit no longer exists",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expense not found"
+          }
+        }
+      }
+    },
+    "expense.form.note": {
+      "comment": "Placeholder of the note field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        }
+      }
+    },
+    "expense.form.save": {
+      "comment": "Saves the expense",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "expense.issue.categoryNotActive": {
+      "comment": "Form error: the chosen category is archived or gone",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That category is no longer available. Choose another."
+          }
+        }
+      }
+    },
+    "expense.issue.categoryRequired": {
+      "comment": "Form error: no category chosen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a category."
+          }
+        }
+      }
+    },
+    "expense.issue.currencyMismatch": {
+      "comment": "Amount field error: the text names another currency than the menu",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The amount names a different currency than the one selected."
+          }
+        }
+      }
+    },
+    "expense.issue.notFound": {
+      "comment": "Form error: the expense was deleted elsewhere",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This expense no longer exists."
+          }
+        }
+      }
+    },
+    "expense.issue.storageFailed": {
+      "comment": "Form error: the store failed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save. Your changes are still here. Try again."
+          }
+        }
+      }
+    },
     "onboarding.appLock.message": {
       "comment": "App Lock step placeholder intro",
       "extractionState": "manual",
@@ -1906,42 +2302,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pending payments"
-          }
-        }
-      }
-    },
-    "picker.amount.issue.empty": {
-      "comment": "Amount field error: nothing typed",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter an amount."
-          }
-        }
-      }
-    },
-    "picker.amount.issue.notPositive": {
-      "comment": "Amount field error: zero or negative",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The amount must be greater than zero."
-          }
-        }
-      }
-    },
-    "picker.amount.issue.unreadable": {
-      "comment": "Amount field error: text cannot be read as an amount",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "That isn't a valid amount. Try a number like 12.50."
           }
         }
       }

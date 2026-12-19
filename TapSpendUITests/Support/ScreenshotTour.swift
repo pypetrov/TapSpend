@@ -37,7 +37,24 @@ extension TapSpendUITestCase {
         open("settings.automationGuide", "automation.guide", screen: "automation-guide", in: app, configuration)
         app.terminate()
         capturePendingInbox(in: configuration)
+        captureExpenseForm(in: configuration)
         capturePickers(in: configuration)
+    }
+    /// The manual expense form, empty and then filled in with an amount and a category.
+    @MainActor
+    fileprivate func captureExpenseForm(in configuration: ScreenshotConfiguration) {
+        let app = launchApp(completedOnboardingSteps: 5, extraArguments: configuration.launchArguments)
+        let add = app.buttons["shell.add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "Home shows no Add button")
+        add.tap()
+        XCTAssertTrue(element("expense.form", in: app).waitForExistence(timeout: 10), "The expense form did not open")
+        captureScreen("expense-form-empty", in: configuration)
+        enterText("12.50", into: app.textFields["expense.form.amount"])
+        let food = app.buttons["expense.form.category.food"]
+        app.scrollToElement(food, in: app.collectionViews.firstMatch)
+        food.tap()
+        captureScreen("expense-form-filled", in: configuration)
+        app.terminate()
     }
     /// Home with the pending banner, then the Pending Inbox with four payments, one of them with no
     /// amount and one with no card. The fixture opens the newest payment's picker, which Skip closes.

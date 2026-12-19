@@ -102,6 +102,16 @@ struct AppRouterTests {
         #expect(router.presented == .categoryPicker(known))
     }
 
+    @Test func editRouteOpensTheFormForAnExistingExpenseAndHomeForAStaleOne() async {
+        let router = makeRouter()
+        await router.sceneDidBecomeReady()
+        await router.open(.editExpense(known))
+        #expect(router.presented == .editExpense(known))
+        #expect(router.sheetRoute == .editExpense(known))
+        router.dismiss()
+        await router.open(.editExpense(UUID()))
+        #expect(router.presented == nil)
+    }
     @Test func nonPickerRoutesDoNotQueryTheStore() async {
         let lookups = Lookups()
         let router = AppRouter(expenseExists: { id in await lookups.record(id); return true })
@@ -123,6 +133,7 @@ struct AppRouterTests {
         #expect(AppRoute.overview.presentation == .root)
         #expect(AppRoute.addExpense.presentation == .sheet)
         #expect(AppRoute.settings.presentation == .sheet)
+        #expect(AppRoute.editExpense(known).presentation == .sheet)
         #expect(AppRoute.categoryPicker(known).presentation == .fullScreen)
     }
 

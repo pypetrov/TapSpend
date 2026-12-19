@@ -62,22 +62,6 @@ struct OverviewView: View {
     }
 }
 
-/// Stand-in until the manual entry form is built.
-struct AddExpensePlaceholderView: View {
-    let session: AppSession
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Text("Add expense")
-                .navigationTitle("Add expense")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar { Button("Close") { dismiss() } }
-        }
-        .accessibilityIdentifier("destination.add")
-    }
-}
-
 /// Settings so far: Categories, Quick categories, Cards, Currency, the Automation Guide and the latest automated capture. The remaining
 /// settings are added by later tasks.
 struct SettingsPlaceholderView: View {

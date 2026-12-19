@@ -36,6 +36,11 @@ struct ShellView: View {
         }
         #if DEBUG
         .overlay(alignment: .bottom) { PickerFixtureDiagnostics(report: fixtureReport).allowsHitTesting(false) }
+        .overlay(alignment: .bottomLeading) {
+            if StoredExpenseDiagnostics.isRequested {
+                StoredExpenseDiagnostics(session: session, repository: dependencies.repository)
+            }
+        }
         #endif
         // The scene is ready once the hierarchy above exists; this releases a buffered route.
         .task {
@@ -44,11 +49,19 @@ struct ShellView: View {
         }
     }
 
+    private func expenseForm(_ mode: ExpenseFormModel.Mode) -> some View {
+        ExpenseFormScreen(
+            mode: mode, dependencies: dependencies,
+            onDataChanged: { session.dataDidChange() }, onClose: { session.router.dismiss() }
+        )
+    }
     @ViewBuilder
     private func destination(for route: AppRoute) -> some View {
         switch route {
         case .addExpense:
-            AddExpensePlaceholderView(session: session)
+            expenseForm(.add)
+        case .editExpense(let id):
+            expenseForm(.edit(id))
         case .settings:
             SettingsPlaceholderView(session: session, dependencies: dependencies)
         case .categoryPicker(let id):

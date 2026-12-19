@@ -78,8 +78,12 @@ final class AppRouter {
 
     /// A payment that no longer exists opens the Home screen instead (requirement 9.5).
     private func resolve(_ route: AppRoute) async -> AppRoute {
-        guard case .categoryPicker(let id) = route else { return route }
-        guard let expenseExists, await expenseExists(id) else { return .overview }
-        return route
+        switch route {
+        case .categoryPicker(let id), .editExpense(let id):
+            guard let expenseExists, await expenseExists(id) else { return .overview }
+            return route
+        case .overview, .addExpense, .settings:
+            return route
+        }
     }
 }
