@@ -10,6 +10,7 @@ struct OverviewView: View {
     @State private var setup: AutomationSetupState
     @State private var guide: AutomationGuideModel
     @State private var isGuidePresented = false
+    @State private var isInboxPresented = false
 
     init(session: AppSession, dependencies: AppDependencies) {
         self.session = session

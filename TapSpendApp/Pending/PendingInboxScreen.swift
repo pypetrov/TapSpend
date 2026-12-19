@@ -4,7 +4,7 @@ import SwiftUI
 /// opens its picker over this screen, so closing the picker returns here.
 struct PendingInboxScreen: View {
     let model: PendingOverviewModel
-    let onSelect: (AppRoute) -> Void
+    let onSelect: @MainActor (AppRoute) -> Void
     var body: some View {
         content
             .navigationTitle("pending.inbox.title")

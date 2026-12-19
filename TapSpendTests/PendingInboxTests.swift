@@ -98,7 +98,7 @@ struct PendingInboxTests {
         let model = PendingOverviewModel(store: LivePendingStore(dependencies: rig.dependencies))
         try await observing({ await model.observe() }, during: {
             #expect(await eventually { model.rows.count == 2 })
-            let row = try #require(model.rows.first { $0.id == second.id })
+            let row = try #require(model.rows.first(where: { $0.id == second.id }))
             await rig.router.open(row.route)
             #expect(rig.router.presented == .categoryPicker(second.id))
             rig.router.dismiss()
@@ -119,7 +119,7 @@ struct PendingInboxTests {
             #expect(await eventually { model.count == 2 })
             #expect(await rig.center.badges.last == 2)
             // File the first payment the way the Inbox flow does: open its picker from the row and choose a tile.
-            let row = try #require(model.rows.first { $0.id == first.id })
+            let row = try #require(model.rows.first(where: { $0.id == first.id }))
             await rig.router.open(row.route)
             let picker = CategoryPickerModel(
                 expenseID: first.id,
