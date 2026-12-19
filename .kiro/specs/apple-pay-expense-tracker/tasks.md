@@ -290,7 +290,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Add locale-aware amount input; currency, category, date, card, merchant and note fields; current-date and default-currency defaults; required validation; save, edit and delete confirmations; and live repository updates.
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 17.2, 17.4_
 
-  - [ ] 8.7 Add picker, pending and manual editor integration and UI tests
+  - [x] 8.7 Add picker, pending and manual editor integration and UI tests
     Test card and default sets, suggested category placement, explicit-only assignment, missing fields, haptic invocation, close routing, Skip, Discard and Undo boundaries, the duplicate warning, pending order and navigation, and all manual validation and CRUD paths.
     - _Requirements: 9.6, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11, 10.12, 10.13, 10.14, 10.15, 10.16, 11.1, 11.2, 11.3, 11.4, 12.1, 12.3, 12.4, 12.5, 12.6, 12.7_
 
