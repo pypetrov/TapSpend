@@ -4,6 +4,16 @@ import SwiftUI
 struct InsightsEmptyView: View {
     let onAdd: @MainActor () -> Void
     var body: some View {
+        // Wrapped in a plain stack: ContentUnavailableView drops a container identifier set on it directly
+        // (CI run 50638787527 showed only the button's identifier).
+        VStack {
+            content
+        }
+        // A real container, so the button inside keeps its identifier.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("overview.empty")
+    }
+    private var content: some View {
         ContentUnavailableView {
             Label("overview.empty.title", systemImage: "tray")
         } description: {
@@ -13,8 +23,5 @@ struct InsightsEmptyView: View {
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("overview.empty.add")
         }
-        // A real container, so the button inside keeps its identifier.
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("overview.empty")
     }
 }
