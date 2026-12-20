@@ -23,6 +23,19 @@ The implementation is split into two boundaries:
 - **Generated Xcode project.** A checked-in XcodeGen `project.yml` describes the targets. The `.xcodeproj` is generated on macOS and never committed, so the project definition stays editable from Ubuntu.
 - **Build on GitHub's macOS machines, install from Ubuntu.** GitHub Actions runners with Xcode 27 build the app, run tests in the iOS Simulator and publish an unsigned device build. On Ubuntu, `xtool` signs that build with the developer's free Apple ID and installs it on the iPhone over USB.
 
+### Amendment 2026-12-20: device testing
+
+Real iPhone testing led to Requirements 22 to 32. The design changes are:
+
+- **Capture reliability.** The intent gets a `parameterSummary`, so Shortcuts shows the connected fields inline. The Automation Guide prescribes Create New Shortcut inside the Wallet automation. Home warns when the latest capture carried no amount, merchant or card. The picker shows unreadable amount text as Wallet sent it.
+- **Cards from payments.** Manual registration by typed Wallet name is removed. A card owns one or more Wallet-name aliases and can be merged into another card.
+- **Data management.** A Settings page holds bulk deletion and Reset all data; card deletion and merging stay on the Cards page.
+- **Information architecture.** Four tabs (Home, Activity, Insights, Settings) replace the single Overview. Every setting has one owning screen, and filters sit in one capsule row.
+- **Smooth history.** The Activity history is a native sectioned `List`, so each row is a lazy, reusable cell and no day card is built or blurred as one unit.
+- **Planning features.** Optional merchant rules, optional recurring budgets and a spending pace page are added. Each is a pure ExpenseCore component with a property test.
+
+The Overview pieces built in tasks 9.1 to 9.4 are reused: the filter model drives the Filter Row, the insights sections and charts move to the Insights tab, and the history presenter feeds the Activity list.
+
 The App Intents runtime behavior follows [Apple's foreground/background guidance](https://developer.apple.com/documentation/appintents/configuring-the-runtime-behavior-of-your-app-intents). The capture workflow follows the Wallet Transaction automation shape demonstrated in the [MoneyCoach setup guide](https://moneycoach.ai/guides/how-to-import-apple-pay-wallet-transactions-to-moneycoach). External documentation is summarized and rephrased for licensing compliance.
 
 ## Architecture
@@ -242,6 +255,8 @@ Wallet and merchant normalization trims, collapses all whitespace runs, applies 
 
 `CardMatcher` indexes cards by normalized Wallet name. Display-name edits never alter this matching key. The repository has a unique constraint on the normalized Wallet name and converts a constraint conflict into a user-facing validation error.
 
+*Amended 2026-12-20:* matching now uses every Card_Alias of a card, and the unique matching key moves to `CardAliasRecord.normalizedWalletName`. Manual registration and Wallet-name editing are removed. See [Card aliases and merging](#card-aliases-and-merging-requirement-24).
+
 ### Quick-category policy
 
 ```swift
@@ -276,6 +291,8 @@ public struct CategorySuggester: Sendable {
 A candidate is a possible duplicate only when card ID, exact amount, currency and normalized merchant all match and the prior capture is 0 through 60 seconds earlier. Missing values compare as missing, so two amountless captures can be flagged but are never deleted automatically.
 
 Suggestions consider categorized expenses with the same normalized merchant and choose the category of the greatest `categorizedAt` value. Creating a categorized manual expense or assigning/changing a category sets `categorizedAt`; unrelated edits do not change it. Suggestions are visual only and never assign a category.
+
+*Amended 2026-12-20:* the suggestion stays derived from history through the existing `normalizedMerchant` index, with no extra storage. The only automatic assignment is by a Merchant_Rule the user created; see [Merchant rules](#merchant-rules-requirement-30). When a pending payment matches a rule with an active category, the rule's category replaces the history suggestion.
 
 ### Period resolver
 
@@ -395,6 +412,8 @@ The intent delegates all mutation to `CaptureCoordinator`:
 5. If continuation is unavailable or throws, schedule a local notification.
 6. Return a localized dialog with the formatted amount and merchant; invalid or missing amounts use the localized placeholder “Amount needs review,” and missing merchants use “Unknown merchant.”
 
+*Amended 2026-12-20:* when the capture receipt reports that a Merchant_Rule filed the payment, steps 2 to 5 are skipped, and the dialog states the amount, the merchant and the category. Step 1 also records the Empty_Capture status, and every completed capture triggers the budget limit check.
+
 `AppRouter` is `@MainActor` and stores an unconsumed route until a scene is ready. This avoids a race where iOS foregrounds the app before SwiftUI has installed its navigation hierarchy.
 
 ### Notifications and pending badge
@@ -410,6 +429,8 @@ The root contains three destinations:
 - **Overview:** pending banner, setup reminder, period/card/category filters, per-currency totals, native Charts, category/card breakdowns and grouped expense list.
 - **Add:** presents the manual expense editor as a sheet.
 - **Settings:** categories, default and per-card quick sets, cards, default currency, automation guide, last capture and App Lock.
+
+*Superseded 2026-12-20:* the root becomes a four-tab `TabView`; see [Information Architecture and Single Source of Truth](#information-architecture-and-single-source-of-truth). Add stays a sheet, opened from Home and Activity, and Settings becomes a tab.
 
 The category picker is a focused full-screen cover with a large amount, merchant, colored card capsule and an adaptive grid of 1–7 category tiles. A suggested category receives a “Suggested” badge; it is never preselected. Native materials, semantic colors, SF Symbols, Dynamic Type, VoiceOver labels, Reduce Motion and dark mode provide a polished interface without a component dependency.
 
@@ -427,6 +448,7 @@ Preferences stored in `UserDefaults`:
 - default currency (initially EUR),
 - App Lock enabled,
 - most recent automated capture timestamp,
+- whether that most recent automated capture was an Empty_Capture (added 2026-12-20),
 - category seed version.
 
 No account object exists. The Automation Guide reuses one SwiftUI component from onboarding and settings. `shortcuts://` opens the Shortcuts app; TapSpend cannot create or inspect the user's personal automation, so the setup reminder disappears only after the first automated capture timestamp is recorded.
@@ -444,6 +466,378 @@ No account object exists. The Automation Guide reuses one SwiftUI component from
 
 Capture persistence never waits for authentication. The picker-only exception exposes only the captured payment and category controls, matching the one-tap payment flow. Face ID needs only the `NSFaceIDUsageDescription` Info.plist entry.
 
+### Capture setup clarity (Requirement 22)
+
+The intent declares a parameter summary, so the Shortcuts editor shows the three main fields inline. Empty fields then appear as unfilled placeholders instead of hiding behind the bare title:
+
+```swift
+static var parameterSummary: some ParameterSummary {
+    Summary("Log \(\.$amount) at \(\.$merchant) with \(\.$cardName)") {
+        \.$walletLabel
+    }
+}
+```
+
+The parameter titles stay "Amount", "Merchant", "Card Name" and "Wallet Label", so existing automations keep their connections. The summary string lives in the String Catalog.
+
+`AutomationGuideStep` is rewritten to the flow confirmed on the iPhone:
+
+1. Shortcuts → Automation → New Automation (the "+" button).
+2. Wallet → select the cards under "When I tap".
+3. Run Immediately.
+4. **Create New Shortcut** (inside the automation).
+5. Check that the new shortcut shows "Receive transaction as input".
+6. Add the TapSpend action "Log Apple Pay Payment".
+7. Connect Amount → Shortcut Input › Amount, Merchant → Merchant, Card Name → Card or Pass, Wallet Label → Name.
+8. Leave Show When Run and Open When Run off.
+
+Three notes follow the steps: a warning callout that choosing an existing library shortcut leaves the fields unconnected; an explanation that Wallet names cards by product (for example "Debit Mastercard"), so a card appears in TapSpend with its first payment; and, in a collapsed "Advanced" `DisclosureGroup`, how to tell apart two cards with the same Wallet name by making one automation per card with a fixed Card Name text. The same `AutomationGuideView` is used in onboarding and in Settings, so there is one guide.
+
+### Empty-capture detection and raw amount display (Requirement 23)
+
+```swift
+public enum CaptureCompleteness: String, Codable, Sendable {
+    case complete, partial, empty
+    public static func classify(amount: String?, merchant: String?, cardName: String?) -> CaptureCompleteness
+}
+```
+
+A field counts as present when it is non-nil and non-empty after trimming Unicode whitespace. `empty` means none of amount, merchant and card name is present; the wallet label is ignored. The capture command returns the classification in its receipt, and the coordinator writes it with the last-capture timestamp (`tapspend.lastAutomatedCapture.wasEmpty`). `AutomationSetupState` gains `showsEmptyCaptureWarning`, which is true exactly when the latest automated capture was `empty`. Home shows a warning banner with a "Fix the automation" button that opens the Automation Guide. The next capture that has any field clears the warning.
+
+The classification is stored at capture time and not derived from the stored expense, because the user may later fill in the amount or card, which says nothing about whether the automation works. Partial captures behave as before: the picker asks for a missing amount (10.15) and offers the card selector (10.3).
+
+When `rawAmountText` is present, the picker's amount section shows "Wallet sent: ‹raw text›" in secondary style above the existing `AmountEntryView`, so the user can copy the digits into the edit control.
+
+### Card aliases and merging (Requirement 24)
+
+```swift
+public struct CardAlias: Hashable, Sendable {
+    public let walletName: String          // as Wallet sent it, whitespace collapsed
+    public let normalized: String          // TextNormalizer.walletOrMerchant(walletName)
+}
+
+public struct CardSnapshot: Identifiable, Hashable, Sendable {
+    public let id: UUID
+    public var aliases: [CardAlias]        // nonempty; first is the name that created the card
+    public var displayName: String
+    public var colorToken: String
+}
+
+public struct CardMergePlan: Equatable, Sendable {
+    public let registry: CardRegistry      // source removed, target owns all aliases
+    public let sourceID: UUID
+    public let targetID: UUID
+    public let movesQuickSet: Bool         // true when the target has no Card_Quick_Set
+}
+
+public struct CardRegistry: Equatable, Sendable {
+    public func match(walletName: String) -> CardSnapshot?
+    public func resolving(walletName: String, newID: UUID) -> (registry: CardRegistry, card: CardSnapshot)?
+    public func merging(_ sourceID: UUID, into targetID: UUID,
+                        targetHasQuickSet: Bool) -> Result<CardMergePlan, CardRegistryError>
+    public func removing(_ id: UUID) -> Result<CardRegistry, CardRegistryError>
+}
+```
+
+- `match` compares the normalized name with every alias of every card. The registry invariant is that each normalized alias belongs to exactly one card. `resolving` only creates a card when no alias matches, so creation cannot break the invariant.
+- `merging` fails with `.sameCard` or `.unknownCard`. Otherwise it appends the source aliases to the target's aliases and removes the source. Because the sets of aliases were disjoint, the result is still disjoint.
+- The superseded `adding(walletName:)` and `changingWalletName` APIs are removed with the manual registration UI.
+- **Limitation:** iOS passes only the card's Wallet name. Two Wallet cards with identical names produce the same alias and therefore one TapSpend card. The Cards page and the guide's advanced note explain this; per-card automations with a fixed Card Name text are the workaround. iOS also does not reveal which cards an automation includes, so the Cards page can list a card only after its first payment.
+
+The repository adds `mergeCard(_:into:at:)`. In one transaction it reassigns every `ExpenseRecord.cardID` from source to target, moves the alias records, moves or deletes the source's quick set according to `movesQuickSet`, and deletes the source card record. Modification times are updated. After commit, the session resets a Filter_State card selection that pointed at the source to the target card.
+
+The Cards page lists cards with display name, color swatch, aliases (secondary text) and expense count. A card's detail page edits the display name and color, offers "Merge into…" (a list of the other cards, followed by a confirmation dialog that states how many payments move), and "Delete card" (Requirement 25). With no cards it shows a `ContentUnavailableView` explaining that cards appear after their first payment.
+
+### Data management (Requirement 25)
+
+```swift
+struct DestructiveReceipt: Sendable {
+    let removedExpenseIDs: Set<UUID>
+    let removedPendingIDs: Set<UUID>
+    let removedCardIDs: Set<UUID>
+    let removedCategoryIDs: Set<UUID>
+    let removedBudgetIDs: Set<UUID>
+}
+
+protocol DataManaging: Sendable {
+    func countExpenses(in interval: DateInterval) async throws -> Int
+    func deleteExpenses(ids: Set<UUID>) async throws -> DestructiveReceipt
+    func deleteExpenses(in interval: DateInterval) async throws -> DestructiveReceipt
+    func deleteCard(id: UUID, at date: Date) async throws -> DestructiveReceipt
+    func resetAllData(at date: Date) async throws -> DestructiveReceipt
+}
+```
+
+Each command is one Core Data transaction. A failed save rolls back, and no side effect runs. After commit, `DestructiveActionCoordinator` applies the side effects in this order: remove the pending notifications in `removedPendingIDs` (and, after reset, every `pending.*` and `budget.*` request, but never `signing-expiry`), recompute the badge from the remaining pending count, reset Filter_State selections that point at removed cards or categories, and call `session.dataDidChange()`.
+
+- **Period deletion** uses the same half-open interval as the Period_Resolver, so it removes exactly the payments that Activity shows for that period. The screen shows the count from `countExpenses(in:)` before confirmation.
+- **Card deletion** sets `cardID` to nil on the card's expenses, which then appear under Unknown card, and deletes the card, its aliases and its quick set. A later payment with the same Wallet name creates a new card.
+- **Reset all data** deletes all expenses, cards, aliases, card quick sets, merchant rules, budgets and their limit records, and custom categories. It then reruns the idempotent seeder in "restore" mode: built-ins get their seeded name, symbol and color and become active, and the default quick set becomes the five suggested categories. Preferences stay: currency, App Lock, onboarding progress, last capture time and its Empty_Capture flag.
+
+The Data management page is a `List` with these sections:
+
+- "Payments": "Select payments…" pushes a list in edit mode with multi-select and a destructive toolbar button. "Delete payments in a period…" opens a period picker that reuses `PeriodChoice` and the custom range sheet.
+- "Cards": a link to Settings › Cards.
+- "Reset": "Reset all data…" pushes a page that explains what is removed and what is kept. Its text field enables the destructive button only when the text equals `RESET`.
+
+Every destructive button uses `role: .destructive` and a `confirmationDialog` that states the item count.
+
+### Filter row (Requirement 28)
+
+`FilterRow` replaces the vertically stacked `OverviewFilterBar`. It is three `Menu` capsules in one `HStack`, each with `.buttonStyle(.bordered)`, `.buttonBorderShape(.capsule)` and `.controlSize(.regular)`. A frame of at least 44 points keeps the tap target. Each menu wraps an inline `Picker`, so iOS marks the current choice with a checkmark. The capsule label is the selection, for example "This month", "All cards" or "Groceries", with a chevron. `ViewThatFits(in: .horizontal)` picks the plain row and falls back to a horizontal `ScrollView` of the same row at large Dynamic Type sizes. The period menu's "Custom range…" item opens the existing `CustomRangeSheet`.
+
+One `OverviewFilterModel` (the Filter_State) is created by the shell and passed to Activity and Insights, so both tabs always show the same selection. Its clock following, launch defaults and store observation from task 9.4 are unchanged.
+
+### Activity history list (Requirement 29)
+
+The jump came from the Overview layout. The Overview is one `ScrollView` with a non-lazy `VStack`, and the history `LazyVStack`'s lazy unit is a whole day card: all its rows plus a `.regularMaterial` background, built at once. When a day card scrolls into view, SwiftUI replaces its estimated height with the real one and corrects the content offset, which shows as a jump. The material blur makes building the card more expensive and causes the hitch.
+
+The Activity tab uses a native `List` instead:
+
+```swift
+List {
+    if pendingCount > 0 { Section { NavigationLink(value: ActivityRoute.pendingInbox) { PendingBannerRow(count: pendingCount) } } }
+    ForEach(model.days) { day in
+        Section {
+            ForEach(day.rows) { row in
+                HistoryRowView(row: row)
+                    .swipeActions(edge: .trailing) { deleteButton(row); changeCategoryButton(row) }
+            }
+        } header: { HistoryDayHeader(day: day) }   // date and day total
+    }
+}
+.listStyle(.insetGrouped)
+.searchable(text: $search, prompt: "Search merchants")
+```
+
+- `List` is backed by a collection view with cell reuse. Each row is its own lazy, self-sizing cell, so estimate corrections are per row and small, and the list keeps the visible content anchored when rows above it change height.
+- Section backgrounds come from the list style; there is no per-day material.
+- Rows use the expense UUID as a stable identity. `HistoryRowView` keeps a fixed structure per Dynamic Type size, so a row's height does not change while it is on screen.
+- Live updates are diffed by identity, so a capture or edit updates only the affected rows and keeps the top visible row in place.
+- Each tab owns a `NavigationStack`, so returning from the editor or the picker keeps the list and its scroll position.
+- Search filters the already-loaded period expenses with `MerchantSearch` before grouping.
+
+The Insights and Home tabs keep `ScrollView` with short content. The Insights sections use a `LazyVStack` whose children are small, fixed sections, and neither tab uses a long list.
+
+### Home and Insights projections (Requirement 27)
+
+```swift
+public struct MerchantSearch: Sendable {
+    public func filter(_ expenses: [ExpenseSnapshot], text: String) -> [ExpenseSnapshot]
+}
+
+public struct PeriodComparison: Hashable, Sendable {
+    public let currency: CurrencyCode
+    public let current: Decimal
+    public let previous: Decimal
+    public var difference: Decimal { current - previous }
+}
+
+public struct InsightsExtras: Sendable {
+    public func comparisons(current: [ExpenseSnapshot], previous: [ExpenseSnapshot]) -> [PeriodComparison]
+    public func topCategories(_ snapshot: InsightsSnapshot, limit: Int) -> [CurrencyCode: [CategoryRow]]
+    public func topMerchants(_ expenses: [ExpenseSnapshot], query: InsightsQuery, limit: Int) -> [CurrencyCode: [MerchantRow]]
+    public func averagePerDay(total: Decimal, interval: DateInterval, now: Date, calendar: Calendar) -> Decimal
+}
+
+extension PeriodResolver {
+    public func preceding(_ period: ExpensePeriod, now: Date, calendar: Calendar) throws -> DateInterval
+}
+```
+
+- `MerchantSearch` keeps, in their original order, the expenses whose normalized merchant contains the normalized search text. Empty or whitespace-only text keeps all expenses. Expenses without a merchant match only empty text.
+- `preceding` returns Yesterday for Today, the day before for Yesterday, Last week for This week, the week before for Last week, and so on. For a Custom range it returns the range of the same number of local days that ends at the range's start. The result always ends exactly where the selected interval starts.
+- `topMerchants` groups by normalized merchant, using the most recent merchant text as the label. It orders by descending total with the normalized name as tie-breaker and excludes expenses without a merchant or amount.
+- `averagePerDay` divides the total by the number of local days of the interval whose start is at or before `now` (at least 1).
+- Home uses `comparisons` with fixed This month and Last month queries, `topCategories(limit: 3)`, and a repository `recent(limit: 5)` fetch sorted by payment date, which uses the existing index.
+
+### Spending pace (Requirement 32)
+
+```swift
+public struct SpendingPace: Hashable, Sendable {
+    public let currency: CurrencyCode
+    public let spent: Decimal
+    public let projected: Decimal            // unrounded
+    public let previousTotal: Decimal
+    public let elapsedDays: Int              // 1...periodDays
+    public let periodDays: Int
+    public let remainingPerDay: Decimal?     // only with a matching budget
+}
+
+public struct SpendingPaceCalculator: Sendable {
+    public func pace(currency: CurrencyCode, spent: Decimal, previousTotal: Decimal,
+                     interval: DateInterval, now: Date, calendar: Calendar,
+                     limit: Decimal?) -> SpendingPace
+}
+```
+
+- `periodDays` is the number of local calendar days in the interval, and `elapsedDays` is the number of local days from its start through the day containing `now`, inclusive. Both are counted by walking day boundaries with the injected calendar, so a daylight-saving day counts as one day.
+- The method is a linear daily average: `projected = spent × periodDays ÷ elapsedDays`. The multiplication comes first, in `Decimal`, and the result is rounded half-up (`.plain`) to the currency's fraction digits only for display. Counting today as a full day keeps morning projections from exploding. For a day period `elapsedDays = periodDays = 1`, so the projection equals the amount spent.
+- `remainingPerDay = max(limit − spent, 0) ÷ (periodDays − elapsedDays + 1)`, displayed rounded down (`.down`), so the daily allowance shown never adds up to more than the remaining budget.
+- The page shows, per currency, spent, projected, the previous period's total, the projection minus that total, and the budget remaining per day. Budget remaining per day appears only when the card filter is all cards and a Budget matches the period kind, currency and category filter (overall for all categories). For a period that is not a Current_Period, the page shows the total and a short note.
+
+### Budgets (Requirement 31)
+
+```swift
+public enum BudgetScope: Hashable, Codable, Sendable { case overall, category(UUID) }
+public enum BudgetPeriodKind: String, Codable, CaseIterable, Sendable { case day, week, month, year }
+
+public struct BudgetLimitRevision: Hashable, Sendable {
+    public let limit: Decimal               // > 0
+    public let effectiveAt: Date            // when the user saved it
+}
+
+public struct Budget: Identifiable, Hashable, Sendable {
+    public let id: UUID
+    public let scope: BudgetScope
+    public let periodKind: BudgetPeriodKind
+    public let currency: CurrencyCode
+    public let createdAt: Date
+    public var revisions: [BudgetLimitRevision]   // nonempty, ascending; first at createdAt
+    public var notifiesAtLimit: Bool               // false on creation
+    public var lastNotifiedPeriodStart: Date?
+}
+
+public struct BudgetEvaluation: Hashable, Sendable {
+    public let budgetID: UUID
+    public let interval: DateInterval
+    public let limit: Decimal
+    public let spent: Decimal
+    public var remaining: Decimal { max(limit - spent, 0) }
+    public var overLimit: Decimal { max(spent - limit, 0) }
+}
+
+public struct BudgetEvaluator: Sendable {
+    public func periods(of budget: Budget, through now: Date, calendar: Calendar) -> [DateInterval]
+    public func evaluate(_ budget: Budget, expenses: [ExpenseSnapshot],
+                         through now: Date, calendar: Calendar) -> [BudgetEvaluation]
+    public func current(_ budget: Budget, expenses: [ExpenseSnapshot],
+                        now: Date, calendar: Calendar) -> BudgetEvaluation
+    public func limitNotificationDue(_ budget: Budget, current: BudgetEvaluation) -> Bool
+}
+```
+
+**One recurring definition.** A Budget is stored once and never copied per period. `periods` maps the kind to the Period_Resolver's "this" period (`.today`, `.thisWeek`, `.thisMonth`, `.thisYear`) evaluated at an instant. The first period is the one containing `createdAt`. Each next period is the one containing the previous period's end, until the period containing `now`. The device calendar, first weekday and time zone therefore apply, and daylight-saving days are handled as in Property 12.
+
+**Editing and past periods.** Only the limit and the notification setting can change. Scope, period kind and currency are fixed; changing them means creating a new Budget. Saving a new limit at time `t` appends a revision with `effectiveAt = t`, or replaces the last revision when it was made in the same Budget_Period, so storage grows by at most one row per edited period. A period `P` uses the limit of the last revision with `effectiveAt < P.end`. An edit therefore changes the current period and all later ones, and every period that ended before the edit keeps the limit it had. The spent amount of every period, past or current, is recomputed from the expenses now in the store ("history-based"). Editing or deleting an old payment therefore updates the past evaluation, while the past limit stays the same.
+
+**Spent amount.** `spent` is `InsightsAggregator.aggregate(expenses, query: InsightsQuery(interval, cardID: nil, categoryID: scope.categoryID), calendar).total(for: currency) ?? 0`. Reusing the aggregator keeps budget progress and Insights totals identical. The semantics follow from it: an overall budget includes pending payments that have an amount, a category budget includes only that category, and other currencies are ignored without conversion.
+
+**Display.** Home and Insights show each Budget's current evaluation read-only: a `Gauge` with `.accessoryCircularCapacity` style on Home, and a `ProgressView(value:total:)` bar with spent, limit and remaining (or "over by") on Insights. Tapping one switches to the Settings tab and pushes that Budget on the Budgets page. The Budgets page is the only editor: a list, an add sheet (scope, period kind, currency defaulting to the Default_Currency, limit, notification switch that starts off), a detail page with the limit and notification switch and the last 12 evaluations, and delete with confirmation. A category Budget whose category is archived shows an "Archived" label and is still evaluated.
+
+**Notifications.** `BudgetAlertCoordinator` runs after `session.dataDidChange()` and on app activation; there is no background task. For each Budget with `notifiesAtLimit`, it evaluates the current period. When `spent ≥ limit` and `lastNotifiedPeriodStart != current.interval.start`, it posts one notification with identifier `budget.<uuid>.<period start ISO date>`, `interruptionLevel = .passive` and no sound, then stores `lastNotifiedPeriodStart`. This allows at most one notification per Budget and period, even if the limit is later lowered or spending continues. Denied permission skips posting silently. Deleting a Budget removes its delivered notifications.
+
+### Merchant rules (Requirement 30)
+
+```swift
+public struct MerchantRule: Identifiable, Hashable, Sendable {
+    public let id: UUID
+    public var merchant: String               // display text
+    public let normalizedMerchant: String     // unique key
+    public var categoryID: UUID
+    public let createdAt: Date
+    public var modifiedAt: Date
+}
+
+public struct MerchantRuleMatcher: Sendable {
+    /// The category a capture is filed into automatically, or nil when it stays pending.
+    public func autoCategory(for capture: ExpenseSnapshot, rule: MerchantRule?,
+                             activeCategoryIDs: Set<UUID>) -> UUID?
+    /// The picker suggestion: an active rule category wins over the history suggestion.
+    public func suggestion(rule: MerchantRule?, history: UUID?, activeCategoryIDs: Set<UUID>) -> UUID?
+}
+```
+
+- `autoCategory` returns the rule's category only when the rule exists, its category is active, the capture has a valid `money` and the capture is not a possible duplicate. Otherwise it returns nil.
+- The capture transaction looks up at most one rule by the indexed, unique `normalizedMerchant`. It does not load all rules and runs no background work. When a category is returned, the transaction sets `categoryID` and `categorizedAt` and reports `filedByRuleCategoryID` in the receipt. The coordinator then skips the picker and the notification and returns the dialog "€12.40 at Lidl filed as Groceries". The badge is unaffected because the payment is not pending.
+- Rules apply only to automated captures saved after the rule exists. Manual expenses, existing expenses and the picker's history suggestion are unchanged. Deleting a rule leaves the categories it assigned earlier in place.
+- **Archived category:** the rule stays stored but is inactive. Captures stay pending, the picker uses the history suggestion, and the Merchant rules page shows "Inactive: category archived" with actions to pick another active category or delete the rule. Restoring the category makes the rule active again without any change to the rule itself.
+- **Creating a rule from the picker:** while the payment has a merchant and no rule exists, the picker shows an "Always file ‹merchant› here" `Toggle`, off for every payment. If it is on when the user taps a category, `assign(categoryID:to:createRule:)` stores the assignment and the rule in one transaction. When a rule exists, the picker shows "Rule: ‹category›" read-only, with a link that switches to Settings › Merchant rules. The picker therefore never edits a rule.
+- The Merchant rules page is the only editor: list, add sheet (merchant text and active category, with duplicate validation that links to the existing rule), change category, swipe to delete.
+
+`PickerReducer` keeps its explicit-only rule: no reducer action except `choose(categoryID:)` sets a category. Property 9 is amended to cover rule filing at capture time.
+
+## Information Architecture and Single Source of Truth
+
+This section maps every setting and entity to its one Owning_Screen (Requirement 26). Other screens show values read-only or link to the owner.
+
+```mermaid
+flowchart TB
+    Tabs[Tab bar] --> Home
+    Tabs --> Activity
+    Tabs --> Insights
+    Tabs --> Settings
+    Home --> Inbox[Pending Inbox]
+    Activity --> Inbox
+    Inbox --> Picker[Category Picker full-screen cover]
+    Home --> Editor[Expense editor sheet]
+    Activity --> Editor
+    Insights --> Pace[Spending pace]
+    Settings --> Categories
+    Settings --> Quick[Quick categories]
+    Settings --> Cards
+    Settings --> Currency
+    Settings --> Budgets
+    Settings --> Rules[Merchant rules]
+    Settings --> Guide[Automation guide]
+    Settings --> Lock[App Lock]
+    Settings --> Data[Data management]
+    Settings --> About[About and signing]
+    Data -. link .-> Cards
+    Home -. budget link .-> Budgets
+    Insights -. budget link .-> Budgets
+    Picker -. rule link .-> Rules
+```
+
+### Tabs
+
+- **Home:** setup reminder, empty-capture warning, reinstall reminder and pending banner when their conditions hold. Below them come the This month total per currency with the difference from Last month, the top 3 categories, budget progress (read-only, linking to Budgets), and the 5 most recent payments with "See all" switching to Activity. The toolbar has "+" for Add expense.
+- **Activity:** Filter Row, a sectioned history `List` by day, merchant search, swipe actions (Change category, Delete), and a Pending Inbox link when payments are pending. The toolbar has "+". Selecting a row opens the expense editor, and selecting a pending row opens the picker.
+- **Insights:** Filter Row, then per-currency totals, charts and category and card breakdowns (reused from tasks 9.2 and 9.3), top merchants, average per day, the change from the preceding period, budget progress (read-only) and a link to Spending pace.
+- **Settings:** groups for Spending (Categories, Quick categories, Cards, Currency), Planning (Budgets, Merchant rules), Capture (Automation guide with the last capture time), Privacy (App Lock), Data (Data management) and About (Signing_Expiry and version).
+
+`AppRouter` gains a `selectedTab`. `.settings` routes select the Settings tab instead of presenting a sheet, and `.budget(id)` and `.merchantRules` routes select Settings and push the page. The picker remains a full-screen cover over the `TabView`, so it appears over whichever tab is selected and returns there on close. On launch after onboarding, Home is selected. Each tab owns its `NavigationStack` path, so switching tabs keeps each tab's position.
+
+### Mapping of the existing Overview pieces
+
+| Existing piece (task) | New place |
+|---|---|
+| `OverviewFilterModel`, `PeriodChoice`, `CustomRangeSheet` (9.1) | Shared Filter_State behind the Filter Row on Activity and Insights |
+| `InsightsSectionView`, `InsightsRows` (9.2) | Insights tab |
+| `InsightsChartView` (9.3) | Insights tab |
+| `InsightsPresenter+History`, `HistoryRowView` (9.3) | Activity `List` sections and rows |
+| `InsightsEmptyView` (9.3) | Activity and Insights empty states |
+| Live observation and launch defaults (9.4) | Unchanged; owned by the shell's shared Filter_State |
+| `SetupReminderBanner`, `PendingBannerView`, `PendingInboxScreen` (7.2, 8.5) | Home banners; Pending Inbox pushed from Home and Activity |
+| Signing reminder and expiry row (9.7) | Home reinstall reminder; Settings › About |
+
+### Ownership map
+
+| Setting or entity | Owning_Screen | Shown read-only or linked from |
+|---|---|---|
+| Expense fields (amount, currency, merchant, card, date, note) | Expense editor sheet | Home recent list, Activity rows, Insights aggregates |
+| Expense category | Category assignment command, used by the picker (pending), the editor and the Activity swipe action | Activity rows, Insights breakdowns |
+| Pending triage (Skip, Discard, missing amount and card) | Category Picker | Home banner, Pending Inbox, Activity link |
+| Categories (name, symbol, color, archive) | Settings › Categories | Picker tiles, filter menu, breakdowns, budgets, rules |
+| Default and per-card quick sets | Settings › Quick categories (onboarding embeds the same editor once) | Card detail shows "Custom" or "Default" with a link |
+| Cards (display name, color, merge, delete) | Settings › Cards | Picker capsule, filter menu, card breakdown, Data management link |
+| Card aliases | Created by payments; changed only by merge on Settings › Cards | Card list and detail |
+| Default currency | Settings › Currency | Manual form default, new-budget default |
+| Budgets (limit, notification, delete) | Settings › Budgets | Home and Insights progress, Spending pace |
+| Merchant rules | Settings › Merchant rules | Picker "Rule: ‹category›" with a link |
+| Automation (external, in Shortcuts) | Settings › Automation guide (same component in onboarding) | Home setup reminder and empty-capture warning link to it |
+| Last capture time and Empty_Capture status | Derived from captures; shown in Settings › Automation guide | Home warning |
+| App Lock | Settings › App Lock (onboarding embeds the same toggle once) | none |
+| Signing_Expiry | Derived from the profile; shown in Settings › About | Home reinstall reminder |
+| Filter_State (period, card, category) | One shared model, edited through the Filter Row on Activity and Insights | Capsule labels |
+| Bulk deletion and Reset all data | Settings › Data management | none |
+
+The expense category appears three times because assigning a category is a quick action on one field, not a configuration. All three paths call the same `assign` command, and none of them edits categories themselves.
+
+### Visual system
+
+All tabs share one style: `.largeTitle` navigation titles, monospaced-digit `.title` amounts for totals, `.headline` section headers, semantic colors, the existing category and card color tokens, SF Symbols, and the iOS 26 system materials provided by the tab bar and navigation bars. Content materials are used only for small, fixed-size elements. Visual variety comes from content type, as in common personal finance apps: a large total with a change chip, a compact category ranking with colored icons, ring or bar budget progress, Swift Charts bars, and plain lists for history. There is no custom chrome.
+
 ## Data Models
 
 ### Core Data records
@@ -457,6 +851,26 @@ Capture persistence never waits for authentication. The picker-only exception ex
 | `QuickSetEntryRecord` | `id`, `setID`, `categoryID`, `position`, `modifiedAt` | Unique `(setID, categoryID)` and `(setID, position)`; positions are compacted after mutation. |
 
 Foreign keys are UUIDs rather than managed-object references. Repository queries resolve them into snapshots, which prevents managed objects from escaping their contexts and keeps records easy to sync in a later version. A launch-time integrity check after migrations removes dangling quick entries, deletes empty card sets, preserves archived category references on expenses and never permits an empty default set.
+
+### Records added on 2026-12-20
+
+| Record | Important fields | Constraints and behavior |
+|---|---|---|
+| `CardAliasRecord` | `id`, `cardID`, `walletName`, `normalizedWalletName`, `createdAt` | `normalizedWalletName` unique across all cards (the matching key); indexed by `cardID`; every card has at least one alias. |
+| `CardRecord` (amended) | `walletName` and `normalizedWalletName` stay as the card's original Wallet name | The original name is always also one of the card's aliases, since aliases move only with a merge and the source card is deleted. The existing unique constraint therefore still holds and needs no change. Matching reads only `CardAliasRecord`. |
+| `MerchantRuleRecord` | `id`, `merchant`, `normalizedMerchant`, `categoryID`, `createdAt`, `modifiedAt` | `normalizedMerchant` unique and indexed; the category reference survives archiving. |
+| `BudgetRecord` | `id`, `scopeKind`, `categoryID?`, `periodKind`, `currencyCode`, `notifiesAtLimit`, `lastNotifiedPeriodStart?`, `createdAt`, `modifiedAt` | `(scopeKind, categoryID, periodKind, currencyCode)` unique, enforced by the repository because SQLite treats nil values as distinct; scope, kind and currency immutable after insert. |
+| `BudgetLimitRecord` | `id`, `budgetID`, `limitCanonical`, `effectiveAt` | At least one per budget; at most one per Budget_Period, because an edit within the same period replaces it; deleted with the budget. |
+
+The store moves to model version 2 with lightweight migration, which only adds entities. A one-time, idempotent repair step then inserts one `CardAliasRecord` for every card that has none, copying its `walletName`. The new records use UUID foreign keys like the existing ones. The integrity check also deletes alias, rule and budget records that point at missing cards or budgets.
+
+New repository and preference surface:
+
+- `capture` returns `completeness` and `filedByRuleCategoryID?` in its receipt.
+- `assign(categoryID:to:createRule:at:)` and `mergeCard(_:into:at:)` are added.
+- The `DataManaging` commands, budget commands and rule commands are added.
+- `recent(limit:)` returns the newest payments for Home.
+- The preference `tapspend.lastAutomatedCapture.wasEmpty` holds the Empty_Capture status.
 
 ### Canonical money encoding
 
@@ -485,6 +899,17 @@ iCloud sync is out of scope for v1. When it is added, it will need the paid Appl
 | Reversed custom dates | Keep the previous valid period and show validation. |
 | Cancelled/failed biometric authentication | Keep the privacy cover and offer Retry. |
 | Store migration/open failure | Show a blocking recovery screen with Retry; never silently delete the user's store. |
+| Empty_Capture (no amount, merchant or card) | Persist the pending payment as usual, record the Empty_Capture status and show the Home warning that links to the guide. |
+| Unreadable amount text | Persist the raw text; the picker shows "Wallet sent: ‹text›" next to the amount editor. |
+| Merge with the same card or a missing card | Reject with a validation message; nothing changes. |
+| Destructive command save failure | Roll back the transaction, run no notification, badge or filter side effect, and show an alert with Retry. |
+| Reset confirmation text differs from `RESET` | Keep the destructive button disabled. |
+| Duplicate merchant rule or budget | Reject with a field message; the rule message links to the existing rule. |
+| Budget limit not greater than zero | Keep the form open with a validation message. |
+| Merchant rule whose category is archived | Treat the rule as inactive: captures stay pending, and Settings marks the rule with fix actions. |
+| Budget notification permission denied | Keep showing progress; skip the notification without prompting. |
+| Spending pace for a past or custom period | Show the total and a note that pace applies only to the current period. |
+| Merchant search with no match | Show `ContentUnavailableView.search` for the search text. |
 
 Errors shown to users are localized and actionable. Logs use category names and error codes only; amounts, merchants, notes, card names and category names are private.
 
@@ -515,7 +940,9 @@ GitHub's current Xcode 27 runner is documented in the [runner-images announcemen
 
 ### Installing and refreshing TapSpend on the iPhone
 
-During development, `scripts/install-on-iphone.sh` can download the latest successful `TapSpend-unsigned.ipa` artifact using the GitHub CLI. It then invokes the pinned xtool 1.24.0 AppImage, which signs the app with the saved free Apple ID login and installs it through `usbmuxd` over the original USB cable. The workflow follows [xtool's Linux installation guidance](https://github.com/xtool-org/xtool/blob/main/Documentation/xtool.docc/Installation-Linux.md).
+During development, `scripts/install-on-iphone.sh` can download the latest successful `TapSpend-unsigned.ipa` artifact using the GitHub CLI. It then invokes the pinned xtool AppImage, which signs the app with the saved free Apple ID login and installs it through `usbmuxd` over the original USB cable. The workflow follows [xtool's Linux installation guidance](https://github.com/xtool-org/xtool/blob/main/Documentation/xtool.docc/Installation-Linux.md).
+
+*xtool pin (amended 2026-12-20):* xtool 1.24.0 was pinned first. The pin now points to an AppImage built from the official xtool commit that contains the anisette fix (pull request 539), verified by its SHA-256 checksum. The script checks the pinned commit build instead of the 1.24.0 version string. That build reads the anisette server from `XTL_OMNISETTE_URL`, which defaults to `ani.sidestore.io`. The script passes the variable through unchanged and never stores it. The checked-in pin records the commit SHA, the download URL and the checksum. It is replaced by the next official xtool release that contains the fix. The parallel installer change owns `scripts/`; this design only fixes the behavior.
 
 Before installation, the script verifies that exactly one paired, unlocked and trusted iPhone is visible; that its iOS version is at least 26; that the IPA source bundle ID equals `com.ppetrov.tapspend`; and that `xtool auth` is usable. It never accepts an Apple password as a command-line argument or stores credentials. xtool adds an account-specific prefix to free-account bundle identifiers; using the same saved xtool login and source bundle ID keeps the effective signed bundle ID stable. An early two-build reinstall smoke test writes a sentinel expense before the second install and confirms that iOS retained the application container.
 
@@ -525,7 +952,7 @@ A free provisioning profile expires after seven days. The app reads that profile
 
 `scripts/prepare-install-kit.sh` atomically creates the Git-ignored `install-kit/` only after verifying:
 
-- `xtool-1.24.0-x86_64.AppImage` and its checked-in checksum,
+- the pinned xtool AppImage (the official-commit build with the anisette fix, see above) and its checked-in checksum,
 - the latest tested `TapSpend-unsigned.ipa` and its SHA-256,
 - a standalone install script that defaults to the local IPA and never requires `gh`, Swift or GitHub access; xtool still needs Internet access to Apple's signing services,
 - a text file recording source bundle ID, commit SHA, build date and checksums,
@@ -609,11 +1036,13 @@ For every generated expense history and merchant, the suggestion is nil when no 
 
 **Validates: Requirements 10.7, 10.8**
 
-### Property 9: No implicit category assignment
+### Property 9: No implicit category assignment (amended 2026-12-20)
 
-For every pending payment and every generated sequence of picker actions that excludes `choose(categoryID:)`, the payment remains uncategorized; only an explicit valid choose command can set its category.
+For every pending payment, every generated set of Merchant_Rules (including rules whose category is archived) and every generated sequence of picker actions that excludes `choose(categoryID:)`, the payment remains uncategorized, and this includes toggling the rule switch and showing a rule suggestion. A category is set only by an explicit valid choose command or, at capture time only, by a user-created Merchant_Rule exactly as Property 20 specifies. No other path, including the history suggestion, sets a category.
 
-**Validates: Requirements 10.9**
+*Originally:* for every pending payment and every generated sequence of picker actions that excludes `choose(categoryID:)`, the payment remains uncategorized; only an explicit valid choose command can set its category.
+
+**Validates: Requirements 10.9, 30.15**
 
 ### Property 10: Discard/undo round trip
 
@@ -663,11 +1092,118 @@ For every valid generated Dev_Environment_Manifest and complete Install Kit, the
 
 **Validates: Requirements 20.2, 20.6, 20.8**
 
+### Property 18: Card alias resolution and merge conservation
+
+For every card registry whose normalized aliases are pairwise distinct, every generated sequence of Wallet-name resolutions (with case, whitespace and diacritic variants) and every merge of two distinct existing cards, the following hold:
+
+- every normalized alias belongs to exactly one card;
+- a resolution creates a card exactly when no alias matches, and the new card's only alias is the received name;
+- a name that resolved to card C before a merge resolves afterwards to C, or to the target when C was the source;
+- a merge keeps the set of expense IDs unchanged, leaves no expense pointing at the source, keeps the target's display name and color, and moves the source's quick set exactly when the target had none.
+
+**Validates: Requirements 8.3, 24.1, 24.2, 24.3, 24.4, 24.7, 24.8, 24.9, 24.10, 24.11, 24.12**
+
+### Property 19: Empty-capture classification and warning
+
+For every triple of optional amount, merchant and card-name texts (including Unicode whitespace-only values), the capture is classified Empty_Capture exactly when all three are missing or empty after trimming. For every generated sequence of captures, the Home warning is shown exactly when the last capture of the sequence is an Empty_Capture.
+
+**Validates: Requirements 23.1, 23.3, 23.5, 23.6**
+
+### Property 20: Merchant rule application
+
+For every generated capture (valid, missing or unreadable amount; possible-duplicate flag set or not; merchant variants) and every rule set with unique normalized merchants and a generated active-category set:
+
+- the capture is filed exactly when a rule's normalized merchant equals the capture's normalized merchant, the rule's category is active, the amount is valid and the capture is not a possible duplicate, and it is then filed into the rule's category;
+- otherwise the capture stays pending;
+- the picker suggestion equals the rule's category whenever such a rule has an active category, and otherwise equals the history suggestion of Property 8;
+- archiving and then restoring a rule's category returns the outcome to the original one.
+
+**Validates: Requirements 30.8, 30.10, 30.11, 30.12, 30.14**
+
+### Property 21: Budget period inheritance
+
+For every Budget with a generated creation time, every generated sequence of limit revisions and every evaluation instant:
+
+- every evaluated Budget_Period uses the limit of the last revision made before that period ended;
+- adding a revision at time t changes the limit of the period containing t and of every later period, and leaves every period that ended at or before t unchanged;
+- the Budget remains a single definition, whose revision count never exceeds the number of periods in which an edit was made.
+
+**Validates: Requirements 31.2, 31.7, 31.9, 31.10**
+
+### Property 22: Exactly one evaluation per Budget_Period
+
+For every Budget kind, creation time, current instant at or after creation and generated calendar (first weekday, time zone including daylight-saving zones):
+
+- the evaluated periods are contiguous, non-overlapping half-open intervals;
+- the first period contains the creation time and the last contains the current instant;
+- each period equals the Period_Resolver's period of that kind containing the period's start;
+- every instant from the first start to the current instant lies in exactly one evaluated period.
+
+**Validates: Requirements 31.7, 31.8, 31.15**
+
+### Property 23: Budget progress equals the aggregator total
+
+For every Budget, every evaluated period and every generated expense collection with mixed currencies, categories, cards and pending states, the following hold:
+
+- the spent amount equals the Insights Aggregator's total for that interval, all cards, the Budget's category (all categories for an overall Budget) and the Budget's currency, or zero when that currency is absent;
+- `remaining + spent − overLimit = limit`, and at most one of `remaining` and `overLimit` is positive.
+
+**Validates: Requirements 31.11, 31.12, 31.13, 31.14, 31.16, 31.18, 31.27**
+
+### Property 24: At most one limit notification per Budget_Period
+
+For every Budget with notifications on and every generated sequence of data-change and activation events with spent amounts and clocks across several periods:
+
+- a notification is posted in a period exactly once if the spent amount reaches or exceeds the limit at some event in that period;
+- it is posted at the first such event;
+- no notification is posted in a period where the limit is never reached, or for a Budget with notifications off.
+
+**Validates: Requirements 31.20, 31.21**
+
+### Property 25: Spending pace arithmetic
+
+For every Current_Period kind, current instant, generated calendar and time zone, spent amount, previous total and optional limit:
+
+- elapsed days lie between 1 and the period's day count, and a daylight-saving day counts as one day;
+- the displayed projection equals an integer minor-unit reference of spent × period days ÷ elapsed days, rounded half-up to the currency's fraction digits;
+- the projection is at least the spent amount, and equals it when elapsed days equal the period's day count;
+- the displayed remaining per day multiplied by the remaining days is at most max(limit − spent, 0), and is zero when spent reaches the limit.
+
+**Validates: Requirements 32.2, 32.3, 32.5, 32.7, 32.8**
+
+### Property 26: Bulk deletion removes exactly the chosen payments
+
+For every persisted expense collection and every generated selection of IDs or interval, with payment dates generated on and around the interval boundaries:
+
+- deletion by selection removes exactly the selected expenses;
+- deletion by period removes exactly the expenses whose payment date lies in [start, end);
+- every other expense remains with all values unchanged;
+- the receipt's removed pending IDs equal the removed expenses that were pending.
+
+**Validates: Requirements 25.3, 25.4, 25.14**
+
+### Property 27: Merchant search
+
+For every expense collection and search text, the result is the order-preserving subsequence of expenses whose normalized merchant contains the normalized search text. Empty or whitespace-only text returns all expenses, and a case, whitespace or diacritic variant of the search text returns the same result.
+
+**Validates: Requirements 27.9**
+
+### Property 28: Home and Insights projections
+
+For every generated expense collection, period, current instant and calendar, each projection equals a simple reference implementation, per currency:
+
+- the This month versus Last month comparison;
+- the top 3 categories and the top 5 merchants, ordered by descending total with deterministic tie-breakers, where merchant totals sum to at most the currency total;
+- the average per day, equal to the total ÷ the number of started local days;
+- the change from the preceding period, whose interval ends exactly where the selected interval starts and has the same kind, or the same day count for a Custom range.
+
+**Validates: Requirements 27.3, 27.5, 27.14, 27.15, 27.16, 32.4**
+
 ## Testing Strategy
 
 ### Cross-platform tests on Ubuntu and macOS
 
-`ExpenseCoreTests` cover parsers, normalization, quick-set policies, duplicate detection, suggestions, periods, insights and provisioning-profile expiry logic. `DevEnvironmentCoreTests` cover manifest parsing and cleanup planning. In addition to the 17 property tests above, example tests cover the fixed symbol mapping, required amount strings, built-in category catalog, named period list, malformed or missing provisioning profiles and incomplete Install Kits. `swift test` is the primary Ubuntu validation command and also runs in the Ubuntu CI job.
+`ExpenseCoreTests` cover parsers, normalization, quick-set policies, duplicate detection, suggestions, periods, insights and provisioning-profile expiry logic. `DevEnvironmentCoreTests` cover manifest parsing and cleanup planning. In addition to the 28 property tests above (Properties 18 to 25, 27 and 28 also run here; Property 26 runs against an in-memory Core Data store on macOS), example tests cover the fixed symbol mapping, required amount strings, built-in category catalog, named period list, malformed or missing provisioning profiles and incomplete Install Kits. `swift test` is the primary Ubuntu validation command and also runs in the Ubuntu CI job.
 
 ### iOS unit and integration tests
 
@@ -695,12 +1231,23 @@ A real iPhone is required to validate the Wallet Transaction automation, card fi
 7. A profile expiring within 48 hours shows the Home and Settings state and schedules one notification.
 8. The retained Install Kit can reinstall while Swift and GitHub CLI are absent from `PATH`.
 9. No idle background activity and no unexpected permission prompts.
+10. An automation recreated with the new guide (Create New Shortcut) delivers amount, merchant and card; an automation that runs a library shortcut produces the Home empty-capture warning.
+11. A card appears after its first payment under its Wallet product name, and merging an auto-created card into another moves its payments.
+12. With a long history (the 1,000-payment Debug fixture), Activity scrolls at 60/120 Hz without jumps when day sections appear; `idevicesyslog` or Instruments' hitch data is reviewed when available.
+13. A budget with its notification on posts one passive notification when its limit is reached and none for further payments in the same period.
+
+### Tests added by the 2026-12-20 amendment
+
+- **Property tests:** Properties 18 to 28 are tagged `Feature: apple-pay-expense-tracker, Property N: <title>`, each in a single test that runs at least 100 cases. Properties 18, 22, 25 and 28 run 500 cases because they cover calendars and Unicode variants. Property 9's existing test from task 3.10 is updated to the amended statement.
+- **Example and integration tests:** intent parameter-summary metadata; guide step order and notes; Empty_Capture flag writes; the picker's raw amount text; alias migration backfill; atomic merge and card deletion; Reset all data end state (seeded built-ins, default quick set, kept preferences); notification and badge cleanup through an injected notification center; filter reset after deletions; rule filing in the capture transaction and the skipped route and notification; budget repository round trips; budget notification identifiers and passive level; and pace for non-current periods.
+- **UI tests:** tab order and launch selection; the Filter Row shared between Activity and Insights, the menu checkmarks, 44-point frames and horizontal scrolling at accessibility sizes; Activity search, swipe actions and scroll position after the editor; Home sections; Settings ownership (no editor outside the owning page); the Data management confirmations and `RESET` gating; the Budgets and Merchant rules pages; and the picker rule switch and read-only rule. These tests also cover the Overview cases of superseded task 9.5: filters, boundary dates, amountless pending exclusion, grouping, multi-currency, chart granularity, empty states, the editing route and live updates.
+- **Smooth-scrolling UI test:** the app launches with a deterministic `-demoData longHistory` fixture of 1,000 payments over 365 days and swipes through the Activity list with fixed-velocity drags. After each drag it records the `minY` of several tracked row identifiers. While a row stays visible, its successive positions must change monotonically in the drag direction and by no more than the drag distance plus deceleration, so a reverse or extra movement fails as a Content_Offset_Jump. Returning to the top must restore the first row's original position. The test also runs `measure(metrics: [XCTOSSignpostMetric.scrollingAndDecelerationMetric])` and exports the hitch ratio as an artifact. Simulator timing is not representative, so only the jump assertion gates CI, and the 5 ms/s hitch target is checked on the device.
 
 ### Development environment
 
 - **Ubuntu 24.04 (current):** Swift 6.4.3 and swiftly 1.2.0 were installed for this project and are recorded as project-added; `usbmuxd` was already present and is recorded as pre-existing. The listed Swift APT libraries, GitHub CLI and `libimobiledevice-utils` are still absent until `dev-setup.sh` guides their installation.
 - **GitHub:** the public `pypetrov/TapSpend` repository already exists, `main` tracks `origin/main`, and the approved spec will be committed. The GitHub CLI authenticates only for Actions monitoring and artifact download; Git push already works and global Git configuration is not changed.
-- **iPhone tooling on Ubuntu:** pinned xtool 1.24.0, pre-existing `usbmuxd` and project-added `libimobiledevice-utils` sign, install and inspect the device. xtool credentials stay under `~/.config/xtool` and are preserved after cleanup.
+- **iPhone tooling on Ubuntu:** pinned xtool (official-commit build with the anisette fix, replacing 1.24.0), pre-existing `usbmuxd` and project-added `libimobiledevice-utils` sign, install and inspect the device. xtool credentials stay under `~/.config/xtool` and are preserved after cleanup.
 - **Remote Simulator:** iOS Simulator exists only on the disposable GitHub `xcode-27` runner; no emulator, virtual machine or Xcode SDK is downloaded to the laptop.
 - **Final state:** Swift, swiftly, project-added Swift APT libraries, SwiftPM caches and project build output are removed. The source repository, GitHub CLI/login, VS Code/Swift extension, libimobiledevice utilities, usbmuxd, xtool/login and ignored Install Kit remain.
 - **Not viable:** a macOS virtual machine on this x86_64 laptop. Xcode 27 runs only on Apple-silicon Macs, and Apple's license permits macOS virtual machines only on Apple hardware. A rented Apple-silicon cloud Mac is the fallback if interactive Xcode is ever required.
@@ -716,7 +1263,7 @@ A real iPhone is required to validate the Wallet Transaction automation, card fi
 | 5 | Automation Guide, App Intent discovery, capture timestamp | App Intents/UI integration |
 | 6 | Capture Intent, coordinator and atomic repository command | Coordinator, persistence and Property 7 tests |
 | 7 | `AmountParser`, currency metadata, exact `Decimal` | Properties 4–5 plus required examples |
-| 8 | `TextNormalizer`, `CardMatcher`, unique store key | Property 6 and repository integration |
+| 8 | `TextNormalizer`, `CardMatcher`, unique store key (alias-based since 2026-12-20, see 24) | Properties 6 and 18 and repository integration |
 | 9 | Dynamic foreground continuation, router, notifications | App Intent/UI integration and device performance |
 | 10 | Picker view model, suggestion policy, explicit commands, Undo | Properties 8–10 and UI tests |
 | 11 | Pending query, banner and badge coordinator | Property 11 and notification integration |
@@ -727,6 +1274,17 @@ A real iPhone is required to validate the Wallet Transaction automation, card fi
 | 16 | Event-driven architecture, privacy manifest, no paid-only capabilities | Static release checks and device energy smoke test |
 | 17 | EUR preference, `MoneyFormatter`, `DecimalCodec`, String Catalog | Property 15, locale examples and localization checks |
 | 18 | Foundation-only `ExpenseCore`, profile parser, reminder policy | Ubuntu/macOS build matrix and Property 16 |
-| 19 | CI device artifact, USB installer, stable signing identity, expiry UI, Install Kit | Script integration, Property 16 and two-build device smoke test |
+| 19 | CI device artifact, USB installer, checksum-pinned xtool commit build with `XTL_OMNISETTE_URL`, stable signing identity, expiry UI, Install Kit | Script integration, Property 16 and two-build device smoke test |
 | 20 | Setup manifest, `DevEnvironmentCore`, dry-run/apply cleanup and preservation rules | Property 17, sandboxed scripts and final cleanup audit |
 | 21 | Repository guard, main/manual workflows, immutable pins, deterministic fixtures | Static and integration CI safety tests |
+| 22 | Intent `parameterSummary`, rewritten `AutomationGuideStep` and notes | Metadata and guide UI tests, device check |
+| 23 | `CaptureCompleteness`, Empty_Capture preference, Home warning, raw amount text in picker | Property 19 and picker tests |
+| 24 | `CardAlias`, `CardRegistry.merging`, `CardAliasRecord`, Cards page | Property 18 and repository merge tests |
+| 25 | `DataManaging` commands, `DestructiveActionCoordinator`, Data management page | Property 26 and notification/badge integration |
+| 26 | Information architecture ownership map, shared visual system, `List`-based history | Settings ownership UI tests, screenshot review, smoothness test |
+| 27 | Four-tab shell, `InsightsExtras`, `MerchantSearch`, `PeriodResolver.preceding` | Properties 27–28 and tab UI tests |
+| 28 | `FilterRow` over the shared `OverviewFilterModel` | Filter Row UI tests |
+| 29 | Sectioned `List` with row-level cells and swipe actions | Smooth-scrolling UI test and device check |
+| 30 | `MerchantRule`, `MerchantRuleMatcher`, capture-time filing, Merchant rules page | Properties 9 and 20, capture integration |
+| 31 | `Budget`, limit revisions, `BudgetEvaluator`, `BudgetAlertCoordinator`, Budgets page | Properties 21–24 and notification tests |
+| 32 | `SpendingPaceCalculator`, Spending pace page | Property 25 and pace UI tests |

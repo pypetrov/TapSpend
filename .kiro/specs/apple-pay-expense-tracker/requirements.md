@@ -16,7 +16,27 @@ Decisions: the app is named TapSpend and is for the developer's personal use; no
 
 Build and installation: the code lives in the public GitHub repository pypetrov/TapSpend. GitHub's macOS machines build and test the app, and the developer installs it from the Ubuntu laptop over the USB cable with a free Apple ID, so the app uses no capability that requires the paid Apple Developer Program. Free signing lasts 7 days, so the app reminds the user to reinstall. When development ends, the development tools are removed from the laptop except a small install kit for the weekly reinstall.
 
-Out of scope for this version: iCloud sync (planned for a later version), FinanceKit, bank APIs (PSD2 aggregators), capturing bank-app notifications, currency conversion, widgets, data export, iPad, Apple Watch, App Store submission and on-device re-signing tools such as SideStore.
+Out of scope for this version: iCloud sync (planned for a later version), FinanceKit, bank APIs (PSD2 aggregators), capturing bank-app notifications, currency conversion, data export, iPad, Apple Watch, App Store submission and on-device re-signing tools such as SideStore. A Home Screen widget is to be discussed; it has no requirements yet and is the last task group.
+
+### Amendment 2026-12-20: findings from iPhone testing
+
+Testing with real Apple Pay payments showed four problems, and the user agreed the changes in Requirements 22 to 32:
+
+- Payments arrived without amount, merchant or card. The automation ran an existing library shortcut whose action fields were not connected to the transaction. The working setup creates the shortcut with Create New Shortcut inside the Wallet automation, so the shortcut receives the transaction as input and the fields can be connected. The Shortcuts action showed only its title, which hid the empty fields (Requirements 22 and 23).
+- Apple Wallet names cards by product, for example "Debit Mastercard" for a UBB card, "Revolut Visa" and "Ваучер Храна", so typing a Wallet name by hand is unusable. Cards now come only from payments and can be merged (Requirement 24). iOS passes only the card name, so two Wallet cards with the same name cannot be told apart, and iOS does not tell apps which cards an automation includes.
+- The Overview history hitched and jumped when a new day section scrolled into view (Requirement 29).
+- The vertically stacked filter menus and the single Overview screen are replaced by one filter row and four tabs (Requirements 27 and 28).
+
+The amendment also adds data management for testing and later use (Requirement 25), a single source of truth for every setting (Requirement 26), optional merchant rules (Requirement 30), optional budgets (Requirement 31) and a spending pace page (Requirement 32). Criteria replaced by the amendment are kept and marked "Superseded by X.Y (2026-12-20)".
+
+Assumptions recorded with the amendment:
+
+- The Home_Screen spending summary always compares This month with Last month and ignores the Filter_State, which applies only to the Activity_Screen and the Insights_Screen.
+- Single source of truth covers settings and entity definitions. Assigning a category to one Expense is a quick action available in the Category_Picker, the expense editor and the Activity_Screen swipe action; all three use the same command.
+- The Onboarding_Flow steps for quick categories, the Automation_Guide and App_Lock reuse the components of their Settings pages and edit the same stored values, once, during first run.
+- A Budget's scope, period kind and currency are fixed after creation; only its limit and its notification setting can be edited.
+- A Merchant_Rule files a capture automatically only when the capture has a valid amount and is not a possible duplicate; otherwise the payment stays pending with the rule's category suggested.
+- Reset all data keeps the preferences (Default_Currency, App_Lock, onboarding completion) and the automation status (most recent Automated_Capture time and its Empty_Capture status).
 
 ## Glossary
 
@@ -35,20 +55,43 @@ Out of scope for this version: iCloud sync (planned for a later version), Financ
 - **Card_Quick_Set**: A Quick_Categories set defined for one specific card.
 - **Category_Picker**: The screen where the user assigns a category to a Pending_Payment.
 - **Fallback_Notifier**: The TapSpend_App component that posts a local notification when the Category_Picker cannot be shown right after a capture.
-- **Card_Registry**: The set of payment cards known to the TapSpend_App, each with a Wallet name used for matching, a display name and a color.
+- **Card_Registry**: The set of payment cards known to the TapSpend_App, each with one or more Card_Aliases used for matching, a display name and a color (amended 2026-12-20; originally one Wallet name per card).
+- **Card_Alias**: A Wallet_Card_Name, stored with its normalized form, that links payments to one card. A card has one or more Card_Aliases, starting with the Wallet_Card_Name of the payment that created it.
+- **Card_Merge**: The operation that moves every Expense, Card_Alias and, where the target has none, the Card_Quick_Set of a source card to a target card, then deletes the source card.
+- **Cards_Screen**: The page of the Settings_Screen that lists the registered cards and is the Owning_Screen for card display names, colors, Card_Merges and card deletions.
 - **Wallet_Card_Name**: The Card or Pass value passed by the Transaction_Automation, equal to the card's name in Apple Wallet.
 - **Normalized_Merchant**: The merchant text after trimming leading and trailing whitespace, collapsing internal whitespace runs to one space, and ignoring letter case and diacritics.
 - **Amount_Parser**: The ExpenseCore component that converts amount text into an exact decimal amount and a currency.
 - **Supported_Amount_Style**: An amount text layout with a currency symbol or ISO 4217 code placed before or after the number, with or without a space, using "." or "," as the decimal separator, and using ",", ".", space, non-breaking space, apostrophe or nothing as the grouping separator between groups of three integer digits, where the grouping separator differs from the decimal separator, and showing exactly the currency's number of fraction digits.
 - **Default_Currency**: The currency assumed when amount text contains no currency indicator; EUR until the user changes it.
 - **Period_Resolver**: The ExpenseCore component that computes the date interval of a period.
-- **Insights_View**: The view that shows totals, breakdowns, charts and the expense list for the active filters.
-- **Home_Screen**: The main screen of the TapSpend_App, showing the pending summary, the setup reminder and the Insights_View.
+- **Insights_View**: The views that show totals, breakdowns, charts and the expense list for the active filters (amended 2026-12-20: the totals, breakdowns and charts appear on the Insights_Screen and the expense list on the Activity_Screen).
+- **Home_Screen**: The Home tab of the TapSpend_App, showing reminders and warnings, the pending banner, the This month spending summary, top categories, recent Expenses and budget progress (amended 2026-12-20; originally the single Overview screen that also contained the Insights_View).
+- **Tab_Bar**: The native iOS tab bar of the TapSpend_App with the tabs Home, Activity, Insights and Settings.
+- **Activity_Screen**: The Activity tab, which lists the Expenses matching the Filter_State grouped by day, with merchant search, swipe actions and a link to the Pending_Inbox.
+- **Insights_Screen**: The Insights tab, which shows totals, breakdowns, charts, top merchants, averages, trends, budget progress and the Spending_Pace_Page for the Filter_State.
+- **Filter_State**: The one shared model that holds the selected period, card filter and category filter of the Activity_Screen and the Insights_Screen.
+- **Filter_Row**: One horizontal row of compact capsule buttons for the period, card and category filters, each opening a native menu.
+- **Current_Period**: A selected period that contains the current time: Today, This week, This month or This year.
+- **Owning_Screen**: The one screen where a given setting or entity can be created, changed or deleted.
+- **Content_Offset_Jump**: A change of a scroll view's content offset, or of a visible row's position on screen, that neither the user's gesture nor the scroll deceleration caused.
+- **Hitch_Time_Ratio**: The total time by which frames were delivered late during scrolling, in milliseconds per second of scrolling, as measured by Apple's hitch metrics.
 - **Pending_Inbox**: The list of all Pending_Payments.
 - **Expense_Store**: The on-device database of the TapSpend_App, stored in the app's private container.
 - **Automation_Guide**: The in-app, step-by-step instructions for creating the Transaction_Automation.
 - **Onboarding_Flow**: The set of screens shown on first launch.
-- **Settings_Screen**: The screen where the user changes preferences, cards and categories.
+- **Settings_Screen**: The Settings tab, whose pages are the Owning_Screens for preferences, categories, quick categories, cards, budgets and merchant rules, and which opens the Automation_Guide and the Data_Management_Screen (amended 2026-12-20).
+- **Empty_Capture**: An Automated_Capture whose amount, merchant and card name parameters are all missing or empty after trimming whitespace.
+- **Data_Management_Screen**: The page of the Settings_Screen with the administrative actions for deleting Expenses and resetting all data.
+- **Destructive_Action**: An action that deletes one or more Expenses, cards, Merchant_Rules or Budgets, or that resets all data.
+- **Merchant_Rule**: A rule created by the user that files Automated_Captures with one Normalized_Merchant into one category.
+- **Merchant_Rules_Screen**: The page of the Settings_Screen that is the Owning_Screen for Merchant_Rules.
+- **Budget**: An optional, recurring spending limit defined once, with a scope (overall or one category), a period kind (day, week, month or year), a currency, a limit history and a limit notification setting.
+- **Budget_Period**: One occurrence of a Budget's period kind, as resolved by the Period_Resolver.
+- **Budget_Evaluator**: The ExpenseCore component that computes, for each Budget_Period of a Budget, the limit in force and the amount spent.
+- **Budgets_Screen**: The page of the Settings_Screen that is the Owning_Screen for Budgets.
+- **Spending_Pace_Page**: The page of the Insights_Screen that shows the amount spent so far, the projection to the end of the period, the comparison with the previous period and the budget remaining per day.
+- **Spending_Pace_Calculator**: The ExpenseCore component that computes the values of the Spending_Pace_Page.
 - **SF_Symbol**: An icon from Apple's built-in SF Symbols set.
 - **String_Catalog**: Xcode's localization file format (.xcstrings) that holds every user-facing text and its translations.
 - **App_Lock**: The optional protection that requires Face ID, Touch ID or the device passcode to view the TapSpend_App.
@@ -125,7 +168,7 @@ Out of scope for this version: iCloud sync (planned for a later version), Financ
 
 #### Acceptance Criteria
 
-1. THE Automation_Guide SHALL show step-by-step instructions to create a Transaction_Automation that selects the user's payment cards, uses Run Immediately, and runs the Capture_Intent with Card or Pass, Merchant, Amount and Name mapped to the matching parameters.
+1. THE Automation_Guide SHALL show step-by-step instructions to create a Transaction_Automation that selects the user's payment cards, uses Run Immediately, and runs the Capture_Intent with Card or Pass, Merchant, Amount and Name mapped to the matching parameters. **Superseded by 22.3 and 22.4 (2026-12-20):** the guide now prescribes Create New Shortcut inside the automation and warns against existing library shortcuts.
 2. WHEN the user taps Open Shortcuts in the Automation_Guide, THE TapSpend_App SHALL open the Shortcuts app.
 3. THE TapSpend_App SHALL register the Capture_Intent with Shortcuts so that it appears under the app's name in the Shortcuts action list without prior configuration.
 4. WHILE no Automated_Capture has ever been received, THE Home_Screen SHALL display a setup reminder that opens the Automation_Guide.
@@ -176,8 +219,8 @@ Out of scope for this version: iCloud sync (planned for a later version), Financ
 3. THE Card_Registry SHALL treat two Wallet_Card_Names as matching when they are equal after trimming leading and trailing whitespace, collapsing internal whitespace runs to one space, and ignoring letter case and diacritics.
 4. WHEN the user renames a card, THE Card_Registry SHALL change only the display name and keep the Wallet name used for matching.
 5. WHEN the user changes a card's color, THE TapSpend_App SHALL use that color for the card in the Category_Picker and the Insights_View.
-6. WHEN the user adds a card manually with a Wallet name, THE Card_Registry SHALL register the card so that later captures with a matching Wallet_Card_Name link to it.
-7. IF the user enters a Wallet name that matches another registered card, THEN THE Card_Registry SHALL reject the change and display a validation message.
+6. WHEN the user adds a card manually with a Wallet name, THE Card_Registry SHALL register the card so that later captures with a matching Wallet_Card_Name link to it. **Superseded by 24.1 (2026-12-20):** cards are created only from payments, because Wallet card names are product names that the user cannot be expected to type.
+7. IF the user enters a Wallet name that matches another registered card, THEN THE Card_Registry SHALL reject the change and display a validation message. **Superseded by 24.3 (2026-12-20):** the user no longer enters Wallet names; uniqueness now holds across all Card_Aliases.
 
 ### Requirement 9: Showing the category picker after a payment
 
@@ -207,7 +250,7 @@ Out of scope for this version: iCloud sync (planned for a later version), Financ
 6. WHEN the user taps a category in the Category_Picker, THE Category_Picker SHALL close.
 7. WHEN the Category_Picker displays a Pending_Payment whose Normalized_Merchant matches at least one categorized Expense, THE Category_Picker SHALL mark the category of the most recently categorized matching Expense as suggested.
 8. WHILE the suggested category is not part of the applicable Quick_Categories, THE Category_Picker SHALL display the suggested category in addition to the Quick_Categories.
-9. THE Category_Picker SHALL assign a category only after an explicit tap by the user.
+9. THE Category_Picker SHALL assign a category only after an explicit tap by the user. **Superseded by 30.15 (2026-12-20):** a category is still assigned only by an explicit user action, or by a Merchant_Rule the user created.
 10. WHEN the user taps More categories, THE Category_Picker SHALL list every active category of the Category_Library.
 11. WHEN the user taps Skip, THE Category_Picker SHALL close and keep the payment as a Pending_Payment.
 12. WHEN the user taps Discard, THE TapSpend_App SHALL delete the Pending_Payment.
@@ -329,6 +372,7 @@ Out of scope for this version: iCloud sync (planned for a later version), Financ
 2. THE ExpenseCore package SHALL build and pass its full test suite with Swift 6.4 on Ubuntu 24.04.
 3. THE ExpenseCore package SHALL build and pass its full test suite with Xcode 27 on macOS.
 4. THE ExpenseCore package SHALL contain the Amount_Parser, the Period_Resolver, the Insights_View aggregation, the Quick_Categories validation, the Wallet_Card_Name matching, the duplicate detection, the category suggestion logic, and the Signing_Expiry reading and reminder timing.
+5. THE ExpenseCore package SHALL contain the Empty_Capture classification, the Card_Alias matching and Card_Merge planning, the merchant search, the Home_Screen and Insights_Screen projections, the Merchant_Rule matching, the Budget_Evaluator and the Spending_Pace_Calculator.
 
 ### Requirement 19: Personal installation on the iPhone
 
@@ -346,6 +390,8 @@ Out of scope for this version: iCloud sync (planned for a later version), Financ
 8. THE Settings_Screen SHALL display the Signing_Expiry date.
 9. IF the installed TapSpend_App contains no readable provisioning profile, THEN THE TapSpend_App SHALL hide the reinstall reminder and the Signing_Expiry date.
 10. THE Install_Kit SHALL allow reinstalling the latest build without the Swift toolchain, the GitHub CLI or access to GitHub.
+11. THE Install_Script SHALL use an xtool AppImage pinned by SHA-256 checksum to a build of the official xtool commit that contains the anisette fix of pull request 539, until an official xtool release that contains the fix replaces the pin (amended 2026-12-20; xtool 1.24.0 was pinned before).
+12. THE Install_Script SHALL keep the anisette server configurable through the XTL_OMNISETTE_URL environment variable read by the pinned xtool build, with ani.sidestore.io as the default.
 
 ### Requirement 20: Development environment cleanup
 
@@ -375,3 +421,220 @@ Out of scope for this version: iCloud sync (planned for a later version), Financ
 4. IF a tracked file matches a forbidden file type, THEN THE CI_Pipeline SHALL fail the build and name the file.
 5. THE CI_Pipeline SHALL use only deterministic demo data in tests and screenshots.
 6. THE CI_Pipeline SHALL pin every third-party GitHub Action and downloaded development tool to an immutable version and verify downloaded tool checksums.
+
+### Requirement 22: Clear automation setup
+
+**User Story:** As a user, I want the Shortcuts action and the in-app guide to show exactly how to connect the payment fields, so that every Apple Pay payment arrives with its amount, merchant and card.
+
+#### Acceptance Criteria
+
+1. THE Capture_Intent SHALL declare a parameter summary that shows the amount, merchant and card name parameters inline in the Shortcuts editor in the form "Log Amount at Merchant with Card Name".
+2. THE Capture_Intent SHALL show the wallet label parameter in the expanded parameter list below the parameter summary in the Shortcuts editor.
+3. THE Automation_Guide SHALL present these steps in this order: open the Automation tab in Shortcuts and create a new personal automation; choose the Wallet trigger and select the cards under "When I tap"; choose Run Immediately; choose Create New Shortcut; check that the new shortcut shows "Receive transaction as input"; add the TapSpend action Log Apple Pay Payment; connect Amount to Shortcut Input Amount, Merchant to Merchant, Card Name to Card or Pass and Wallet Label to Name; leave Show When Run and Open When Run off.
+4. THE Automation_Guide SHALL state that the shortcut must be created with Create New Shortcut inside the automation, and that selecting an existing shortcut from the library leaves the payment fields unconnected.
+5. THE Automation_Guide SHALL state that the TapSpend_App identifies a card by its name in Apple Wallet, which is often the card product name, for example "Debit Mastercard", rather than the bank name.
+6. THE Automation_Guide SHALL state that a card appears in the TapSpend_App after its first captured payment, because iOS does not tell apps which cards an automation includes.
+7. THE Automation_Guide SHALL include an advanced note that two Wallet cards with the same name can be told apart only with one automation per card in which Card Name is set to a distinct fixed text instead of Card or Pass.
+
+### Requirement 23: Incomplete captures
+
+**User Story:** As a user, I want the app to tell me when the automation sends no payment details and to show me what Wallet sent, so that I can fix the setup and correct the payment.
+
+#### Acceptance Criteria
+
+1. THE Capture_Intent SHALL classify an Automated_Capture as an Empty_Capture when its amount, merchant and card name parameters are all missing or empty after trimming whitespace.
+2. WHEN the Capture_Intent persists an Automated_Capture, THE Capture_Intent SHALL record whether that capture is an Empty_Capture together with the most recent Automated_Capture time.
+3. WHILE the most recent Automated_Capture is an Empty_Capture, THE Home_Screen SHALL display a warning that the automation is not sending payment details.
+4. WHEN the user taps the empty-capture warning, THE TapSpend_App SHALL open the Automation_Guide.
+5. WHEN the Capture_Intent persists an Automated_Capture that is not an Empty_Capture, THE Home_Screen SHALL hide the empty-capture warning.
+6. WHEN the Capture_Intent receives an Automated_Capture with some but not all of amount, merchant and card name, THE Capture_Intent SHALL persist the Pending_Payment with the received fields, so that the user can complete the amount and the card in the Category_Picker under criteria 10.3 and 10.15.
+7. IF the Amount_Parser rejects the captured amount text, THEN THE Category_Picker SHALL display the raw amount text received from Wallet next to the amount edit control.
+
+### Requirement 24: Cards created from payments
+
+**User Story:** As a user whose Wallet cards have product names such as "Debit Mastercard", I want cards to appear from my payments and to merge cards that are the same, so that spending per card is correct without typing Wallet names.
+
+#### Acceptance Criteria
+
+1. THE Card_Registry SHALL add a card only when an Automated_Capture carries a Wallet_Card_Name that matches no Card_Alias.
+2. WHEN the Card_Registry adds a card, THE Card_Registry SHALL give the card one Card_Alias equal to the received Wallet_Card_Name.
+3. THE Card_Registry SHALL assign every normalized Card_Alias to exactly one card.
+4. WHEN the Capture_Intent receives a Wallet_Card_Name that matches a Card_Alias under the rule of criterion 8.3, THE Card_Registry SHALL link the Pending_Payment to the card that owns that Card_Alias.
+5. THE Cards_Screen SHALL list every registered card with its display name, color, Card_Aliases and number of Expenses.
+6. THE Cards_Screen SHALL be the Owning_Screen for card display names, colors, Card_Merges and card deletions.
+7. WHEN the user merges a source card into a target card and confirms, THE Card_Registry SHALL move every Expense of the source card to the target card.
+8. WHEN the user merges a source card into a target card and confirms, THE Card_Registry SHALL move every Card_Alias of the source card to the target card and delete the source card.
+9. WHEN a Card_Merge completes, THE Card_Registry SHALL keep the display name and color of the target card.
+10. WHEN a Card_Merge completes and the target card has no Card_Quick_Set, THE TapSpend_App SHALL move the Card_Quick_Set of the source card to the target card.
+11. WHEN a Card_Merge completes and the target card has a Card_Quick_Set, THE TapSpend_App SHALL keep the Card_Quick_Set of the target card and delete the Card_Quick_Set of the source card.
+12. WHEN a Card_Merge completes, THE Card_Registry SHALL link every later Automated_Capture whose Wallet_Card_Name matches a Card_Alias of either card to the target card.
+13. WHILE no card is registered, THE Cards_Screen SHALL explain that cards appear after their first captured payment.
+14. THE Cards_Screen SHALL explain that two Wallet cards with identical names share one TapSpend card, because iOS passes only the card name.
+
+### Requirement 25: Data management
+
+**User Story:** As the only user and tester of TapSpend, I want administrative delete and reset actions in one place, so that I can remove test payments and start fresh safely.
+
+#### Acceptance Criteria
+
+1. THE Settings_Screen SHALL provide a link to the Data_Management_Screen.
+2. WHEN the user deletes one Expense with a swipe action on the Activity_Screen or from the expense editor and confirms, THE Expense_Store SHALL remove that Expense.
+3. WHEN the user selects several Expenses on the Data_Management_Screen and confirms their deletion, THE Expense_Store SHALL remove exactly the selected Expenses.
+4. WHEN the user chooses a period on the Data_Management_Screen and confirms the deletion of its Expenses, THE Expense_Store SHALL remove exactly the Expenses whose payment date lies within that period interval.
+5. THE Data_Management_Screen SHALL link to the Cards_Screen for Card_Merges and card deletions.
+6. WHEN the user deletes a card on the Cards_Screen and confirms, THE Card_Registry SHALL delete the card, its Card_Aliases and its Card_Quick_Set.
+7. WHEN the user deletes a card and confirms, THE Expense_Store SHALL keep the Expenses of that card without a card.
+8. WHEN the user confirms Reset all data, THE TapSpend_App SHALL delete every Expense, card, Card_Alias, Card_Quick_Set, Merchant_Rule, Budget and custom category.
+9. WHEN Reset all data completes, THE Category_Library SHALL contain every built-in category as an active category with its original name, SF_Symbol and color.
+10. WHEN Reset all data completes, THE TapSpend_App SHALL set the Default_Quick_Set to the suggested categories of criterion 1.3.
+11. WHEN Reset all data completes, THE TapSpend_App SHALL keep the Default_Currency, the App_Lock setting, the Onboarding_Flow completion, the most recent Automated_Capture time and its Empty_Capture status.
+12. WHILE the text typed in the Reset all data confirmation differs from the word RESET, THE Data_Management_Screen SHALL keep the Reset all data button disabled.
+13. WHEN the user starts a Destructive_Action, THE TapSpend_App SHALL ask for confirmation in a native confirmation dialog that states the number of affected items.
+14. WHEN a Destructive_Action removes Pending_Payments, THE Fallback_Notifier SHALL remove the delivered and scheduled notifications of those Pending_Payments.
+15. WHERE notification permission is granted, WHEN a Destructive_Action completes, THE TapSpend_App SHALL set the app icon badge to the number of remaining Pending_Payments.
+16. WHEN a Destructive_Action removes a card or category selected in the Filter_State, THE Filter_State SHALL reset that filter to all.
+17. WHEN Reset all data completes, THE TapSpend_App SHALL remove every delivered and scheduled pending-payment and budget notification and keep the signing-expiry notification.
+18. IF a Destructive_Action cannot be saved, THEN THE TapSpend_App SHALL keep all data unchanged and display an error message.
+
+### Requirement 26: Single source of truth and native consistency
+
+**User Story:** As a user, I want every setting in one obvious place and every screen to look and scroll like a native iOS 26 app, so that the app is predictable and calm to use.
+
+#### Acceptance Criteria
+
+1. THE TapSpend_App SHALL make each setting and each entity editable on exactly one Owning_Screen, as listed in the information architecture of the design document.
+2. WHEN a screen other than the Owning_Screen shows a setting or entity, THE TapSpend_App SHALL display the value read-only or as a link to the Owning_Screen.
+3. THE TapSpend_App SHALL use the Tab_Bar for top-level destinations, a navigation stack with back navigation inside each tab, sheets for creation and editing forms, and native confirmation dialogs or alerts for Destructive_Actions.
+4. THE Settings_Screen SHALL give each configurable feature, namely categories, quick categories, cards, currency, budgets, merchant rules, App_Lock and automation setup, its own setup page.
+5. THE TapSpend_App SHALL provide a default value for every setting, so that payments can be captured, categorized and reviewed after the Onboarding_Flow without visiting any setup page.
+6. THE TapSpend_App SHALL apply one shared set of fonts, spacing, corner radii, semantic colors, category colors and card colors on every screen.
+7. THE Home_Screen and the Insights_Screen SHALL present money with large amount typography, category and card colors, SF_Symbols, native charts, progress indicators and lists built from the shared style of criterion 26.6.
+8. WHILE the user scrolls any screen of the TapSpend_App, THE TapSpend_App SHALL keep the screen free of Content_Offset_Jumps.
+9. WHILE the user scrolls any screen on an iPhone 11 or newer, THE TapSpend_App SHALL keep the Hitch_Time_Ratio below 5 milliseconds per second at the display's refresh rate of 60 Hz or 120 Hz.
+
+### Requirement 27: Tab navigation
+
+**User Story:** As a user, I want four clear tabs for my current status, my history, my analysis and my settings, so that I always know where to find something.
+
+#### Acceptance Criteria
+
+1. THE Tab_Bar SHALL show the tabs Home, Activity, Insights and Settings in this order.
+2. WHEN the TapSpend_App launches after the Onboarding_Flow is complete, THE Tab_Bar SHALL select the Home tab.
+3. THE Home_Screen SHALL display, for each currency with Expenses in This month or Last month, the This month total and its difference from the Last month total.
+4. THE Home_Screen SHALL display the setup reminder of criterion 5.4, the empty-capture warning of criterion 23.3, the reinstall reminder of criterion 19.6 and the pending banner of criterion 11.1 above the spending summary while their conditions hold.
+5. THE Home_Screen SHALL display, for each currency, up to 3 categories with the highest This month totals.
+6. THE Home_Screen SHALL display the 5 most recent Expenses and a link to the Activity_Screen.
+7. WHILE at least one Budget exists, THE Home_Screen SHALL display the read-only progress of every Budget for its current Budget_Period.
+8. THE Activity_Screen SHALL list the Expenses matching the Filter_State grouped by day, newest first.
+9. WHEN the user enters search text on the Activity_Screen, THE Activity_Screen SHALL list only the matching Expenses whose Normalized_Merchant contains the search text normalized by the same rule.
+10. WHEN the user swipes an Expense row on the Activity_Screen, THE Activity_Screen SHALL offer the actions Change category and Delete.
+11. WHEN the user chooses an active category after the Change category action, THE TapSpend_App SHALL assign that category to the Expense.
+12. WHILE at least one Pending_Payment exists, THE Activity_Screen SHALL display a link to the Pending_Inbox.
+13. THE Insights_Screen SHALL display the per-currency totals, breakdowns and charts of Requirement 14 for the Filter_State.
+14. THE Insights_Screen SHALL display, for each currency, up to 5 Normalized_Merchants with the highest totals for the Filter_State, each with its total and number of Expenses.
+15. THE Insights_Screen SHALL display, for each currency, the average spending per day, equal to the total divided by the number of local days of the selected period that have started at the current time.
+16. THE Insights_Screen SHALL display, for each currency, the difference between the total of the selected period and the total of the preceding period, which is the previous period of the same kind or, for a Custom range, the range of the same number of days that ends at its start.
+17. THE Settings_Screen SHALL list categories, quick categories, cards, currency, budgets, merchant rules, the Automation_Guide with the most recent Automated_Capture time, App_Lock, the Data_Management_Screen and the signing information with the Signing_Expiry date.
+18. THE Home_Screen and the Activity_Screen SHALL offer an Add expense action that opens the manual expense form.
+19. WHEN the TapSpend_App routes to the Category_Picker, THE TapSpend_App SHALL present the Category_Picker over the selected tab and return to that tab when the Category_Picker closes.
+20. THE Home_Screen and the Activity_Screen SHALL open the same Pending_Inbox screen.
+
+### Requirement 28: One-row filters
+
+**User Story:** As a user, I want the period, card and category filters in one compact row, so that filtering takes little space and one tap.
+
+#### Acceptance Criteria
+
+1. THE Activity_Screen and the Insights_Screen SHALL display a Filter_Row with the period, card and category filters at the top of the screen.
+2. THE Filter_Row SHALL show each filter as a capsule button labelled with that filter's current selection.
+3. WHEN the user taps a filter capsule, THE Filter_Row SHALL open a native menu that lists the options of that filter and marks the current selection.
+4. THE Filter_Row SHALL give each capsule a tappable area of at least 44 by 44 points.
+5. THE Activity_Screen and the Insights_Screen SHALL read and change the same Filter_State.
+6. IF the three capsules do not fit the screen width at the current Dynamic Type size, THEN THE Filter_Row SHALL keep the capsules in one row that scrolls horizontally.
+7. WHEN the user chooses Custom range in the period menu, THE Filter_Row SHALL open the custom range sheet, which applies criteria 13.8 and 13.9.
+
+### Requirement 29: Smooth history scrolling
+
+**User Story:** As a user with a long payment history, I want the Activity list to scroll smoothly without jumps, so that browsing feels native.
+
+#### Acceptance Criteria
+
+1. THE Activity_Screen SHALL create history content one Expense row at a time as rows approach the visible area.
+2. THE Activity_Screen SHALL draw day sections with native list section styling and without a per-section blur material.
+3. WHEN a day section enters the visible area during scrolling, THE Activity_Screen SHALL move the visible rows only by the distance of the user's gesture or the scroll deceleration.
+4. WHILE the user scrolls a history of 1,000 Expenses across 365 days on an iPhone 11 or newer, THE Activity_Screen SHALL keep the Hitch_Time_Ratio below 5 milliseconds per second.
+5. WHEN the user returns from the expense editor or the Category_Picker to the Activity_Screen, THE Activity_Screen SHALL keep its scroll position.
+6. WHEN an Expense is captured, edited or deleted while the Activity_Screen is visible, THE Activity_Screen SHALL update the affected rows and keep the position of the topmost visible row.
+
+### Requirement 30: Merchant memory and merchant rules
+
+**User Story:** As a user who pays at the same shops often, I want suggestions from my history and optional rules such as "Always file Lidl as Groceries", so that repeat payments file themselves only when I asked for it.
+
+#### Acceptance Criteria
+
+1. THE Category_Picker SHALL derive the suggested category of criteria 10.7 and 10.8 from the categorized Expenses through the indexed Normalized_Merchant, without storing additional suggestion data.
+2. WHILE the Category_Picker shows a Pending_Payment with a merchant that has no Merchant_Rule, THE Category_Picker SHALL offer an "Always file this merchant here" switch that is off for every Pending_Payment.
+3. WHEN the user taps a category in the Category_Picker while the "Always file this merchant here" switch is on, THE TapSpend_App SHALL create a Merchant_Rule for the Normalized_Merchant of the payment and that category.
+4. WHILE the Category_Picker shows a Pending_Payment whose Normalized_Merchant has a Merchant_Rule, THE Category_Picker SHALL show the category of the rule read-only with a link to the Merchant_Rules_Screen.
+5. WHEN the user saves a new Merchant_Rule on the Merchant_Rules_Screen with a merchant name and an active category, THE TapSpend_App SHALL store the Merchant_Rule.
+6. THE Merchant_Rules_Screen SHALL be the Owning_Screen for Merchant_Rules, listing every Merchant_Rule and allowing the user to change its category or delete it.
+7. IF a new Merchant_Rule has the same Normalized_Merchant as an existing Merchant_Rule, THEN THE Merchant_Rules_Screen SHALL reject the rule and display a validation message that links to the existing rule.
+8. WHEN the Capture_Intent persists an Automated_Capture with a valid amount and no possible-duplicate mark whose Normalized_Merchant has a Merchant_Rule with an active category, THE Capture_Intent SHALL assign the category of the rule to the Expense in the same transaction.
+9. WHEN a Merchant_Rule assigns the category of an Automated_Capture, THE Capture_Intent SHALL skip the Category_Picker and the fallback notification and return a dialog that states the formatted amount, the merchant and the category.
+10. IF an Automated_Capture that matches a Merchant_Rule has no valid amount or is marked as a possible duplicate, THEN THE Capture_Intent SHALL keep the payment as a Pending_Payment.
+11. WHILE a Pending_Payment matches a Merchant_Rule with an active category, THE Category_Picker SHALL mark the category of the rule as suggested in place of the history-based suggestion.
+12. IF the category of a Merchant_Rule is archived, THEN THE Capture_Intent SHALL keep matching Automated_Captures as Pending_Payments.
+13. WHILE the category of a Merchant_Rule is archived, THE Merchant_Rules_Screen SHALL mark the rule as inactive and offer to choose another active category or delete the rule.
+14. WHEN the archived category of a Merchant_Rule is restored, THE Capture_Intent SHALL apply the Merchant_Rule to later Automated_Captures.
+15. THE TapSpend_App SHALL assign a category to an Expense only through an explicit user action, namely a tap in the Category_Picker, the manual expense form, the expense editor or the Change category action, or by applying a Merchant_Rule the user created.
+16. THE Capture_Intent SHALL evaluate Merchant_Rules only while persisting an Automated_Capture.
+17. WHEN the user deletes a Merchant_Rule, THE TapSpend_App SHALL keep the categories of the Expenses that the rule filed earlier.
+
+### Requirement 31: Budgets
+
+**User Story:** As a user, I want optional recurring spending limits, overall or per category, so that I can see at a glance whether I am on track without setting them up again every period.
+
+#### Acceptance Criteria
+
+1. THE TapSpend_App SHALL provide every feature other than budget progress and budget notifications without any Budget.
+2. WHEN the user saves a new Budget on the Budgets_Screen with a scope of overall or one active category, a period kind of day, week, month or year, a currency and a limit, THE TapSpend_App SHALL store the Budget as one recurring definition.
+3. IF the entered limit is not a number greater than zero, THEN THE Budgets_Screen SHALL keep the form open and display a validation message.
+4. IF a new Budget has the same scope, period kind and currency as an existing Budget, THEN THE Budgets_Screen SHALL reject the Budget and display a validation message.
+5. THE Budgets_Screen SHALL be the Owning_Screen for Budgets.
+6. WHEN the user taps a budget progress element on the Home_Screen or the Insights_Screen, THE TapSpend_App SHALL open that Budget on the Budgets_Screen in the Settings tab.
+7. THE Budget_Evaluator SHALL evaluate a Budget for every Budget_Period from the Budget_Period that contains the creation time of the Budget up to the current Budget_Period.
+8. THE Budget_Evaluator SHALL produce exactly one evaluation for each such Budget_Period.
+9. WHEN the user changes the limit of a Budget, THE Budget_Evaluator SHALL use the new limit for the current Budget_Period and every later Budget_Period.
+10. THE Budget_Evaluator SHALL evaluate every earlier Budget_Period with the last limit that was set before that Budget_Period ended.
+11. THE Budget_Evaluator SHALL compute the spent amount of every Budget_Period, past or current, from the Expenses in the Expense_Store at the time of evaluation.
+12. THE Budget_Evaluator SHALL count for an overall Budget every Expense with an amount in the currency of the Budget, including Pending_Payments with an amount.
+13. THE Budget_Evaluator SHALL count for a category Budget only the Expenses assigned to that category with an amount in the currency of the Budget.
+14. THE Budget_Evaluator SHALL ignore Expenses in currencies other than the currency of the Budget, without converting amounts.
+15. THE Budget_Evaluator SHALL resolve each Budget_Period with the Period_Resolver in the device's current calendar, first weekday and time zone.
+16. THE Budget_Evaluator SHALL report a spent amount equal to the per-currency total that the Insights_View reports for the same interval with all cards and with the category of the Budget, or all categories for an overall Budget.
+17. THE Home_Screen and the Insights_Screen SHALL display the current Budget_Period of each Budget as a read-only native progress ring or bar with the spent amount, the limit and the remaining amount.
+18. WHILE the spent amount of a Budget_Period exceeds the limit, THE Home_Screen and the Insights_Screen SHALL show the amount over the limit in place of the remaining amount.
+19. WHEN the user creates a Budget, THE Budgets_Screen SHALL set the limit notification of the Budget to off.
+20. WHERE the limit notification of a Budget is on, WHEN the spent amount of the current Budget_Period reaches or exceeds the limit, THE TapSpend_App SHALL post one local notification that names the Budget and states the spent amount and the limit.
+21. THE TapSpend_App SHALL post at most one limit notification per Budget and Budget_Period.
+22. THE TapSpend_App SHALL post limit notifications with the passive interruption level and without sound.
+23. THE TapSpend_App SHALL check budget limits only after an Expense is captured, saved, assigned, restored or deleted, and when the TapSpend_App becomes active.
+24. THE Budgets_Screen SHALL keep the scope, period kind and currency of a Budget fixed after the Budget is created.
+25. WHEN the user deletes a Budget and confirms, THE TapSpend_App SHALL remove the Budget, its limit history and its delivered limit notification.
+26. WHILE the category of a category Budget is archived, THE Budgets_Screen SHALL show the Budget with an archived label.
+27. WHILE the category of a category Budget is archived, THE Budget_Evaluator SHALL continue to evaluate the Budget.
+
+### Requirement 32: Spending pace and budget insights
+
+**User Story:** As a user, I want to see how fast I am spending in the current period and how much budget is left per day, so that I can adjust before the period ends.
+
+#### Acceptance Criteria
+
+1. THE Insights_Screen SHALL provide a link to the Spending_Pace_Page.
+2. WHILE the selected period is a Current_Period, THE Spending_Pace_Page SHALL display, for each currency, the amount spent so far for the Filter_State.
+3. WHILE the selected period is a Current_Period, THE Spending_Pace_Page SHALL display, for each currency, a projection to the end of the period equal to the spent amount multiplied by the number of local days in the period and divided by the number of elapsed days, where elapsed days are the local days from the period start through the current day inclusive.
+4. WHILE the selected period is a Current_Period, THE Spending_Pace_Page SHALL display, for each currency, the total of the previous period of the same kind and the difference between the projection and that total.
+5. WHILE the selected period is a Current_Period, the card filter selects all cards, and a Budget exists with the kind of the period, the currency and a scope equal to the category filter, THE Spending_Pace_Page SHALL display the budget remaining per day, equal to the limit minus the spent amount divided by the remaining days including the current day, or zero when the spent amount reaches the limit.
+6. IF the selected period is not a Current_Period, THEN THE Spending_Pace_Page SHALL display the period total and a note that pace applies only to the current day, week, month or year.
+7. THE Spending_Pace_Calculator SHALL compute projections and remaining amounts with exact decimal arithmetic, multiplying before dividing, and round only the displayed values to the fraction digits of the currency.
+8. THE Spending_Pace_Calculator SHALL count days with the Period_Resolver, so that a day with a daylight-saving transition counts as one day.

@@ -4,6 +4,8 @@
 
 Implement TapSpend in dependency order: scaffold the package, XcodeGen project and CI; build and test the cross-platform core on Ubuntu; add local persistence and the Apple Pay capture path; validate capture early on the real iPhone; build the native user experience; then complete privacy, accessibility and device validation. Parent checklist items group related work; only their numbered leaf subtasks appear in the dependency graph.
 
+Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after group 9 and before App Lock (group 10). Existing task IDs are kept so history and commits stay traceable, so the groups appear in the order 1–9, 13–19, 10–12, 20. Not-started tasks 9.5 and 9.6 are superseded and folded into 15.10 and 19.1. Tasks 9.7 and 9.8 stay and build reusable signing components that the Home and Settings tabs host. The widget is group 20, to be discussed.
+
 ## Tasks
 
 - [x] 1. Scaffold the project, build definitions and CI
@@ -222,7 +224,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     In the macOS CI job, invoke the capture coordinator with representative Wallet fields in the Simulator, confirm durable pending data and correct picker or fallback routing, and rerun the iOS unit suite.
     - _Requirements: 6.2, 6.4, 8.1, 9.1, 9.2_
 
-  - [x] 6.7 Implement and test the development-time iPhone installer
+  - [-] 6.7 Implement and test the development-time iPhone installer
     Add `scripts/install-on-iphone.sh` with local-IPA and GitHub-artifact modes. Verify the IPA bundle ID, checksum, one unlocked/trusted iOS 26+ device, usbmuxd, pinned xtool 1.24.0 and saved authentication; never accept credentials as arguments; explain exact recovery for missing device or login; then sign and install over USB under a stable effective bundle ID. Add injected-probe shell tests for every preflight failure.
     - _Requirements: 19.2, 19.3, 19.4, 19.5, 21.1_
 
@@ -318,21 +320,269 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Select This month, all cards and all categories on launch, and recompute the snapshot after capture, assignment, edit, delete or restore without restarting the app.
     - _Requirements: 12.7, 14.13_
 
-  - [ ] 9.5 Add Overview integration and UI tests
-    Cover every filter, boundary dates, amountless pending exclusion, Uncategorized and Unknown grouping, multi-currency separation, chart granularity, ordering, the empty state, the editing route and live updates.
+  - [ ]* 9.5 Add Overview integration and UI tests
+    Superseded (2026-12-20) because the Overview is redesigned as tabs; its coverage is folded into 15.10. Skip this task.
     - _Requirements: 13.9, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 14.10, 14.11, 14.12, 14.13_
 
-  - [ ] 9.6 Checkpoint: validate the complete local-first user journey
-    Run Simulator UI tests in CI from onboarding through automated and manual expense creation, categorization, filtering, editing and deletion, and verify that insights update without relaunch.
+  - [ ]* 9.6 Checkpoint: validate the complete local-first user journey
+    Superseded (2026-12-20) and folded into checkpoint 19.1, which runs the same journey through the new tabs. Skip this task.
     - _Requirements: 1.7, 10.4, 12.7, 14.10, 14.13_
 
   - [ ] 9.7 Integrate signing-expiry status, Home reminder and local notification
-    Read `embedded.mobileprovision` on activation, hide all expiry UI when unavailable, show remaining signing time on Home inside 48 hours, display the date in Settings, and replace one `signing-expiry` local notification scheduled 24 hours before expiration or immediately when already inside that window.
-    - _Requirements: 19.6, 19.7, 19.8, 19.9_
+    Read `embedded.mobileprovision` on activation and hide all expiry UI when unavailable. Build the reinstall reminder and the "About and signing" expiry row as reusable views that 15.6 places on the Home tab and 15.9 in Settings › About. Replace one `signing-expiry` notification 24 hours before expiry, or schedule it at once inside that window.
+    - _Requirements: 19.6, 19.7, 19.8, 19.9, 27.4, 27.17_
 
   - [ ] 9.8 Add signing-expiry UI and notification integration tests
-    Inject profiles and clocks to verify hidden, 48-hour, 24-hour and expired states; exact Settings formatting; single-notification replacement; and no expiry UI in unsigned Simulator builds.
+    Inject profiles and clocks to verify the hidden, 48-hour, 24-hour and expired states, the exact expiry-row formatting, single-notification replacement and no expiry UI in unsigned Simulator builds.
     - _Requirements: 19.6, 19.7, 19.8, 19.9_
+
+- [ ] 13. Improve capture reliability
+  Make the Shortcuts setup self-explanatory, warn about empty captures, create cards only from payments with aliases and merge, and show unreadable amounts.
+  - _Requirements: 22.1, 23.1, 24.1_
+
+  - [ ] 13.1 Add the Capture Intent parameter summary
+    Declare `parameterSummary` "Log ‹Amount› at ‹Merchant› with ‹Card Name›" with Wallet Label in the expanded list, keep the parameter titles stable, localize the summary and add a metadata test.
+    - _Requirements: 22.1, 22.2_
+
+  - [ ] 13.2 Rewrite the reusable Automation Guide
+    Replace `AutomationGuideStep` with the eight confirmed steps (Create New Shortcut, Receive transaction as input, the four connections, Show/Open When Run off). Add the library-shortcut warning, the Wallet product-name and first-payment notes and the collapsed same-name advanced note, and keep one component for onboarding and Settings.
+    - _Requirements: 5.2, 5.6, 22.3, 22.4, 22.5, 22.6, 22.7_
+
+  - [ ] 13.3 Classify empty captures and record the result
+    Add `CaptureCompleteness.classify` to ExpenseCore, return it in the capture receipt, write `tapspend.lastAutomatedCapture.wasEmpty` with the last-capture time, and expose `showsEmptyCaptureWarning` in `AutomationSetupState`.
+    - _Requirements: 18.5, 23.1, 23.2, 23.6_
+
+  - [ ] 13.4 Write property test for Property 19: Empty-capture classification and warning (PBT)
+    Generate optional texts with Unicode whitespace and capture sequences for at least 100 iterations, and verify the classification and that the warning follows the last capture.
+    - _Requirements: 23.1, 23.3, 23.5, 23.6_
+
+  - [ ] 13.5 Show the empty-capture warning on Home
+    Add a warning banner that says the automation is not sending payment details, with a button that opens the Automation Guide; show it only while the latest capture was empty and add view-model tests.
+    - _Requirements: 23.3, 23.4, 23.5_
+
+  - [ ] 13.6 Add card aliases and merge planning to the Card Registry
+    Give `CardSnapshot` a nonempty alias list, match a name against every alias, create a card only when none matches, and add `merging(_:into:targetHasQuickSet:)` and `removing(_:)`, keeping the app target compiling until 13.8 and 13.9 adopt them.
+    - _Requirements: 8.3, 18.5, 24.1, 24.2, 24.3, 24.4, 24.7, 24.8, 24.9, 24.10, 24.11, 24.12_
+
+  - [ ] 13.7 Write property test for Property 18: Card alias resolution and merge conservation (PBT)
+    Generate disjoint-alias registries, Wallet-name variants, expenses and merge sequences for at least 500 iterations, and verify unique alias ownership, resolution before and after merge, expense conservation and target attributes.
+    - _Requirements: 8.3, 24.1, 24.2, 24.3, 24.4, 24.7, 24.8, 24.9, 24.10, 24.11, 24.12_
+
+  - [ ] 13.8 Persist card aliases and the atomic merge
+    Add model version 2 with `CardAliasRecord` (unique normalized name), backfill one alias per existing card idempotently, match captures through aliases, and add a one-transaction `mergeCard` that moves expenses, aliases and the quick set, with migration and rollback tests.
+    - _Requirements: 6.6, 24.1, 24.3, 24.4, 24.7, 24.8, 24.10, 24.11, 24.12_
+
+  - [ ] 13.9 Rebuild the Cards page around payment-created cards
+    Remove manual registration, together with the superseded manual-add and Wallet-name-edit registry APIs. List cards with display name, color, aliases and payment count, keep name and color editing, add "Merge into…" with a confirmation that states the count, and add the empty state and the same-name limitation note.
+    - _Requirements: 8.4, 8.5, 24.5, 24.6, 24.9, 24.13, 24.14, 25.13_
+
+  - [ ] 13.10 Show unreadable amount text in the Category Picker
+    When `rawAmountText` exists, show "Wallet sent: ‹text›" next to the amount editor, keep the valid-amount requirement and add picker view-model tests.
+    - _Requirements: 10.15, 23.7_
+
+  - [ ] 13.11 Add capture-reliability integration and UI tests
+    Cover the intent summary, guide order and notes in onboarding and Settings, empty and partial injected captures, the Home warning lifecycle, alias matching after merge, the Cards page and the raw-amount picker state.
+    - _Requirements: 22.1, 22.3, 22.4, 23.2, 23.3, 23.5, 23.6, 23.7, 24.4, 24.5, 24.12, 24.13_
+
+  - [ ] 13.12 Checkpoint: validate capture reliability in CI and on the iPhone
+    Run Ubuntu and macOS suites; on the iPhone, recreate the automation with the new guide, confirm a real payment arrives with amount, merchant and card, and confirm a library-shortcut automation triggers the warning. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 22.3, 23.3, 24.1, 24.4_
+
+- [ ] 14. Build data management
+  Add the administrative delete and reset actions with confirmations and consistent notifications, badge and filters.
+  - _Requirements: 25.1, 25.13_
+
+  - [ ] 14.1 Implement bulk deletion, card deletion and reset commands
+    Add `DataManaging` with `countExpenses(in:)`, `deleteExpenses(ids:)`, `deleteExpenses(in:)`, `deleteCard` and `resetAllData`, each in one transaction that returns a `DestructiveReceipt`. Reset reseeds built-ins and the default quick set and keeps preferences.
+    - _Requirements: 25.3, 25.4, 25.6, 25.7, 25.8, 25.9, 25.10, 25.11, 25.18_
+
+  - [ ] 14.2 Write property test for Property 26: Bulk deletion removes exactly the chosen payments (PBT)
+    Persist generated expenses in an in-memory store and delete generated selections and boundary intervals for at least 100 iterations; verify exact removal, unchanged survivors and the removed pending IDs.
+    - _Requirements: 25.3, 25.4, 25.14_
+
+  - [ ] 14.3 Keep notifications, badge and filters consistent after destructive actions
+    Add `DestructiveActionCoordinator`, which runs only after commit. It removes the pending notifications of removed payments (all `pending.*` and `budget.*` after a reset, never `signing-expiry`), recomputes the badge, resets filters that point at removed cards or categories, and signals a data change.
+    - _Requirements: 25.14, 25.15, 25.16, 25.17_
+
+  - [ ] 14.4 Build the Data management page
+    Add the Settings link and sections for multi-select deletion, period deletion with the count shown first, the link to Cards, and Reset all data gated by typing `RESET`. Use destructive confirmation dialogs that state the item count.
+    - _Requirements: 25.1, 25.3, 25.4, 25.5, 25.12, 25.13_
+
+  - [ ] 14.5 Add card deletion to the Cards page
+    Add "Delete card" to the card detail page with a confirmation that states how many payments become Unknown card, and route it through the coordinator.
+    - _Requirements: 24.6, 25.6, 25.7, 25.13, 25.16_
+
+  - [ ] 14.6 Add data-management integration and UI tests
+    Cover each command's end state, rollback on save failure, notification and badge cleanup with an injected center, filter resets, `RESET` gating and confirmation counts.
+    - _Requirements: 25.2, 25.3, 25.4, 25.6, 25.7, 25.8, 25.9, 25.10, 25.11, 25.12, 25.13, 25.14, 25.15, 25.16, 25.17, 25.18_
+
+  - [ ] 14.7 Checkpoint: validate data management
+    Run all suites in CI and resolve failures. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 25.8, 25.14, 25.15_
+
+- [ ] 15. Introduce tab navigation, the one-row Filter Row and smooth history
+  Replace the single Overview with Home, Activity, Insights and Settings tabs that reuse the 9.1–9.4 pieces, and make history scrolling native and jump-free.
+  - _Requirements: 26.1, 27.1, 28.1, 29.1_
+
+  - [ ] 15.1 Replace the Overview shell with four tabs
+    Add a `TabView` with Home, Activity, Insights and Settings, each with its own `NavigationStack`. Add `selectedTab` and tab routes to `AppRouter`, keep the picker as a full-screen cover over any tab, and open Add expense as a sheet.
+    - _Requirements: 26.3, 27.1, 27.2, 27.18, 27.19_
+
+  - [ ] 15.2 Add Home and Insights projections and merchant search to ExpenseCore
+    Implement `MerchantSearch`, `PeriodResolver.preceding`, and `InsightsExtras` comparisons, top categories, top merchants and average per day, each with deterministic ordering.
+    - _Requirements: 18.5, 27.3, 27.5, 27.9, 27.14, 27.15, 27.16_
+
+  - [ ] 15.3 Write property test for Property 27: Merchant search (PBT)
+    Generate merchants, search texts and normalization variants for at least 100 iterations and verify order-preserving containment filtering.
+    - _Requirements: 27.9_
+
+  - [ ] 15.4 Write property test for Property 28: Home and Insights projections (PBT)
+    Generate expenses, periods, clocks and calendars for at least 500 iterations and compare comparisons, rankings, averages and preceding intervals with a reference implementation.
+    - _Requirements: 27.3, 27.5, 27.14, 27.15, 27.16, 32.4_
+
+  - [ ] 15.5 Build the one-row Filter Row
+    Replace `OverviewFilterBar` with three capsule `Menu`s over one shared `OverviewFilterModel`: inline pickers with checkmarks, 44-point targets, a horizontal-scroll fallback, and the custom range sheet.
+    - _Requirements: 13.9, 14.1, 14.13, 28.1, 28.2, 28.3, 28.4, 28.5, 28.6, 28.7_
+
+  - [ ] 15.6 Build the Home tab
+    Show the reminders, the empty-capture warning, the reinstall reminder and the pending banner, then This month versus Last month, the top 3 categories and the 5 recent payments with "See all". Add the "+" action.
+    - _Requirements: 11.1, 19.6, 27.3, 27.4, 27.5, 27.6, 27.18, 27.20_
+
+  - [ ] 15.7 Build the Activity tab with a native sectioned List
+    Use a `List` with a day `Section` per day and one cell per payment, with no material. Add `.searchable` merchant search, swipe Change category and Delete, the Pending Inbox link, editor and picker routes, and identity-diffed live updates.
+    - _Requirements: 14.9, 14.10, 14.12, 25.2, 27.8, 27.9, 27.10, 27.11, 27.12, 27.20, 29.1, 29.2, 29.3, 29.5, 29.6_
+
+  - [ ] 15.8 Build the Insights tab from the existing sections
+    Move the per-currency totals, breakdowns and charts under the Filter Row, and add top merchants, average per day and the change from the preceding period.
+    - _Requirements: 14.3, 14.4, 14.7, 14.8, 14.11, 27.13, 27.14, 27.15, 27.16_
+
+  - [ ] 15.9 Build the Settings tab and apply the ownership map
+    Group the pages as in the design and show the last capture time and the expiry row. Make every non-owning screen read-only or a link, following the ownership map.
+    - _Requirements: 5.5, 19.8, 26.1, 26.2, 26.4, 26.5, 27.17_
+
+  - [ ] 15.10 Add tab, Filter Row, Home, Activity and Insights UI tests
+    Cover tab order and launch, the shared filters, menus and large-type scrolling, search, swipes, scroll position and Home sections, plus every case of superseded 9.5 (filters, boundaries, grouping, currencies, charts, empty states, editing, live updates).
+    - _Requirements: 13.9, 14.1, 14.2, 14.5, 14.6, 14.7, 14.8, 14.10, 14.11, 14.12, 14.13, 26.2, 27.1, 27.2, 27.9, 27.10, 28.3, 28.4, 28.5, 28.6, 29.5, 29.6_
+
+  - [ ] 15.11 Add the long-history smooth-scrolling UI test
+    Add a deterministic 1,000-payment, 365-day `-demoData longHistory` fixture. Drag the Activity list at a fixed velocity, assert monotonic tracked-row positions with no reverse or extra movement, and export the hitch-ratio metric as an artifact.
+    - _Requirements: 26.8, 29.3, 29.4_
+
+  - [ ] 15.12 Checkpoint: validate navigation and smoothness in CI and on the iPhone
+    Run all suites in CI. On the iPhone with the long-history Debug fixture, scroll Activity across many day sections and confirm there are no jumps or visible hitches at 60/120 Hz. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 26.8, 26.9, 29.3, 29.4_
+
+- [ ] 16. Add the Spending pace page
+  Show spent so far, the linear projection, the previous-period comparison and the budget remaining per day for the current period.
+  - _Requirements: 32.1_
+
+  - [ ] 16.1 Implement the Spending Pace Calculator
+    Count period and elapsed local days with the injected calendar, compute `spent × periodDays ÷ elapsedDays` in `Decimal` (multiplying first, `.plain` display rounding), and compute remaining per day rounded down when a limit is supplied.
+    - _Requirements: 18.5, 32.3, 32.5, 32.7, 32.8_
+
+  - [ ] 16.2 Write property test for Property 25: Spending pace arithmetic (PBT)
+    Generate period kinds, clocks, daylight-saving time zones, amounts and limits for at least 500 iterations and compare the results with an integer minor-unit reference.
+    - _Requirements: 32.2, 32.3, 32.5, 32.7, 32.8_
+
+  - [ ] 16.3 Build the Spending pace page
+    Link it from Insights and show per currency the spent amount, the projection, the previous total and the difference for the Filter_State. Show the note for periods that are not current; budget remaining per day is added in 17.7.
+    - _Requirements: 32.1, 32.2, 32.3, 32.4, 32.6_
+
+  - [ ] 16.4 Add Spending pace unit and UI tests
+    Cover day, week, month and year periods, a daylight-saving day, the first and last day of a period, multiple currencies and the note for periods that are not current.
+    - _Requirements: 32.2, 32.3, 32.4, 32.6, 32.8_
+
+- [ ] 17. Add optional budgets
+  Add recurring overall or per-category limits configured only in Settings › Budgets, with read-only progress and gentle optional notifications.
+  - _Requirements: 31.1, 31.5_
+
+  - [ ] 17.1 Implement budgets, limit history and the Budget Evaluator
+    Add `Budget`, `BudgetLimitRevision`, `BudgetEvaluator` periods and evaluations through the Period_Resolver and the Insights Aggregator, validation (limit > 0, unique scope/kind/currency) and `limitNotificationDue`.
+    - _Requirements: 18.5, 31.2, 31.3, 31.4, 31.7, 31.8, 31.9, 31.10, 31.11, 31.12, 31.13, 31.14, 31.15, 31.16, 31.27_
+
+  - [ ] 17.2 Write property test for Property 21: Budget period inheritance (PBT)
+    Generate creation times, revision sequences and evaluation instants for at least 100 iterations and verify the limit in force per period and that edits leave ended periods unchanged.
+    - _Requirements: 31.2, 31.7, 31.9, 31.10_
+
+  - [ ] 17.3 Write property test for Property 22: Exactly one evaluation per Budget_Period (PBT)
+    Generate kinds, calendars, first weekdays and daylight-saving zones for at least 500 iterations and verify contiguous, non-overlapping periods that match the Period_Resolver.
+    - _Requirements: 31.7, 31.8, 31.15_
+
+  - [ ] 17.4 Write property test for Property 23: Budget progress equals the aggregator total (PBT)
+    Generate mixed-currency, mixed-category and pending expenses for at least 500 iterations and compare spent, remaining and over-limit with the Insights Aggregator.
+    - _Requirements: 31.11, 31.12, 31.13, 31.14, 31.16, 31.18, 31.27_
+
+  - [ ] 17.5 Persist budgets and extend Reset all data
+    Add `BudgetRecord` and `BudgetLimitRecord` with same-period revision replacement, repository commands and integrity cleanup. Make reset delete all budgets.
+    - _Requirements: 25.8, 31.2, 31.9, 31.24, 31.25_
+
+  - [ ] 17.6 Build the Budgets page in Settings
+    Add the list, an add sheet (scope, kind, currency defaulting to the Default_Currency, limit, notification off), a detail page with the editable limit and notification and the last 12 evaluations, delete with confirmation, and archived labels.
+    - _Requirements: 25.13, 31.2, 31.3, 31.4, 31.5, 31.19, 31.24, 31.25, 31.26_
+
+  - [ ] 17.7 Show read-only budget progress on Home, Insights and Spending pace
+    Add Home rings and Insights bars with spent, limit and remaining or over-limit amounts that link to the Budget's page, and the budget remaining per day on the Spending pace page.
+    - _Requirements: 26.2, 27.7, 31.6, 31.17, 31.18, 32.5_
+
+  - [ ] 17.8 Implement budget limit notifications
+    Add `BudgetAlertCoordinator` on data changes and activation. Post `budget.<id>.<period>` passive, silent notifications once per period, store `lastNotifiedPeriodStart`, and remove notifications on delete and reset.
+    - _Requirements: 25.17, 31.20, 31.21, 31.22, 31.23, 31.25_
+
+  - [ ] 17.9 Write property test for Property 24: At most one limit notification per Budget_Period (PBT)
+    Generate event sequences, spent amounts and clocks across periods for at least 100 iterations with an injected notification client, and verify one notification at the first event that reaches the limit and none otherwise.
+    - _Requirements: 31.20, 31.21_
+
+  - [ ] 17.10 Add budget integration and UI tests
+    Cover the no-budget app, validation, editing limits mid-period, past evaluations, archived categories, progress links, notification permission denial and reset.
+    - _Requirements: 31.1, 31.3, 31.4, 31.6, 31.9, 31.10, 31.17, 31.19, 31.22, 31.25, 31.26_
+
+  - [ ] 17.11 Checkpoint: validate Spending pace and budgets
+    Run all suites on Ubuntu and in CI and resolve failures. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 31.8, 31.16, 32.3, 32.5_
+
+- [ ] 18. Add optional merchant rules
+  Let the user create "Always file ‹merchant› as ‹category›" rules from the picker or Settings, edited only in Settings › Merchant rules.
+  - _Requirements: 30.6, 30.15_
+
+  - [ ] 18.1 Implement the Merchant Rule matcher and validation
+    Add `MerchantRule` and `MerchantRuleMatcher.autoCategory`/`suggestion` (active category, valid amount, not a possible duplicate) and unique normalized-merchant validation, and feed the rule suggestion into `PickerReducer`.
+    - _Requirements: 18.5, 30.7, 30.8, 30.10, 30.11, 30.12, 30.14_
+
+  - [ ] 18.2 Write property test for Property 20: Merchant rule application (PBT)
+    Generate captures, rule sets, merchant variants and active-category sets for at least 100 iterations and verify filing, pending outcomes, the suggestion and archive/restore behavior.
+    - _Requirements: 30.8, 30.10, 30.11, 30.12, 30.14_
+
+  - [ ] 18.3 Update the property test for amended Property 9: No implicit category assignment (PBT)
+    Extend the task 3.10 test with generated rule sets, the rule switch and rule suggestions for at least 100 iterations, and verify that only `choose` or capture-time rule filing sets a category.
+    - _Requirements: 10.9, 30.15_
+
+  - [ ] 18.4 Persist rules and apply them in the capture transaction
+    Add `MerchantRuleRecord` with a unique index, look up one rule per capture, set the category and `categorizedAt`, report `filedByRuleCategoryID`, skip the picker and notification with a category dialog, and make reset delete all rules.
+    - _Requirements: 25.8, 30.8, 30.9, 30.10, 30.12, 30.16, 30.17_
+
+  - [ ] 18.5 Add rule creation and the read-only rule to the Category Picker
+    Show an "Always file ‹merchant› here" toggle that starts off for every payment and creates the rule in the same transaction as `assign`. When a rule exists, show "Rule: ‹category›" read-only with a link to Settings › Merchant rules.
+    - _Requirements: 30.2, 30.3, 30.4, 30.11_
+
+  - [ ] 18.6 Build the Merchant rules page in Settings
+    Add the list, an add sheet with duplicate validation that links to the existing rule, category change, swipe delete, and an inactive state with fix actions when the rule's category is archived.
+    - _Requirements: 30.5, 30.6, 30.7, 30.13, 30.17_
+
+  - [ ] 18.7 Add merchant rule integration and UI tests
+    Cover filing a captured payment, amountless and duplicate captures, archived and restored categories, rule creation from the picker, the read-only rule link, duplicates and deletion that keeps past categories.
+    - _Requirements: 30.2, 30.3, 30.4, 30.7, 30.8, 30.9, 30.10, 30.12, 30.13, 30.14, 30.17_
+
+- [ ] 19. Validate the complete amended journey
+  Prove the redesigned app end to end in CI and on the iPhone before App Lock and hardening.
+  - _Requirements: 26.1, 27.1_
+
+  - [ ] 19.1 Checkpoint: run the full amended journey in CI
+    Run Simulator UI tests from onboarding through complete, partial and empty captures, the picker and rule filing, Activity search and swipes, Insights and pace, budgets, merging, deletion and reset, including the journey of superseded 9.6. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 1.7, 10.4, 12.7, 14.10, 14.13, 23.3, 24.7, 25.8, 27.1, 30.8, 31.17, 32.2_
+
+  - [ ] 19.2 Checkpoint: validate the amended journey on the iPhone
+    Install the CI build, make real payments with UBB, Revolut and the meal voucher card, verify cards from payments and a merge, a rule-filed payment, a budget notification and smooth Activity scrolling. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 22.3, 24.1, 24.7, 26.9, 29.4, 30.9, 31.20_
 
 - [ ] 10. Implement App Lock and the privacy cover
   Add an injectable LocalAuthentication adapter and lock state machine that never blocks background capture.
@@ -359,20 +609,20 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.8, 21.1, 21.3, 21.4, 21.5, 21.6_
 
   - [ ] 11.2 Complete native visual and accessibility polish
-    Apply consistent materials, spacing, semantic colors and SF Symbols; add VoiceOver labels and ordering, Dynamic Type layouts, Reduce Motion behavior, dark mode and minimum hit targets on every screen.
-    - _Requirements: 1.1, 9.7, 10.1, 14.8, 17.6_
+    Apply the shared visual system on every screen, including the four tabs, the Filter Row, Spending pace and the Budgets, Merchant rules, Cards and Data management pages. Add VoiceOver labels and order, Dynamic Type layouts, Reduce Motion, dark mode and minimum hit targets.
+    - _Requirements: 1.1, 9.7, 10.1, 14.8, 17.6, 26.6, 26.7, 28.4_
 
   - [ ] 11.3 Add the deterministic screenshot tour UI test
-    Launch with fixed `-demoData`, visit every screen in light and dark mode at default and large Dynamic Type, attach named screenshots for CI export, and verify that reruns use no personal or random data.
-    - _Requirements: 1.1, 10.1, 14.4, 14.8, 21.5_
+    Launch with fixed `-demoData` and visit every tab and Settings page, the picker states, Spending pace and the data management flows in light and dark mode at default and large Dynamic Type. Attach named screenshots for CI export and verify that reruns use no personal or random data.
+    - _Requirements: 1.1, 10.1, 14.4, 14.8, 21.5, 26.6, 27.1_
 
   - [ ] 11.4 Complete the full UI regression suite
-    Cover onboarding, settings, automation guidance, injected capture, fallback notification routing, category selection, the Pending Inbox, manual CRUD, insights and App Lock with deterministic launch fixtures.
-    - _Requirements: 1.1, 5.1, 9.4, 10.4, 11.3, 12.1, 14.10, 15.2_
+    Cover onboarding, the Automation Guide, injected and empty captures, fallback routing, the picker and merchant rules, the Pending Inbox, manual CRUD, the four tabs and Filter Row, Activity scrolling, budgets, pace, Cards merge, data management and App Lock, using deterministic fixtures.
+    - _Requirements: 1.1, 9.4, 10.4, 11.3, 12.1, 14.10, 15.2, 22.3, 23.3, 24.7, 25.8, 27.1, 28.5, 29.3, 30.8, 31.17, 32.2_
 
   - [ ] 11.5 Validate the complete app and signing reminders on the iPhone
-    On iOS 26 or later, verify mapped fields and one-tap categorization with real payments, locked-device fallback after first unlock, the one-second picker target, Face ID, stable data after reinstall, readable Signing_Expiry and the 48/24-hour reminder states; check idle activity with `idevicesyslog`.
-    - _Requirements: 5.1, 6.4, 8.1, 9.1, 9.2, 9.7, 10.4, 15.2, 16.6, 16.7, 19.3, 19.6, 19.7, 19.8_
+    On iOS 26 or later, verify mapped fields and one-tap categorization with real payments, locked-device fallback, the one-second picker, Face ID, data kept after reinstall, the Signing_Expiry reminders, cards from payments, smooth Activity scrolling and a budget notification; check idle activity with `idevicesyslog`.
+    - _Requirements: 6.4, 8.1, 9.1, 9.2, 9.7, 10.4, 15.2, 16.6, 16.7, 19.3, 19.6, 19.7, 19.8, 22.3, 24.1, 26.9, 29.4, 31.20_
 
   - [ ]* 11.6 Add Bulgarian localization
     Translate the String Catalog, automation instructions, intent dialogs, notification text, validation messages and accessibility labels into Bulgarian, then run localization completeness and truncation checks.
@@ -387,8 +637,8 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
   - _Requirements: 19.10, 20.4, 20.5, 20.6, 20.8_
 
   - [ ] 12.1 Implement and run Install Kit preparation
-    Add `scripts/prepare-install-kit.sh`; verify the pinned xtool AppImage checksum and latest tested IPA checksum; copy xtool, the local-only installer, IPA, build metadata and instructions atomically into ignored `install-kit/`; include no credential; and fail without every required component.
-    - _Requirements: 19.10, 20.5, 20.8, 21.1_
+    Add `scripts/prepare-install-kit.sh`. Verify the checksum of the pinned xtool AppImage (the official-commit build with the PR #539 anisette fix, replacing 1.24.0) and of the latest tested IPA. Copy xtool, the local installer, the IPA, metadata recording the xtool commit, and instructions (including `XTL_OMNISETTE_URL`, default ani.sidestore.io) atomically into ignored `install-kit/`. Include no credential and fail without every component.
+    - _Requirements: 19.10, 19.11, 19.12, 20.5, 20.8, 21.1_
 
   - [ ] 12.2 Implement the dry-run-first cleanup script
     Add `scripts/dev-cleanup.sh` using the compiled cleanup plan. Default to no-change output; require `--apply` plus typed confirmation; verify the Install Kit first; simulate APT removals and skip unsafe dependency cascades; remove only project-added/removable Swift toolchains, swiftly/profile block, Swift APT libraries, SwiftPM caches and project build output; explicitly preserve GitHub CLI/login, VS Code/Swift extension, libimobiledevice utilities, xtool/login and usbmuxd; and report removed, skipped and failed items.
@@ -399,12 +649,16 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9_
 
   - [ ] 12.4 Validate the standalone Install Kit before cleanup
-    Use an isolated `PATH` without Swift or GitHub CLI to run the retained installer preflight without contacting GitHub, then connect the iPhone and reinstall the local IPA through Apple's signing service; confirm the same effective bundle identity and preserved sentinel expense.
-    - _Requirements: 19.3, 19.10, 20.5_
+    Use an isolated `PATH` without Swift or GitHub CLI to run the retained installer preflight, including the pinned xtool commit-build check, without contacting GitHub. Then connect the iPhone and reinstall the local IPA through Apple's signing service, and confirm the same effective bundle identity and the preserved sentinel expense.
+    - _Requirements: 19.3, 19.10, 19.11, 19.12, 20.5_
 
   - [ ] 12.5 Final checkpoint: apply cleanup with explicit user confirmation
     Present the real cleanup dry run and risk summary, wait for explicit confirmation, run `dev-cleanup.sh --apply`, verify Swift/compiler, Swift-specific libraries/caches and build output are gone, verify source/Git/spec/history, GitHub CLI/login, VS Code/Swift extension, libimobiledevice utilities, usbmuxd, xtool/login and Install Kit remain, and perform one final USB reinstall from the kit.
     - _Requirements: 19.10, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9_
+
+- [ ] 20. Home Screen widget (to be discussed)
+  Placeholder only. Do not implement until its scope, requirements and design are agreed with the user and added to the spec; check first whether a widget extension and shared store work with free Apple ID signing.
+  - _Requirements: to be defined_
 
 ## Notes
 
@@ -412,8 +666,10 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
 - `gh` and the VS Code Swift extension are not currently on `PATH` or installed according to the latest probe. If setup adds them, they are protected and remain after cleanup, along with any future GitHub login.
 - The public GitHub repository `pypetrov/TapSpend` already exists. The user explicitly authorized committing each completed leaf task, including the spec, and pushing directly to `main`; each push must be followed by required GitHub Actions checks before task completion.
 - iOS Simulator runs only on GitHub's disposable `xcode-27` runner. No local emulator, macOS VM or Xcode SDK is installed on Ubuntu.
-- Device tasks 6.8, 11.5, 12.4 and 12.5 need the iPhone connected over USB, pre-existing usbmuxd, pinned xtool and Developer Mode. Free Apple ID builds must be refreshed every 7 days.
-- Task 11.6 is optional. All other leaf tasks are required. Task 12.5 is deliberately the only autopilot pause: deleting development tools requires a final dry-run review and explicit confirmation.
+- Device tasks 6.8, 11.5, 12.4, 12.5, 13.12, 15.12 and 19.2 need the iPhone connected over USB, pre-existing usbmuxd, pinned xtool and Developer Mode. Free Apple ID builds must be refreshed every 7 days.
+- Task 11.6 is optional, and superseded tasks 9.5 and 9.6 are marked optional so that they are skipped. All other leaf tasks are required. Task 12.5 is an autopilot pause: deleting development tools requires a final dry-run review and explicit confirmation. Task 20 is also a pause: the widget is to be discussed and must not be implemented yet.
+- Amendment 2026-12-20: groups 13–19 implement Requirements 22–32 and keep their IDs out of numeric order so that existing IDs 10–12 stay stable. Completed tasks are unchanged. Completed task 7.5 built manual card registration, which 13.9 removes (criteria 8.6 and 8.7 are superseded).
+- The xtool pin moves from 1.24.0 to a checksum-pinned build of the official commit with the anisette fix (PR #539, `XTL_OMNISETTE_URL`, default ani.sidestore.io) until the next official release. The installer script change (task 6.7) is handled separately; 12.1 and 12.4 carry the new pin into the Install Kit.
 - iCloud sync, SideStore/on-device re-signing and App Store submission are out of scope.
 
 ## Task Dependency Graph
@@ -426,25 +682,82 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     { "id": 2, "tasks": ["1.6", "1.7", "2.2", "2.6", "3.1", "4.1"] },
     { "id": 3, "tasks": ["2.3", "2.4", "2.5", "2.7", "2.8", "3.2", "3.3", "4.2"] },
     { "id": 4, "tasks": ["3.4", "3.5", "3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "4.3", "4.4", "4.5", "4.6"] },
-    { "id": 5, "tasks": ["4.7", "5.1"] },
-    { "id": 6, "tasks": ["5.2"] },
-    { "id": 7, "tasks": ["5.3", "5.4"] },
-    { "id": 8, "tasks": ["5.5", "5.7", "5.8"] },
-    { "id": 9, "tasks": ["5.6", "6.1", "6.2"] },
-    { "id": 10, "tasks": ["5.9", "6.3", "6.4"] },
-    { "id": 11, "tasks": ["6.5", "6.7"] },
-    { "id": 12, "tasks": ["6.6", "7.2", "7.3", "7.4", "7.5", "8.1", "8.5", "8.6", "9.1", "9.2", "10.1"] },
-    { "id": 13, "tasks": ["6.8", "7.1", "8.2", "9.3", "9.7"] },
-    { "id": 14, "tasks": ["7.6", "8.3", "8.4", "9.4", "9.8", "10.2"] },
-    { "id": 15, "tasks": ["7.7", "8.7", "9.5", "10.3"] },
-    { "id": 16, "tasks": ["8.8", "9.6"] },
-    { "id": 17, "tasks": ["11.1", "11.2"] },
-    { "id": 18, "tasks": ["11.3", "11.4", "11.5", "11.6"] },
-    { "id": 19, "tasks": ["11.7"] },
-    { "id": 20, "tasks": ["12.1", "12.2"] },
-    { "id": 21, "tasks": ["12.3"] },
-    { "id": 22, "tasks": ["12.4"] },
-    { "id": 23, "tasks": ["12.5"] }
+    { "id": 5, "tasks": ["4.7"] },
+    { "id": 6, "tasks": ["5.1"] },
+    { "id": 7, "tasks": ["5.2"] },
+    { "id": 8, "tasks": ["5.3", "5.4"] },
+    { "id": 9, "tasks": ["5.5", "5.7", "5.8"] },
+    { "id": 10, "tasks": ["5.6"] },
+    { "id": 11, "tasks": ["5.9"] },
+    { "id": 12, "tasks": ["6.1", "6.2"] },
+    { "id": 13, "tasks": ["6.3", "6.4"] },
+    { "id": 14, "tasks": ["6.5"] },
+    { "id": 15, "tasks": ["6.6"] },
+    { "id": 16, "tasks": ["6.7", "7.2", "7.3", "7.4", "7.5"] },
+    { "id": 17, "tasks": ["6.8", "7.1"] },
+    { "id": 18, "tasks": ["7.6"] },
+    { "id": 19, "tasks": ["7.7"] },
+    { "id": 20, "tasks": ["8.1", "8.5", "8.6"] },
+    { "id": 21, "tasks": ["8.2"] },
+    { "id": 22, "tasks": ["8.3", "8.4"] },
+    { "id": 23, "tasks": ["8.7"] },
+    { "id": 24, "tasks": ["8.8"] },
+    { "id": 25, "tasks": ["9.1", "9.2"] },
+    { "id": 26, "tasks": ["9.3"] },
+    { "id": 27, "tasks": ["9.4"] },
+    { "id": 28, "tasks": ["9.5"] },
+    { "id": 29, "tasks": ["9.6"] },
+    { "id": 30, "tasks": ["9.7"] },
+    { "id": 31, "tasks": ["9.8"] },
+    { "id": 32, "tasks": ["13.1", "13.3", "13.6"] },
+    { "id": 33, "tasks": ["13.2", "13.4", "13.7", "13.8"] },
+    { "id": 34, "tasks": ["13.5"] },
+    { "id": 35, "tasks": ["13.9"] },
+    { "id": 36, "tasks": ["13.10"] },
+    { "id": 37, "tasks": ["13.11"] },
+    { "id": 38, "tasks": ["13.12"] },
+    { "id": 39, "tasks": ["14.1"] },
+    { "id": 40, "tasks": ["14.2", "14.3"] },
+    { "id": 41, "tasks": ["14.4"] },
+    { "id": 42, "tasks": ["14.5"] },
+    { "id": 43, "tasks": ["14.6"] },
+    { "id": 44, "tasks": ["14.7"] },
+    { "id": 45, "tasks": ["15.1", "15.2"] },
+    { "id": 46, "tasks": ["15.3", "15.4", "15.5"] },
+    { "id": 47, "tasks": ["15.7"] },
+    { "id": 48, "tasks": ["15.8"] },
+    { "id": 49, "tasks": ["15.6"] },
+    { "id": 50, "tasks": ["15.9"] },
+    { "id": 51, "tasks": ["15.10", "15.11"] },
+    { "id": 52, "tasks": ["15.12"] },
+    { "id": 53, "tasks": ["16.1"] },
+    { "id": 54, "tasks": ["16.2", "16.3"] },
+    { "id": 55, "tasks": ["16.4"] },
+    { "id": 56, "tasks": ["17.1"] },
+    { "id": 57, "tasks": ["17.2", "17.3", "17.4", "17.5"] },
+    { "id": 58, "tasks": ["17.6"] },
+    { "id": 59, "tasks": ["17.7"] },
+    { "id": 60, "tasks": ["17.8"] },
+    { "id": 61, "tasks": ["17.9", "17.10"] },
+    { "id": 62, "tasks": ["17.11"] },
+    { "id": 63, "tasks": ["18.1"] },
+    { "id": 64, "tasks": ["18.2", "18.3", "18.4"] },
+    { "id": 65, "tasks": ["18.5"] },
+    { "id": 66, "tasks": ["18.6"] },
+    { "id": 67, "tasks": ["18.7"] },
+    { "id": 68, "tasks": ["19.1"] },
+    { "id": 69, "tasks": ["19.2"] },
+    { "id": 70, "tasks": ["10.1"] },
+    { "id": 71, "tasks": ["10.2"] },
+    { "id": 72, "tasks": ["10.3"] },
+    { "id": 73, "tasks": ["11.1", "11.2"] },
+    { "id": 74, "tasks": ["11.3", "11.4", "11.5", "11.6"] },
+    { "id": 75, "tasks": ["11.7"] },
+    { "id": 76, "tasks": ["12.1", "12.2"] },
+    { "id": 77, "tasks": ["12.3"] },
+    { "id": 78, "tasks": ["12.4"] },
+    { "id": 79, "tasks": ["12.5"] },
+    { "id": 80, "tasks": ["20"] }
   ]
 }
 ```
