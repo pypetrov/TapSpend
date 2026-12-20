@@ -2,7 +2,7 @@
 
 ## Installing on your iPhone (development)
 
-With the iPhone connected over USB, unlocked and trusted, and xtool 1.24.0 logged in (`xtool auth login`, typed at xtool's own prompt):
+With the iPhone connected over USB, unlocked and trusted, and xtool logged in (`<xtool> auth login`, typed at xtool's own prompt):
 
 ```
 scripts/install-on-iphone.sh                # latest CI build (needs the GitHub CLI)
@@ -11,6 +11,20 @@ scripts/install-on-iphone.sh --dry-run      # run every check, install nothing
 ```
 
 The script never accepts an Apple ID or password as an argument. Its checks and tests: `scripts/tests/install-on-iphone.test.sh`.
+
+xtool is identified by the SHA-256 of its file, using the allow-list `XTOOL_ALLOWLIST` in the script (`--help` prints it). The script uses the first listed file present in `install-kit/`. The preferred file is `xtool-1.25.1-b0b9e66-x86_64.AppImage`: xtool 1.25.1 built from upstream commit b0b9e66 (PR #539), which replaces the broken built-in anisette server with https://ani.sidestore.io. The official 1.25.1 and 1.24.0 AppImages are fallbacks that still use the old server. An `xtool` on PATH, or a file named by `TAPSPEND_XTOOL`, is accepted only if its checksum is allow-listed. Before installing, the script runs `xtool ds anisette` once with a 30-second timeout. If the anisette server is down, it stops with `error[anisette-unavailable]` before anything reaches your Apple ID; try again later. To use another server, set `XTL_OMNISETTE_URL`.
+
+To rebuild the fixed xtool you need Docker and about 6-7 GB of temporary space, which you clean up yourself afterwards:
+
+```
+git clone https://github.com/xtool-org/xtool.git install-kit/xtool-src
+git -C install-kit/xtool-src checkout b0b9e669b12226a7c99c1fe77eb46f101444ee8d
+(cd install-kit/xtool-src && docker compose run --build --rm -T xtool Linux/build.sh)
+cp install-kit/xtool-src/Linux/packages/xtool-x86_64.AppImage install-kit/xtool-1.25.1-b0b9e66-x86_64.AppImage
+sha256sum install-kit/xtool-1.25.1-b0b9e66-x86_64.AppImage
+```
+
+A rebuild is not byte-identical, so replace the old checksum in `XTOOL_ALLOWLIST` with the new one. Once an official xtool release includes the fix, save its AppImage as `install-kit/xtool-<version>-x86_64.AppImage`, compare its checksum with the release page, and add it as the first `XTOOL_ALLOWLIST` line.
 
 ## Contributing: CI and mutation checks
 `.github/workflows/ios.yml` builds once (`build-for-testing`), then runs the unit tests and each UI-test shard in parallel jobs with `test-without-building`. Which UI test class runs in which shard is defined only in `scripts/ci/ui-test-shards.sh`; CI fails if a class in `TapSpendUITests` is in no shard, so add a new class to that table. Every test job uploads its own results artifact (`tapspend-results-unit`, `tapspend-results-ui-<shard>`) with the `.xcresult`, the log and exported screenshots.

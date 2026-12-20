@@ -9,26 +9,58 @@
 #
 # Before installing it verifies, in order: the IPA exists, its SHA-256 matches the
 # .sha256 file published by CI, its bundle ID is the source ID from
-# Config/Signing.xcconfig, xtool is exactly version 1.24.0 with a saved login,
-# usbmuxd is running, and exactly one unlocked, trusted iPhone with iOS 26 or newer
-# is connected. The IPA is installed unmodified, so the same xtool login always
-# yields the same effective bundle ID and iOS keeps the app's data.
+# Config/Signing.xcconfig, xtool is an allow-listed build with a saved login, usbmuxd
+# is running, exactly one unlocked, trusted iPhone with iOS 26 or newer is connected,
+# and xtool's anisette server answers. The anisette check runs `xtool ds anisette`
+# once, with a timeout and no Apple ID sign-in; if it fails the script stops and never
+# retries, so a broken server cannot cause half-finished sign-ins at Apple. The IPA is
+# installed unmodified, so the same xtool login always yields the same effective
+# bundle ID and iOS keeps the app's data.
+#
+# xtool is identified only by the SHA-256 of its file, never by `--version` (the fixed
+# build reports "unversioned-dirty"). The script takes the first allow-listed file
+# present in install-kit/ (list below, most preferred first). Without one it uses an
+# `xtool` on PATH, but only if that file's checksum is allow-listed too.
+# TAPSPEND_XTOOL=FILE picks a file explicitly; it must also be allow-listed.
+#
+# The preferred build is xtool 1.25.1 plus upstream commit b0b9e66 (PR #539), which
+# replaces the broken built-in anisette server with https://ani.sidestore.io; set
+# XTL_OMNISETTE_URL=URL to use another server. No official release has the fix yet.
+# To rebuild it (needs Docker and about 6-7 GB of temporary space, which you remove
+# yourself afterwards):
+#   git clone https://github.com/xtool-org/xtool.git install-kit/xtool-src
+#   git -C install-kit/xtool-src checkout b0b9e669b12226a7c99c1fe77eb46f101444ee8d
+#   (cd install-kit/xtool-src && docker compose run --build --rm -T xtool Linux/build.sh)
+#   cp install-kit/xtool-src/Linux/packages/xtool-x86_64.AppImage \
+#      install-kit/xtool-1.25.1-b0b9e66-x86_64.AppImage
+# A rebuild is not byte-identical, so replace that entry's checksum in XTOOL_ALLOWLIST
+# with the new `sha256sum` output. When an official release with the fix ships, save
+# its AppImage as install-kit/xtool-<version>-x86_64.AppImage, compare its checksum
+# with the release page, and add it as the first XTOOL_ALLOWLIST line.
 #
 # No Apple credential is ever accepted as an argument or stored by this script:
-# run `xtool auth login` yourself and type the password at xtool's own prompt.
+# run `<xtool> auth login` yourself and type the password at xtool's own prompt.
 #
 # Probes can be replaced for tests with environment variables naming an executable:
 #   TAPSPEND_IDEVICE_ID, TAPSPEND_IDEVICEINFO, TAPSPEND_USBMUXD_PROBE, TAPSPEND_XTOOL,
 #   TAPSPEND_GH, TAPSPEND_SHA256, TAPSPEND_BUNDLE_ID_PROBE, TAPSPEND_EXPECTED_BUNDLE_ID
+# and for xtool selection: TAPSPEND_XTOOL_ALLOWLIST (file replacing the allow-list),
+# TAPSPEND_XTOOL_KIT_DIR (instead of install-kit/), TAPSPEND_ANISETTE_TIMEOUT (seconds).
 set -euo pipefail
 
 readonly ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-readonly XTOOL_VERSION="1.24.0"
 readonly MIN_IOS_MAJOR=26
 readonly ARTIFACT_NAME="tapspend-unsigned-ipa"
 readonly IPA_NAME="TapSpend-unsigned.ipa"
-readonly KIT_XTOOL="$ROOT/install-kit/xtool-$XTOOL_VERSION-x86_64.AppImage"
-readonly XTOOL_LOGIN_COMMAND="xtool auth login"
+readonly KIT_DIR="${TAPSPEND_XTOOL_KIT_DIR:-$ROOT/install-kit}"
+readonly ANISETTE_TIMEOUT="${TAPSPEND_ANISETTE_TIMEOUT:-30}"
+
+# --- xtool allow-list: the only place an xtool build is trusted ------------------------
+# One line per build: SHA-256|file name in install-kit/|label. Earlier lines are preferred.
+# To trust a new release, verify its checksum and add its line at the top.
+readonly XTOOL_ALLOWLIST='70396a235bd4a096f3f9fc4abc579bfbc812e197c50b278de88f8f252e40b042|xtool-1.25.1-b0b9e66-x86_64.AppImage|1.25.1+b0b9e66, built from the official commit with the anisette fix
+3e9a9e4bbdf143928b3b65f93382ecd3e6c25030c7d2698b59fd268f3e4d596e|xtool-1.25.1-x86_64.AppImage|1.25.1 official release (old built-in anisette server)
+dbfd9d7216f077c84c171b688c4173c37c23ca76bf7fd185d1a9ae8a53dab59f|xtool-1.24.0-x86_64.AppImage|1.24.0 official release (old built-in anisette server)'
 
 # --- Probes: defaults are real tools, tests inject stand-ins -------------------------
 IDEVICE_ID="${TAPSPEND_IDEVICE_ID:-idevice_id}"
@@ -37,7 +69,6 @@ GH="${TAPSPEND_GH:-gh}"
 SHA256="${TAPSPEND_SHA256:-sha256sum}"
 USBMUXD_PROBE="${TAPSPEND_USBMUXD_PROBE:-usbmuxd_running}"
 BUNDLE_ID_PROBE="${TAPSPEND_BUNDLE_ID_PROBE:-ipa_bundle_id}"
-XTOOL="${TAPSPEND_XTOOL:-}"
 
 usbmuxd_running() {
   [ -S /var/run/usbmuxd ] || pgrep -x usbmuxd >/dev/null 2>&1
@@ -58,12 +89,27 @@ expected_bundle_id() {
   fi
 }
 
+allowlist_entries() { # SHA-256|file|label lines, most preferred first
+  if [ -n "${TAPSPEND_XTOOL_ALLOWLIST:-}" ]; then
+    cat "$TAPSPEND_XTOOL_ALLOWLIST"
+  else
+    printf '%s\n' "$XTOOL_ALLOWLIST"
+  fi | sed '/^#/d; /^[[:space:]]*$/d'
+}
+
+allowlist_field() { # field-number match-field match-value ; first matching entry
+  allowlist_entries | awk -F'|' -v want="$1" -v key="$2" -v value="$3" \
+    '$key == value && !found { print $want; found = 1 }'
+}
+
+preferred_xtool_file() { allowlist_entries | awk -F'|' 'NR == 1 { print $2 }'; }
+
 # --- Messages: the only place user-facing text lives ---------------------------------
 message_text() { # key [args...]
   local key="$1"
   shift
   case "$key" in
-    credential-argument) printf 'Arguments that look like Apple ID credentials are refused.\nNever type a password or Apple ID here. Run `%s` and enter them at xtool'"'"'s own prompt.' "$XTOOL_LOGIN_COMMAND" ;;
+    credential-argument) printf 'Arguments that look like Apple ID credentials are refused.\nNever type a password or Apple ID here. Run `<xtool> auth login` and enter them at xtool'"'"'s own prompt.' ;;
     unexpected-argument) printf 'Unexpected argument. Use --help to see the options.' ;;
     unknown-option) printf 'Unknown option: %s. Use --help to see the options.' "$1" ;;
     conflicting-sources) printf 'Use either --ipa FILE or --run-id ID, not both.' ;;
@@ -75,9 +121,10 @@ message_text() { # key [args...]
     bundle-id-unreadable) printf 'Could not read the bundle ID from %s. Is it a TapSpend IPA, and are unzip and python3 installed?' "$1" ;;
     bundle-id-mismatch) printf 'The IPA bundle ID is %s but %s is expected.\nInstalling a different ID would create a second app and lose your data.' "$1" "$2" ;;
     bundle-id-unknown) printf 'Cannot determine the expected bundle ID. Run from the repository or set TAPSPEND_EXPECTED_BUNDLE_ID.' ;;
-    xtool-missing) printf 'xtool %s was not found. Put the pinned AppImage at %s or on PATH as `xtool`.' "$XTOOL_VERSION" "$KIT_XTOOL" ;;
-    xtool-version) printf 'xtool must be version %s but reported: %s' "$XTOOL_VERSION" "$1" ;;
-    xtool-login) printf 'xtool has no usable saved login (missing or expired).\nLog in once, then run this script again:\n  %s' "$XTOOL_LOGIN_COMMAND" ;;
+    xtool-missing) printf 'No allow-listed xtool was found in %s or on PATH.\nPut the preferred build there as %s; --help explains how to build it.' "$1" "$2" ;;
+    xtool-unknown) printf '%s has SHA-256 %s, which is not an allow-listed xtool build.\nUse a build listed by --help, or verify a new release and add its checksum to XTOOL_ALLOWLIST.' "$1" "$2" ;;
+    xtool-login) printf 'xtool has no usable saved login (missing or expired).\nLog in once, then run this script again:\n  %s auth login' "$1" ;;
+    anisette-unavailable) printf 'The anisette server that xtool needs before signing in to Apple is not answering correctly (xtool %s).\nIt is a third-party helper server and is usually down only for a while. Nothing was sent to your Apple ID and nothing was installed.\nTry again later, once; do not retry in a loop.\nDetail: %s' "$1" "$2" ;;
     tool-missing) printf '%s is not installed.\nInstall it with: sudo apt-get install -y %s' "$1" "$2" ;;
     gh-failed) printf 'GitHub CLI could not %s.\nCheck you are logged in with `gh auth login`, or use --ipa with a local file.' "$1" ;;
     usbmuxd-down) printf 'usbmuxd is not running.\nStart it with: sudo systemctl start usbmuxd\n(install with: sudo apt-get install -y usbmuxd)' ;;
@@ -94,6 +141,7 @@ exit_code_for() {
   case "$1" in
     credential-argument | unexpected-argument | unknown-option | conflicting-sources | missing-value | invalid-run-id) echo 64 ;;
     ipa-missing | checksum-missing) echo 66 ;;
+    anisette-unavailable) echo 69 ;;
     *) echo 1 ;;
   esac
 }
@@ -104,6 +152,12 @@ fail() { # key [args...]
 }
 
 info() { printf '%s\n' "$*"; }
+
+print_help() { # the header comment, then the allow-list it refers to
+  awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
+  printf '\nAllow-listed xtool builds in %s, most preferred first:\n' "$KIT_DIR"
+  allowlist_entries | awk -F'|' '{ printf "  %s\n    %s\n    SHA-256 %s\n", $2, $3, $1 }'
+}
 
 # --- Arguments -------------------------------------------------------------------------
 IPA=""
@@ -124,7 +178,7 @@ option_value() { # option value-or-empty ; refuses a missing value
 parse_args() {
   while [ "$#" -gt 0 ]; do
     case "$1" in
-      -h | --help) sed -n '2,22p' "$0"; exit 0 ;;
+      -h | --help) print_help; exit 0 ;;
       --dry-run) DRY_RUN=true ;;
       --ipa) option_value "$1" "${2:-}"; IPA="$2"; shift ;;
       --run-id) option_value "$1" "${2:-}"; RUN_ID="$2"; shift ;;
@@ -163,6 +217,10 @@ download_artifact() { # sets IPA
 # --- Preflight checks (each stops the script with a recovery message) ---------------------
 first_field() { awk '{print $1; exit}'; }
 
+sha256_of() { # file -> hex digest, empty when unreadable
+  "$SHA256" "$1" 2>/dev/null | first_field || true
+}
+
 check_ipa_present() {
   [ -f "$IPA" ] || fail ipa-missing "$IPA"
 }
@@ -171,7 +229,7 @@ check_checksum() {
   local expected actual
   [ -f "$IPA.sha256" ] || fail checksum-missing "$IPA.sha256"
   expected="$(first_field < "$IPA.sha256")"
-  actual="$("$SHA256" "$IPA" | first_field)"
+  actual="$(sha256_of "$IPA")"
   [ -n "$actual" ] && [ "$actual" = "$expected" ] || fail checksum-mismatch "$(basename "$IPA")"
 }
 
@@ -184,25 +242,33 @@ check_bundle_id() {
   [ "$actual" = "$expected" ] || fail bundle-id-mismatch "$actual" "$expected"
 }
 
+kit_xtool() { # path of the most preferred allow-listed file present in the kit
+  local file
+  while IFS='|' read -r _ file _; do
+    if [ -x "$KIT_DIR/$file" ]; then printf '%s\n' "$KIT_DIR/$file"; return 0; fi
+  done < <(allowlist_entries)
+  return 1
+}
+
+# Picks TAPSPEND_XTOOL, else the kit file, else `xtool` on PATH, and accepts it only if
+# its SHA-256 is allow-listed, whatever its name. Sets XTOOL and XTOOL_LABEL.
 resolve_xtool() {
-  if [ -z "$XTOOL" ]; then
-    if [ -x "$KIT_XTOOL" ]; then XTOOL="$KIT_XTOOL"; else XTOOL="xtool"; fi
-  fi
-  command -v "$XTOOL" >/dev/null 2>&1 || fail xtool-missing
+  local candidate="${TAPSPEND_XTOOL:-}" path digest label=""
+  [ -n "$candidate" ] || candidate="$(kit_xtool)" || candidate="xtool"
+  path="$(command -v "$candidate")" || fail xtool-missing "$KIT_DIR" "$(preferred_xtool_file)"
+  digest="$(sha256_of "$path")"
+  [ -z "$digest" ] || label="$(allowlist_field 3 1 "$digest")"
+  [ -n "$label" ] || fail xtool-unknown "$path" "${digest:-unreadable}"
+  XTOOL="$path"
+  XTOOL_LABEL="$label"
+  info "Using xtool $XTOOL_LABEL: $XTOOL"
 }
 
-check_xtool_version() {
-  local reported
-  reported="$("$XTOOL" --version 2>&1 | head -1)" || true
-  printf '%s\n' "$reported" | grep -Eq "(^|[^0-9.])${XTOOL_VERSION//./\\.}($|[^0-9.])" \
-    || fail xtool-version "${reported:-no output}"
-}
-
-# xtool 1.24.0 exits 0 even when logged out and prints "Logged out", so the text is checked too.
+# xtool exits 0 even when logged out and prints "Logged out", so the text is checked too.
 check_xtool_login() {
   local status_text
-  status_text="$("$XTOOL" auth status 2>&1)" || fail xtool-login
-  ! printf '%s' "$status_text" | grep -Eiq 'logged[[:space:]]+out' || fail xtool-login
+  status_text="$("$XTOOL" auth status 2>&1)" || fail xtool-login "$XTOOL"
+  ! grep -Eiq 'logged[[:space:]]+out' <<<"$status_text" || fail xtool-login "$XTOOL"
 }
 
 check_usbmuxd() {
@@ -226,20 +292,36 @@ check_device() {
   IOS_VERSION="$version"
 }
 
+anisette_failure_detail() { # exit-status output ; one line, never the anisette data itself
+  case "$1" in
+    0) echo "the answer has no X-Apple-I-MD-M header" ;;
+    124 | 137) echo "no answer within ${ANISETTE_TIMEOUT} seconds" ;;
+    *) grep -m1 -i '^error' <<<"$2" | cut -c1-240 || echo "xtool exited with status $1" ;;
+  esac
+}
+
+# One request, never retried. Its output (device identifiers) is not printed.
+check_anisette() {
+  local output status=0
+  output="$(timeout --kill-after=5 "$ANISETTE_TIMEOUT" "$XTOOL" ds anisette 2>&1)" || status=$?
+  if [ "$status" -eq 0 ] && grep -q '^X-Apple-I-MD-M:' <<<"$output"; then return 0; fi
+  fail anisette-unavailable "$XTOOL_LABEL" "$(anisette_failure_detail "$status" "$output")"
+}
+
 run_preflight() {
   check_ipa_present
   check_checksum
   check_bundle_id
   resolve_xtool
-  check_xtool_version
   check_xtool_login
   check_usbmuxd
   check_device
+  check_anisette
 }
 
 # --- Install -----------------------------------------------------------------------------
 install_app() {
-  info "Installing $(basename "$IPA") on the iPhone (iOS $IOS_VERSION) with xtool $XTOOL_VERSION"
+  info "Installing $(basename "$IPA") on the iPhone (iOS $IOS_VERSION) with xtool $XTOOL_LABEL"
   "$XTOOL" install --udid "$UDID" "$IPA" || fail install-failed
   info "Installed. Open TapSpend on the iPhone."
 }
@@ -253,11 +335,13 @@ main() {
   TEMP_DIRS=()
   UDID=""
   IOS_VERSION=""
+  XTOOL=""
+  XTOOL_LABEL=""
   trap cleanup EXIT
   parse_args "$@"
   if [ -z "$IPA" ]; then download_artifact; fi
   run_preflight
-  info "All checks passed (bundle ID, checksum, xtool $XTOOL_VERSION login, usbmuxd, iPhone iOS $IOS_VERSION)."
+  info "All checks passed (bundle ID, checksum, allow-listed xtool with saved login, usbmuxd, iPhone iOS $IOS_VERSION, anisette server)."
   if "$DRY_RUN"; then
     info "Dry run: not installing. Would run: $XTOOL install --udid $UDID $IPA"
     return 0
