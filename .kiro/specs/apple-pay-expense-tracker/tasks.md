@@ -314,7 +314,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Use Swift Charts for daily and monthly buckets, list matching expenses by newest day, open a selected expense in the editor and show an Add Expense action when no expense matches.
     - _Requirements: 14.8, 14.9, 14.10, 14.12_
 
-  - [ ] 9.4 Connect live observation and launch defaults
+  - [x] 9.4 Connect live observation and launch defaults
     Select This month, all cards and all categories on launch, and recompute the snapshot after capture, assignment, edit, delete or restore without restarting the app.
     - _Requirements: 12.7, 14.13_
 
