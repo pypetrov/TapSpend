@@ -310,7 +310,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
     Render exact aggregate results, shares and counts, Uncategorized and Unknown card rows, deterministic descending order and a separate section for every currency.
     - _Requirements: 14.3, 14.4, 14.5, 14.6, 14.7, 14.11_
 
-  - [ ] 9.3 Implement charts, grouped history, detail routing and the empty state
+  - [x] 9.3 Implement charts, grouped history, detail routing and the empty state
     Use Swift Charts for daily and monthly buckets, list matching expenses by newest day, open a selected expense in the editor and show an Add Expense action when no expense matches.
     - _Requirements: 14.8, 14.9, 14.10, 14.12_
 
