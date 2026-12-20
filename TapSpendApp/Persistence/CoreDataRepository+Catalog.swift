@@ -246,9 +246,3 @@ extension CoreDataRepository {
         }
     }
 }
-
-/// Lets a notification-center token cross a concurrency boundary; it is only ever used to unregister.
-private final class ObserverToken: @unchecked Sendable {
-    let value: NSObjectProtocol
-    init(_ value: NSObjectProtocol) { self.value = value }
-}

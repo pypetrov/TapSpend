@@ -55,6 +55,10 @@ struct OverviewView: View {
         .task { await pending.observe() }
         // The card and category options follow the store the same way.
         .task { await filter.observe() }
+        // The period moves on at midnight and at a month or year change, and after time away (requirement 14.13
+        // starts a launch on This month; a filter the user chose is kept when the app returns).
+        .task { await filter.followClock(notificationSignals(named: UIApplication.significantTimeChangeNotification)) }
+        .task(id: session.activationCount) { filter.refreshPeriod() }
         // The totals follow the filters and the store: a new query restarts the load and its observation.
         .task(id: filter.query) { await insights.observe(query: filter.query) }
         // Pushed from a flag, not from the banner, so the Inbox stays open (showing its empty state)

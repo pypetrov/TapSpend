@@ -135,6 +135,11 @@ final class OverviewFilterModel {
         apply(period)
     }
 
+    /// Re-resolves the period each time `changes` emits (the day or month rolled over), until the calling
+    /// task is cancelled. A custom range resolves to the same days, so it is never replaced.
+    func followClock(_ changes: AsyncStream<Void>) async {
+        for await _ in changes { refreshPeriod() }
+    }
     @discardableResult
     private func apply(_ candidate: ExpensePeriod) -> Bool {
         do {
