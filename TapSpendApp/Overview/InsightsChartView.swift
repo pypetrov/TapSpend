@@ -15,6 +15,9 @@ struct InsightsChartView: View {
                     y: .value("insights.chart.axis.amount", point.plotValue)
                 )
                 .foregroundStyle(.tint)
+                // Each bar reads as its day or month and the exactly formatted amount.
+                .accessibilityLabel(Text(verbatim: point.label))
+                .accessibilityValue(Text(verbatim: point.amountText))
             }
             // No numbers on the y axis: the amounts are written from exact values, in the caption below.
             .chartYAxis(.hidden)

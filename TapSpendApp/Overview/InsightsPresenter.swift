@@ -25,10 +25,10 @@ struct InsightsPresenter {
     }
 
     func sections(for snapshot: InsightsSnapshot) -> [InsightsSection] {
-        snapshot.currencies.map(section(for:))
+        snapshot.currencies.map { section(for: $0, granularity: snapshot.granularity) }
     }
 
-    func section(for insights: CurrencyInsights) -> InsightsSection {
+    func section(for insights: CurrencyInsights, granularity: ChartGranularity) -> InsightsSection {
         let totalText = formatter.string(for: Money(amount: insights.total, currency: insights.currency))
         let countText = Self.countText(insights.count)
         return InsightsSection(

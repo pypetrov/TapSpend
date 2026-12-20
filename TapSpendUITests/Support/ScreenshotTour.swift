@@ -69,7 +69,7 @@ extension TapSpendUITestCase {
         app.terminate()
     }
     /// The EUR chart, the top of the history, and the empty state of a filter nothing matches (the
-    /// seed stores no Health expense). The pages above show them in passing; these name them.
+    /// seed stores no Coffee expense). The pages above show them in passing; these name them.
     @MainActor
     fileprivate func captureChartHistoryAndEmptyState(in app: XCUIApplication, _ configuration: ScreenshotConfiguration) {
         let scroll = app.scrollViews.firstMatch
@@ -81,7 +81,7 @@ extension TapSpendUITestCase {
         captureScreen("insights-history", in: configuration)
         let category = overviewFilter("category", in: app)
         app.scrollToElement(category, in: scroll, direction: .up)
-        chooseFilterItem("Health", from: category, in: app)
+        chooseFilterItem("Coffee", from: category, in: app)
         XCTAssertTrue(element("overview.empty", in: app).waitForExistence(timeout: 10), "The empty state did not show")
         captureScreen("insights-empty", in: configuration)
     }

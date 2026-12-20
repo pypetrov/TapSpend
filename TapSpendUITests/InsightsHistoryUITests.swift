@@ -41,8 +41,8 @@ final class InsightsHistoryUITests: TapSpendUITestCase {
         let app = launchInsights()
         guard waitForPickerElement("insights.section.EUR", in: app, "The insights did not appear") else { return }
         waitForLabel("insights.total.EUR", containing: ["80.00", "5 expenses"], in: app)
-        // The seed stores no Health expense.
-        chooseFilterItem("Health", from: overviewFilter("category", in: app), in: app)
+        // The seed stores no Coffee expense, and Coffee is near the top of the menu at any text size.
+        chooseFilterItem("Coffee", from: overviewFilter("category", in: app), in: app)
         XCTAssertTrue(element("overview.empty", in: app).waitForExistence(timeout: 10), "The empty state did not show")
         XCTAssertFalse(element("insights.section.EUR", in: app).exists, "The totals show with no match")
         attachScreenshot(named: "insights-empty")
