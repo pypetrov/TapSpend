@@ -1,21 +1,19 @@
 import SwiftUI
-
-/// The Overview's insights: one section per currency, each with its total and its category and card
-/// breakdowns (requirement 14). The model decides everything; this view only lays it out.
+/// The Overview's insights (requirement 14): one section per currency with its total, chart and
+/// breakdowns, then the expenses grouped by day, or the empty state when nothing matches the filters.
+/// The model decides everything; this view only lays it out. `onOpen` shows a route over the Overview.
 struct InsightsView: View {
     let model: InsightsModel
-
+    let onOpen: @MainActor (AppRoute) -> Void
     var body: some View {
         VStack(spacing: 16) {
-            ForEach(model.sections) { section in
-                InsightsSectionView(section: section)
-            }
-            // Task 9.3 replaces this text with the empty state (requirement 14.12) and adds the charts
-            // and the grouped expense list below the sections, reading `model.snapshot`.
             if model.isEmpty {
-                Text("insights.empty")
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("insights.empty")
+                InsightsEmptyView { onOpen(.addExpense) }
+            } else {
+                ForEach(model.sections) { section in
+                    InsightsSectionView(section: section)
+                }
+                InsightsHistoryView(days: model.days, onSelect: onOpen)
             }
         }
         .frame(maxWidth: .infinity)

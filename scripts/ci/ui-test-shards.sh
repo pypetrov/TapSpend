@@ -3,9 +3,9 @@
 # To add a UI test class, put its name on a line below; `check` (run first in CI) fails if a
 # class in TapSpendUITests is in no shard, in two shards, or a listed class does not exist.
 #
-# Groups are balanced by the job durations of CI run 50541015232 (pending 9, screenshot tours 12 and 13,
-# settings 13 and onboarding 13 minutes, the last one counted from its start after a unit-test job freed its
-# runner); the shortest shard, pending, takes the one-launch InsightsUITests.
+# Groups are balanced by the job durations of CI run 50544177718 (pending 9.5, screenshot tours 12.5 each,
+# settings 14 and onboarding 12.5 minutes, the light tour counted from its start after a unit-test job freed its
+# runner); the shortest shard, pending, takes the one-launch InsightsUITests and the three-launch InsightsHistoryUITests.
 # Each screenshot tour (about 12 app launches) is slowest and runs alone on its own Simulator.
 #
 # Usage:
@@ -21,7 +21,7 @@ screenshots-light  ScreenshotTourLightUITests
 screenshots-dark   ScreenshotTourDarkUITests
 settings     CardSettingsUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests OverviewFilterUITests
 onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests ExpenseEditUITests
-pending      PendingInboxUITests ExpenseFormUITests PickerRecoveryUITests InsightsUITests
+pending      PendingInboxUITests ExpenseFormUITests PickerRecoveryUITests InsightsUITests InsightsHistoryUITests
 TABLE
 }
 

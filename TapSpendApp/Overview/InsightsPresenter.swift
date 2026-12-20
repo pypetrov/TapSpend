@@ -7,13 +7,19 @@ import Foundation
 struct InsightsPresenter {
     let formatter: MoneyFormatter
     let locale: Locale
+    /// The calendar the filters resolved the period with, so days and months are named as they were bucketed.
+    let calendar: Calendar
     /// Names and styles for the rows. A category or card missing here still gets a row, because its money counts.
     let categories: [UUID: CategorySnapshot]
     let cards: [UUID: CardSnapshot]
 
-    init(locale: Locale = .current, categories: [UUID: CategorySnapshot] = [:], cards: [UUID: CardSnapshot] = [:]) {
+    init(
+        locale: Locale = .current, calendar: Calendar = .current,
+        categories: [UUID: CategorySnapshot] = [:], cards: [UUID: CardSnapshot] = [:]
+    ) {
         self.formatter = MoneyFormatter(locale: locale)
         self.locale = locale
+        self.calendar = calendar
         self.categories = categories
         self.cards = cards
     }
@@ -31,7 +37,8 @@ struct InsightsPresenter {
             countText: countText,
             totalAccessibilityLabel: Self.spoken([String(localized: "insights.total.label"), totalText, countText]),
             categoryRows: insights.categoryRows.map { categoryRow($0, currency: insights.currency) },
-            cardRows: insights.cardRows.map { cardRow($0, currency: insights.currency) }
+            cardRows: insights.cardRows.map { cardRow($0, currency: insights.currency) },
+            chart: chart(for: insights, granularity: granularity)
         )
     }
 
@@ -113,7 +120,7 @@ struct InsightsPresenter {
     }
 
     /// Joins the parts of one VoiceOver label.
-    private static func spoken(_ parts: [String]) -> String {
+    static func spoken(_ parts: [String]) -> String {
         parts.joined(separator: ", ")
     }
 }

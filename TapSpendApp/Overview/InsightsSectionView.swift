@@ -22,6 +22,7 @@ struct InsightsSectionView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(section.totalAccessibilityLabel)
             .accessibilityIdentifier("insights.total.\(section.id)")
+            InsightsChartView(chart: section.chart)
             InsightsBreakdownView(title: "insights.byCategory.title", rows: section.categoryRows)
             InsightsBreakdownView(title: "insights.byCard.title", rows: section.cardRows)
         }
@@ -38,6 +39,7 @@ struct InsightsSectionView: View {
 private struct InsightsBreakdownView: View {
     let title: LocalizedStringKey
     let rows: [InsightsRow]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -45,6 +47,8 @@ private struct InsightsBreakdownView: View {
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
             ForEach(rows) { row in
+                // Stacked rows run together at accessibility text sizes, so a thin line separates them.
+                if typeSize.isAccessibilitySize, row.id != rows.first?.id { Divider() }
                 InsightsRowView(row: row)
             }
         }

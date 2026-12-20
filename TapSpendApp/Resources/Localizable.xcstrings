@@ -2066,6 +2066,66 @@
         }
       }
     },
+    "insights.chart.axis.amount": {
+      "comment": "Name of the Overview chart y axis, read by VoiceOver",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount"
+          }
+        }
+      }
+    },
+    "insights.chart.axis.date": {
+      "comment": "Name of the Overview chart x axis, read by VoiceOver",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "insights.chart.peak %@ %@": {
+      "comment": "Caption of the Overview chart naming its highest bar; %1$@ is the amount, %2$@ the day or month",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highest %@, %@"
+          }
+        }
+      }
+    },
+    "insights.chart.title.day": {
+      "comment": "Title of the Overview chart that has one bar per day",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily spending"
+          }
+        }
+      }
+    },
+    "insights.chart.title.month": {
+      "comment": "Title of the Overview chart that has one bar per month",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly spending"
+          }
+        }
+      }
+    },
     "insights.count %lld": {
       "comment": "Number of expenses in a total or breakdown row; %lld is the count",
       "extractionState": "manual",
@@ -2090,14 +2150,14 @@
         }
       }
     },
-    "insights.empty": {
-      "comment": "Overview text when no expense matches the filters",
+    "insights.history.title": {
+      "comment": "Heading of the Overview list of expenses grouped by day",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No expenses for this filter"
+            "value": "Expenses"
           }
         }
       }
@@ -2422,6 +2482,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Custom range"
+          }
+        }
+      }
+    },
+    "overview.empty.add": {
+      "comment": "Overview empty state button that opens the manual expense form",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add expense"
+          }
+        }
+      }
+    },
+    "overview.empty.description": {
+      "comment": "Overview empty state explanation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing matches these filters. Change them or add an expense."
+          }
+        }
+      }
+    },
+    "overview.empty.title": {
+      "comment": "Overview empty state title when no expense matches the filters",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No expenses found"
           }
         }
       }

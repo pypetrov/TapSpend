@@ -9,6 +9,7 @@ import Foundation
 /// What it stores, for the UI test and the screenshots:
 /// - EUR: Groceries 30.00 and 12.50 and Food 20.00 (cards "Revolut Visa" and "UBB Mastercard"),
 ///   Transport 10.00 with no card, and a pending 7.50. Total 80.00 in 5 expenses.
+/// - The Transport expense is dated on a second day of the month (see `secondDay(after:)`), so the history has two day groups.
 /// - USD: Entertainment 25.00 on "UBB Mastercard".
 /// - A pending payment with no amount, which no total or breakdown counts.
 enum InsightsFixture {
@@ -22,6 +23,8 @@ enum InsightsFixture {
         let amount: Decimal
         let currency: CurrencyCode
         let cardName: String?
+        /// True for the expense dated on the month's second day instead of now.
+        var onSecondDay = false
     }
 
     static let revolut = "Revolut Visa"
@@ -31,10 +34,16 @@ enum InsightsFixture {
         FiledExpense(categoryKey: "groceries", amount: 30, currency: .eur, cardName: revolut),
         FiledExpense(categoryKey: "groceries", amount: 12.5, currency: .eur, cardName: revolut),
         FiledExpense(categoryKey: "food", amount: 20, currency: .eur, cardName: ubb),
-        FiledExpense(categoryKey: "transport", amount: 10, currency: .eur, cardName: nil),
+        FiledExpense(categoryKey: "transport", amount: 10, currency: .eur, cardName: nil, onSecondDay: true),
         FiledExpense(categoryKey: "entertainment", amount: 25, currency: .usd, cardName: ubb),
     ]
 
+    /// Another day that is still in the current month: yesterday, or tomorrow on the 1st, so "This month"
+    /// holds both days whatever today is.
+    static func secondDay(after now: Date, calendar: Calendar = .current) -> Date {
+        let step = calendar.component(.day, from: now) > 1 ? -1 : 1
+        return calendar.date(byAdding: .day, value: step, to: now) ?? now
+    }
     /// The word after `-tapspend.uiTest.seed`, read from the raw arguments rather than through
     /// UserDefaults, which parses argument values as property lists.
     private static var requestedName: String? {
@@ -81,7 +90,8 @@ enum InsightsFixture {
             _ = try await repository.saveManual(
                 ExpenseDraft(
                     money: Money(amount: expense.amount, currency: expense.currency), merchant: "Insights fixture",
-                    cardID: card?.id, categoryID: category.id, paymentDate: now),
+                    cardID: card?.id, categoryID: category.id,
+                    paymentDate: expense.onSecondDay ? secondDay(after: now) : now),
                 at: now)
         }
         report.stage = "storing the pending payments"

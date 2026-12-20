@@ -32,6 +32,8 @@ struct InsightsSection: Identifiable, Equatable {
     let totalAccessibilityLabel: String
     let categoryRows: [InsightsRow]
     let cardRows: [InsightsRow]
+    /// The currency's spending over the period, one bar per day or month.
+    let chart: InsightsChart
 
     var id: String { currency.rawValue }
 }

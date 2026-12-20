@@ -5,6 +5,9 @@ enum InsightsText {
     static let catalogKeys: [String] = [
         "insights.total.label", "insights.byCategory.title", "insights.byCard.title",
         "insights.category.uncategorized", "insights.category.unknown", "insights.card.unknown",
-        "insights.empty", "insights.count %lld", "insights.share.spoken %@",
+        "insights.count %lld", "insights.share.spoken %@",
+        "insights.chart.title.day", "insights.chart.title.month", "insights.chart.peak %@ %@",
+        "insights.chart.axis.date", "insights.chart.axis.amount",
+        "insights.history.title", "overview.empty.title", "overview.empty.description", "overview.empty.add",
     ]
 }

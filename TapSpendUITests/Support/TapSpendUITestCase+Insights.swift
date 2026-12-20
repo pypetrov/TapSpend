@@ -21,4 +21,31 @@ extension TapSpendUITestCase {
         }
         XCTFail("\(identifier) \(target.exists ? "reads \"\(target.label)\"" : "is not shown"), expected \(parts)", file: file, line: line)
     }
+    /// An Overview filter menu: `period`, `card` or `category`.
+    @MainActor
+    func overviewFilter(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "overview.filter.\(name)").firstMatch
+    }
+    /// Opens an Overview filter menu and taps one of its items by title.
+    @MainActor
+    func chooseFilterItem(
+        _ title: String, from menu: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        menu.tap()
+        let item = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", title)).firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 10), "The menu has no item \(title)", file: file, line: line)
+        item.tap()
+    }
+    /// The history's day headings, top to bottom, as `history.day.<yyyy-mm-dd>` identifiers.
+    @MainActor
+    func historyDayIdentifiers(in app: XCUIApplication) -> [String] {
+        app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'history.day.'"))
+            .allElementsBoundByIndex.map(\.identifier)
+    }
+    /// The first history row whose label contains `text`, such as an amount.
+    @MainActor
+    func historyRow(containing text: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH 'history.row.' AND label CONTAINS %@", text)).firstMatch
+    }
 }

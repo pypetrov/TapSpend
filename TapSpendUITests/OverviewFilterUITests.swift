@@ -7,17 +7,17 @@ final class OverviewFilterUITests: TapSpendUITestCase {
     @MainActor
     func testReversedCustomDatesKeepThePeriodAndACardCanBeChosen() {
         let app = launchOverview()
-        let period = filter("period", in: app)
-        let card = filter("card", in: app)
+        let period = overviewFilter("period", in: app)
+        let card = overviewFilter("card", in: app)
         XCTAssertEqual(period.value as? String, "This month", "The Overview does not start on This month")
         XCTAssertEqual(card.value as? String, "All cards")
-        XCTAssertEqual(filter("category", in: app).value as? String, "All categories")
+        XCTAssertEqual(overviewFilter("category", in: app).value as? String, "All categories")
 
-        choose("Last month", from: period, in: app)
+        chooseFilterItem("Last month", from: period, in: app)
         XCTAssertEqual(period.value as? String, "Last month")
 
         // `-tapspend.uiTest.customRange reversed` opens the sheet from today back to yesterday.
-        choose("Custom range", from: period, in: app)
+        chooseFilterItem("Custom range", from: period, in: app)
         XCTAssertTrue(element("overview.filter.custom", in: app).waitForExistence(timeout: 10), "The custom range sheet did not open")
         app.buttons["overview.filter.custom.apply"].tap()
         let message = element("overview.filter.custom.message", in: app)
@@ -28,7 +28,7 @@ final class OverviewFilterUITests: TapSpendUITestCase {
         XCTAssertTrue(waitForDisappearance(of: element("overview.filter.custom", in: app)), "The sheet did not close")
         XCTAssertEqual(period.value as? String, "Last month", "The reversed range changed the period")
 
-        choose("Revolut Visa", from: card, in: app)
+        chooseFilterItem("Revolut Visa", from: card, in: app)
         XCTAssertEqual(card.value as? String, "Revolut Visa")
         XCTAssertEqual(period.value as? String, "Last month", "Choosing a card changed the period")
     }
@@ -40,22 +40,8 @@ final class OverviewFilterUITests: TapSpendUITestCase {
         guard waitForPickerElement("destination.categoryPicker", in: app) else { return app }
         app.buttons["picker.skip"].tap()
         waitForPickerToClose(in: app)
-        XCTAssertTrue(filter("period", in: app).waitForExistence(timeout: 10), "The Overview shows no filters")
+        XCTAssertTrue(overviewFilter("period", in: app).waitForExistence(timeout: 10), "The Overview shows no filters")
         return app
-    }
-
-    @MainActor
-    private func filter(_ name: String, in app: XCUIApplication) -> XCUIElement {
-        app.descendants(matching: .any).matching(identifier: "overview.filter.\(name)").firstMatch
-    }
-
-    /// Opens a filter menu and taps one of its items by title.
-    @MainActor
-    private func choose(_ title: String, from menu: XCUIElement, in app: XCUIApplication) {
-        menu.tap()
-        let item = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", title)).firstMatch
-        XCTAssertTrue(item.waitForExistence(timeout: 10), "The menu has no item \(title)")
-        item.tap()
     }
 
     @MainActor

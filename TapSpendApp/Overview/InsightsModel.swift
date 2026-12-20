@@ -15,6 +15,8 @@ final class InsightsModel {
     private(set) var snapshot: InsightsSnapshot?
     /// One section per currency, ordered by currency code. Never summed across currencies.
     private(set) var sections: [InsightsSection] = []
+    /// The matching expenses grouped by day, newest day first (requirement 14.9).
+    private(set) var days: [HistoryDay] = []
 
     var hasLoaded: Bool { snapshot != nil }
     /// True when nothing matches the filters (requirement 14.12). False before the first load.
@@ -47,11 +49,12 @@ final class InsightsModel {
         guard !Task.isCancelled else { return }
         let result = aggregator.aggregate(expenses: expenses, query: query, calendar: calendar)
         let presenter = InsightsPresenter(
-            locale: locale,
+            locale: locale, calendar: calendar,
             categories: Dictionary(categories.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
             cards: Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         )
         snapshot = result
         sections = presenter.sections(for: result)
+        days = presenter.historyDays(for: result)
     }
 }

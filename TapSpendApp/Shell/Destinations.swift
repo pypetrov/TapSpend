@@ -38,15 +38,12 @@ struct OverviewView: View {
                     SetupReminderBanner { isGuidePresented = true }
                 }
                 OverviewFilterBar(model: filter)
-                Image(systemName: "creditcard")
-                    .font(.system(size: 44))
-                    .accessibilityHidden(true)
-                Text("TapSpend")
-                    .font(.largeTitle.bold())
                 if pending.count > 0 {
                     PendingBannerView(count: pending.count) { isInboxPresented = true }
                 }
-                InsightsView(model: insights)
+                InsightsView(model: insights) { route in
+                    Task { await session.router.open(route) }
+                }
             }
             .padding()
         }

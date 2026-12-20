@@ -173,6 +173,20 @@ struct InsightsModelTests {
         }
     }
 
+    @Test func theHistoryListsTheMatchingExpensesAndEmptiesWithTheFilters() async throws {
+        try await withRig { model, fixture in
+            let older = try await file("5.00", category: food.id, at: Self.day.addingTimeInterval(-86_400), in: fixture)
+            let newer = try await file("10.00", category: groceries.id, in: fixture)
+            await model.reload(query: InsightsQuery(interval: Self.month))
+            #expect(model.days.flatMap(\.rows).map(\.id) == [newer.id, older.id])
+            #expect(model.days.flatMap(\.rows).map(\.route) == [.editExpense(newer.id), .editExpense(older.id)])
+            #expect(model.sections.first?.chart.points.count == 31)
+            await model.reload(query: InsightsQuery(interval: Self.month, categoryID: food.id))
+            #expect(model.days.flatMap(\.rows).map(\.id) == [older.id])
+            await model.reload(query: InsightsQuery(interval: Self.month, cardID: UUID()))
+            #expect(model.isEmpty && model.days.isEmpty && model.sections.isEmpty)
+        }
+    }
     // MARK: - Following the store
 
     @Test func theSectionsFollowAPaymentCapturedAndThenFiled() async throws {

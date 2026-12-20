@@ -19,7 +19,7 @@ final class InsightsUITests: TapSpendUITestCase {
             NSPredicate(format: "identifier BEGINSWITH 'insights.card.' AND label BEGINSWITH 'Revolut Visa, '")).firstMatch
         XCTAssertTrue(revolut.waitForExistence(timeout: 10), "There is no row for the Revolut Visa card")
         XCTAssertTrue(revolut.label.contains("50.00"), "The Revolut Visa row reads \(revolut.label)")
-        XCTAssertFalse(element("insights.empty", in: app).exists, "The empty text shows with data")
+        XCTAssertFalse(element("overview.empty", in: app).exists, "The empty state shows with data")
         attachScreenshot(named: "insights")
     }
 }
