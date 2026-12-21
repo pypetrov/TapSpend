@@ -40,7 +40,9 @@ extension TapSpendUITestCase {
         open("settings.cards", "card.list", form: ("card.list.add", "card.form", "card.form.cancel"),
              screen: "cards", in: app, configuration)
         open("settings.currency", "currency.list", screen: "currency", in: app, configuration)
-        open("settings.automationGuide", "automation.guide", screen: "automation-guide", in: app, configuration)
+        open("settings.automationGuide", "automation.guide", screen: "automation-guide", in: app, configuration) {
+            self.captureGuidePagesAndAdvancedNote(named: "automation-guide", in: app, configuration)
+        }
         captureSigningRow(in: app, configuration)
         app.terminate()
         captureInsights(in: configuration)
@@ -198,7 +200,9 @@ extension TapSpendUITestCase {
         for (completed, step) in steps.enumerated() {
             let app = launchApp(completedOnboardingSteps: completed, extraArguments: configuration.launchArguments)
             XCTAssertTrue(onboardingStep(step, in: app).waitForExistence(timeout: 10), "\(step) is not shown")
-            captureScreen("onboarding-\(completed + 1)-\(step)", in: configuration)
+            let screen = "onboarding-\(completed + 1)-\(step)"
+            captureScreen(screen, in: configuration)
+            if step == "automationGuide" { captureGuidePagesAndAdvancedNote(named: screen, in: app, configuration) }
             app.terminate()
         }
     }
@@ -230,6 +234,21 @@ extension TapSpendUITestCase {
         goBack(in: app)
     }
 
+    /// The rest of the Automation Guide, page by page down to Open Shortcuts, and then the advanced note
+    /// expanded. The guide is longer than the screen, more so at accessibility text sizes.
+    @MainActor
+    fileprivate func captureGuidePagesAndAdvancedNote(named screen: String, in app: XCUIApplication, _ configuration: ScreenshotConfiguration) {
+        let openShortcuts = app.buttons["automation.openShortcuts"]
+        var page = 0
+        while !openShortcuts.isHittable && page < 10 {
+            app.scrollViews.firstMatch.swipeUp()
+            page += 1
+            captureScreen("\(screen)-\(page)", in: configuration)
+        }
+        expandAdvancedAutomationNote(in: app)
+        app.scrollViews.firstMatch.swipeUp()
+        captureScreen("\(screen)-advanced", in: configuration)
+    }
     /// The Settings list, which is the first list on screen once the sheet is open.
     @MainActor
     fileprivate func settingsList(in app: XCUIApplication) -> XCUIElement {

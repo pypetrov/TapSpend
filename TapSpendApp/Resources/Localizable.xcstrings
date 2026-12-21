@@ -86,6 +86,66 @@
         }
       }
     },
+    "automation.note.firstPayment": {
+      "comment": "Note under the guide steps",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Cards appear after a payment.** iOS does not tell apps which cards an automation includes, so a card shows up in TapSpend after its first payment."
+          }
+        }
+      }
+    },
+    "automation.note.libraryShortcut": {
+      "comment": "Warning under the guide steps",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Use Create New Shortcut only.** Choosing an existing shortcut from your library leaves Amount, Merchant and Card Name unconnected, so payments arrive empty."
+          }
+        }
+      }
+    },
+    "automation.note.productName": {
+      "comment": "Note under the guide steps",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Card names.** TapSpend identifies a card by its name in Apple Wallet. Wallet often names a card by its product, for example “Debit Mastercard”, not by the bank. Rename the card in TapSpend after its first payment."
+          }
+        }
+      }
+    },
+    "automation.note.sameName.detail": {
+      "comment": "Advanced note, shown when expanded",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TapSpend can tell apart only one card per Wallet name. To separate two cards with the same name, create one automation per card. In each, choose that card under **When I tap**, and set Card Name to a different fixed text instead of Card or Pass."
+          }
+        }
+      }
+    },
+    "automation.note.sameName.title": {
+      "comment": "Title of the collapsed advanced note",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advanced: cards with the same name"
+          }
+        }
+      }
+    },
     "automation.open.button": {
       "comment": "Button that opens the Shortcuts app",
       "extractionState": "manual",
@@ -159,19 +219,19 @@
       }
     },
     "automation.step.action.detail": {
-      "comment": "Guide step 4 detail",
+      "comment": "Guide step 3 detail; bold words are the names on screen",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add an action, search for TapSpend and choose Log Apple Pay Payment."
+            "value": "The new shortcut shows **Receive transaction as input**. Add the TapSpend action **Log Apple Pay Payment**."
           }
         }
       }
     },
     "automation.step.action.title": {
-      "comment": "Guide step 4 title",
+      "comment": "Guide step 3 title",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -182,122 +242,170 @@
         }
       }
     },
-    "automation.step.cards.detail": {
-      "comment": "Guide step 3 detail",
+    "automation.step.amount.detail": {
+      "comment": "Guide step 4 detail; bold words are the names on screen",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Select every card you pay with in Apple Pay, then tap Next."
+            "value": "Tap **Amount**, choose **Select Variable**, then **Shortcut Input**, then **Amount**."
           }
         }
       }
     },
-    "automation.step.cards.title": {
-      "comment": "Guide step 3 title",
+    "automation.step.amount.title": {
+      "comment": "Guide step 4 title",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose your cards"
+            "value": "Connect Amount"
           }
         }
       }
     },
-    "automation.step.mapping.detail": {
-      "comment": "Guide step 5 detail",
+    "automation.step.automation.detail": {
+      "comment": "Guide step 1 detail; bold words are the names on screen",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap each field in the action and pick the matching value from the transaction: Amount to Amount, Merchant to Merchant, Card or Pass to Card Name, and Name to Wallet Label."
+            "value": "In Shortcuts, open **Automation**, tap **+**, then choose **Wallet**. Under **When I tap**, choose your cards, then choose **Run Immediately**."
           }
         }
       }
     },
-    "automation.step.mapping.title": {
-      "comment": "Guide step 5 title",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Map the payment fields"
-          }
-        }
-      }
-    },
-    "automation.step.newAutomation.detail": {
-      "comment": "Guide step 1 detail",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In Shortcuts, open the Automation tab and tap the + button."
-          }
-        }
-      }
-    },
-    "automation.step.newAutomation.title": {
+    "automation.step.automation.title": {
       "comment": "Guide step 1 title",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start a new automation"
+            "value": "Create a Wallet automation"
           }
         }
       }
     },
-    "automation.step.runImmediately.detail": {
-      "comment": "Guide step 6 detail",
+    "automation.step.cardName.detail": {
+      "comment": "Guide step 6 detail; bold words are the names on screen",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose Run Immediately, then tap Done, so every payment is logged without asking you first."
+            "value": "Tap **Card Name**, then choose **Shortcut Input**, then **Card or Pass**."
           }
         }
       }
     },
-    "automation.step.runImmediately.title": {
+    "automation.step.cardName.title": {
       "comment": "Guide step 6 title",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Select Run Immediately"
+            "value": "Connect Card Name"
           }
         }
       }
     },
-    "automation.step.transaction.detail": {
-      "comment": "Guide step 2 detail",
+    "automation.step.finish.detail": {
+      "comment": "Guide step 8 detail; bold words are the names on screen",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick Wallet as the trigger and choose Transaction, so the automation runs after each Apple Pay payment."
+            "value": "Turn **Show When Run** and **Open When Run** off, then tap **Done**."
           }
         }
       }
     },
-    "automation.step.transaction.title": {
+    "automation.step.finish.title": {
+      "comment": "Guide step 8 title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off the extras"
+          }
+        }
+      }
+    },
+    "automation.step.merchant.detail": {
+      "comment": "Guide step 5 detail; bold words are the names on screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap **Merchant**, then choose **Shortcut Input**, then **Merchant**."
+          }
+        }
+      }
+    },
+    "automation.step.merchant.title": {
+      "comment": "Guide step 5 title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Merchant"
+          }
+        }
+      }
+    },
+    "automation.step.newShortcut.detail": {
+      "comment": "Guide step 2 detail; bold words are the names on screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose **Create New Shortcut**. Do not pick an existing shortcut from My Shortcuts."
+          }
+        }
+      }
+    },
+    "automation.step.newShortcut.title": {
       "comment": "Guide step 2 title",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose Wallet, then Transaction"
+            "value": "Create a new shortcut"
+          }
+        }
+      }
+    },
+    "automation.step.walletLabel.detail": {
+      "comment": "Guide step 7 detail; bold words are the names on screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap **Wallet Label**, then choose **Shortcut Input**, then **Name**."
+          }
+        }
+      }
+    },
+    "automation.step.walletLabel.title": {
+      "comment": "Guide step 7 title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Wallet Label"
           }
         }
       }

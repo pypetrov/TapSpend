@@ -4,20 +4,39 @@ import Testing
 
 @testable import TapSpend
 
-/// Requirements 5.1, 5.2, 5.4 and 5.5: the guide's instructions, opening Shortcuts and the setup
-/// state that follows a capture.
+/// Requirements 5.2, 5.6 and 22.3 to 22.7: the guide's eight steps and notes, opening Shortcuts and the
+/// setup state that follows a capture.
 @MainActor
 @Suite("Automation guide")
 struct AutomationGuideTests {
     // MARK: - Instructions
-
-    @Test func theGuideListsTheSixInstructionsInTheOrderTheyArePerformed() {
+    @Test func theGuideListsTheEightConfirmedStepsInTheOrderTheyArePerformed() {
         #expect(AutomationGuideStep.allCases == [
-            .newAutomation, .transaction, .cards, .action, .mapping, .runImmediately,
+            .automation, .newShortcut, .action, .amount, .merchant, .cardName, .walletLabel, .finish,
         ])
-        #expect(AutomationGuideStep.allCases.map(\.number) == [1, 2, 3, 4, 5, 6])
+        #expect(AutomationGuideStep.allCases.map(\.number) == Array(1...8))
     }
-
+    @Test func theGuideHasTheLibraryWarningAndTheProductNameAndFirstPaymentNotes() {
+        #expect(AutomationGuideNote.allCases == [.libraryShortcut, .productName, .firstPayment])
+        #expect(AutomationGuideNote.allCases.filter(\.isWarning) == [.libraryShortcut])
+    }
+    @Test func everyStepAndNoteHasItsWordsInTheStringCatalog() {
+        let keys = AutomationGuideStep.allCases.flatMap { [$0.titleKey, $0.detailKey] }
+            + AutomationGuideNote.allCases.map(\.textKey)
+            + ["automation.note.sameName.title", "automation.note.sameName.detail"]
+        for key in keys {
+            let value = Bundle.main.localizedString(forKey: key, value: "MISSING", table: nil)
+            #expect(value != "MISSING" && !value.isEmpty, "\(key) is not in the String Catalog")
+        }
+    }
+    @Test func theNotesStateWhatRequirements22_4To22_7Ask() {
+        func text(_ key: String) -> String { Bundle.main.localizedString(forKey: key, value: nil, table: nil) }
+        #expect(text("automation.step.newShortcut.detail").contains("Create New Shortcut"))
+        #expect(text(AutomationGuideNote.libraryShortcut.textKey).contains("existing shortcut"))
+        #expect(text(AutomationGuideNote.productName.textKey).contains("Debit Mastercard"))
+        #expect(text(AutomationGuideNote.firstPayment.textKey).contains("first payment"))
+        #expect(text("automation.note.sameName.detail").contains("one automation per card"))
+    }
     // MARK: - Opening Shortcuts
 
     @Test func openingShortcutsUsesTheShortcutsURLScheme() async {

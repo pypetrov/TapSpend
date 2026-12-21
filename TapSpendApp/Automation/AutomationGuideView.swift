@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The Automation Guide: the numbered instructions and the Open Shortcuts button. One view used by
-/// onboarding and by Settings, so both always show the same instructions (requirement 5.6).
+/// The Automation Guide: the numbered instructions, the notes and the Open Shortcuts button. One view
+/// used by onboarding and by Settings, so both always show the same instructions (requirement 5.6).
 struct AutomationGuideView: View {
     let model: AutomationGuideModel
 
@@ -10,6 +10,7 @@ struct AutomationGuideView: View {
             ForEach(AutomationGuideStep.allCases) { step in
                 AutomationGuideStepRow(step: step)
             }
+            notes
             openShortcutsButton
             if model.openFailed {
                 Text("automation.open.failed")
@@ -24,6 +25,14 @@ struct AutomationGuideView: View {
         .accessibilityIdentifier("automation.guide")
     }
 
+    private var notes: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(AutomationGuideNote.allCases) { note in
+                AutomationGuideNoteRow(note: note)
+            }
+            AutomationGuideAdvancedNote()
+        }
+    }
     private var openShortcutsButton: some View {
         Button {
             Task { await model.openShortcuts() }
