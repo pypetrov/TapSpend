@@ -4,9 +4,16 @@ import SwiftUI
 /// whole text, and the button is its own element after it.
 struct EmptyCaptureWarningBanner: View {
     let onFix: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The icon sits above the text at accessibility sizes, so the text keeps the full width instead of a narrow column.
+    private var messageLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
+            messageLayout {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.title2)
                     .foregroundStyle(.orange)
