@@ -356,7 +356,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Generate optional texts with Unicode whitespace and capture sequences for at least 100 iterations, and verify the classification and that the warning follows the last capture.
     - _Requirements: 23.1, 23.3, 23.5, 23.6_
 
-  - [-] 13.5 Show the empty-capture warning on Home
+  - [x] 13.5 Show the empty-capture warning on Home
     Add a warning banner that says the automation is not sending payment details, with a button that opens the Automation Guide; show it only while the latest capture was empty and add view-model tests.
     - _Requirements: 23.3, 23.4, 23.5_
 
