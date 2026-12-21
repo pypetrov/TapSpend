@@ -2,7 +2,7 @@ import ExpenseCore
 import SwiftUI
 
 /// The Overview shows how many payments are waiting, with a banner that opens the Pending Inbox. The full Home screen is built in later
-/// tasks; the pending count follows the store, and the setup state reloads on every data change and app activation.
+/// tasks; the pending count follows the store, and the automation banner follows the recorded captures.
 struct OverviewView: View {
     let session: AppSession
     let dependencies: AppDependencies
@@ -11,9 +11,9 @@ struct OverviewView: View {
     @State private var filter: OverviewFilterModel
     /// The per-currency totals and breakdowns for the filter's query.
     @State private var insights: InsightsModel
-    @State private var setup: AutomationSetupState
+    /// The automation state behind the one banner about the automation (reminder or empty-capture warning).
+    @State private var automation: AutomationSetupModel
     @State private var guide: AutomationGuideModel
-    @State private var isGuidePresented = false
     @State private var isInboxPresented = false
 
     init(session: AppSession, dependencies: AppDependencies) {
@@ -25,7 +25,7 @@ struct OverviewView: View {
         )
         _filter = State(initialValue: filter)
         _insights = State(initialValue: InsightsModel(store: LiveInsightsStore(dependencies: dependencies), calendar: filter.calendar))
-        _setup = State(initialValue: dependencies.preferences.automationSetup)
+        _automation = State(initialValue: AutomationSetupModel(preferences: dependencies.preferences))
         _guide = State(initialValue: AutomationGuideModel(launcher: dependencies.shortcuts))
     }
 
@@ -34,8 +34,10 @@ struct OverviewView: View {
         // push content over it.
         ScrollView {
             VStack(spacing: 12) {
-                if setup.needsSetupReminder {
-                    SetupReminderBanner { isGuidePresented = true }
+                switch automation.banner {
+                case .setupReminder: SetupReminderBanner(onOpen: automation.openGuide)
+                case .emptyCaptureWarning: EmptyCaptureWarningBanner(onFix: automation.openGuide)
+                case nil: EmptyView()
                 }
                 SigningExpiryBanner(model: session.signing)
                 OverviewFilterBar(model: filter)
@@ -69,11 +71,12 @@ struct OverviewView: View {
                 Task { await session.router.open(route) }
             }
         }
-        .task(id: session.refreshToken) { setup = dependencies.preferences.automationSetup }
-        .sheet(isPresented: $isGuidePresented) {
+        // A capture through the App Intent updates the automation banner at once.
+        .task { await automation.observe() }
+        .sheet(isPresented: $automation.isGuidePresented) {
             NavigationStack {
                 AutomationGuideScreen(model: guide)
-                    .toolbar { Button("Close") { isGuidePresented = false } }
+                    .toolbar { Button("Close") { automation.isGuidePresented = false } }
             }
         }
     }

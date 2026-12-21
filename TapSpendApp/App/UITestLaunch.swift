@@ -1,3 +1,4 @@
+import ExpenseCore
 import SwiftUI
 
 /// Launch arguments that only the UI tests use. They exist in Debug builds only, so a Release
@@ -22,6 +23,10 @@ enum UITestLaunch {
     /// request without the system alert. The alert lives in SpringBoard, outside the app's accessibility tree,
     /// and stays on screen into the next launch, covering whatever the next test taps.
     static let notificationPermissionKey = "tapspend.uiTest.notificationPermission"
+    /// Pass `-tapspend.uiTest.lastCapture empty` to start with an automated capture that carried no payment
+    /// details, so Home shows the empty-capture warning. The standard launch arguments force a first-install
+    /// state (`-tapspend.lastAutomatedCapture ""`), which this one replaces; see `TapSpendUITestCase.launchApp`.
+    static let lastCaptureKey = "tapspend.uiTest.lastCapture"
     // `-tapspend.uiTest.pickerFixture <scenario>` stores a pending payment after launch and opens its
     // category picker; the scenarios are in `PickerFixture`, which reads the argument.
 
@@ -69,8 +74,10 @@ enum UITestLaunch {
     /// Call once at launch, before the store or the preferences are read.
     static func prepare() {
         #if DEBUG
-        guard UserDefaults.standard.bool(forKey: resetStoreKey) else { return }
-        resetSavedState()
+        if UserDefaults.standard.bool(forKey: resetStoreKey) { resetSavedState() }
+        if UserDefaults.standard.string(forKey: lastCaptureKey) == "empty" {
+            AppPreferences.live.recordAutomatedCapture(at: Date(), completeness: .empty)
+        }
         #endif
     }
 

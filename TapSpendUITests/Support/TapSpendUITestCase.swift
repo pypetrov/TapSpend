@@ -16,11 +16,12 @@ class TapSpendUITestCase: XCTestCase {
     @MainActor
     func launchApp(completedOnboardingSteps: Int, extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
+        // A first-install state (no capture yet), unless the test brings its own capture fixture.
+        let noCapture = extraArguments.contains("-tapspend.uiTest.lastCapture") ? [] : ["-tapspend.lastAutomatedCapture", ""]
         app.launchArguments = [
             "-tapspend.uiTest.resetStore", "YES",
             "-tapspend.onboarding.completedStep", String(completedOnboardingSteps),
-            "-tapspend.lastAutomatedCapture", "",
-        ] + Self.deniedNotificationPermission + extraArguments
+        ] + noCapture + Self.deniedNotificationPermission + extraArguments
         app.launch()
         return app
     }

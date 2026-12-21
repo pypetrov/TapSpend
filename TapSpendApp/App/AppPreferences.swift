@@ -22,6 +22,10 @@ struct AppPreferences: @unchecked Sendable {
     /// The app's real preferences (the standard domain).
     static let live = AppPreferences(defaults: .standard)
 
+    /// Posted after every `recordAutomatedCapture`, from whichever thread wrote it. Screens that show the
+    /// automation state (Home) re-read `automationSetup` when it arrives, so a capture made through the
+    /// App Intent while they are on screen is reflected without a relaunch.
+    static let automationSetupDidChange = Notification.Name("tapspend.automationSetupDidChange")
     /// Serializes the time and flag pair, so a reader never sees one from a different capture.
     private static let captureRecordLock = NSLock()
     private let defaults: UserDefaults
@@ -67,6 +71,8 @@ struct AppPreferences: @unchecked Sendable {
             defaults.set(date, forKey: Key.lastAutomatedCapture)
             defaults.set(completeness == .empty, forKey: Key.lastCaptureWasEmpty)
         }
+        // Outside the lock, so an observer that reads `automationSetup` straight away is not blocked.
+        NotificationCenter.default.post(name: Self.automationSetupDidChange, object: nil)
     }
 
     /// What the automation guide, the Home reminder and Settings need to know about the automation.

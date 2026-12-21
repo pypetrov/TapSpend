@@ -50,6 +50,54 @@
         }
       }
     },
+    "automation.emptyCapture.detail": {
+      "comment": "Home warning detail",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last automatic payment arrived without an amount, merchant or card. Check how the automation is set up."
+          }
+        }
+      }
+    },
+    "automation.emptyCapture.fix": {
+      "comment": "Home warning button that opens the automation guide",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fix setup"
+          }
+        }
+      }
+    },
+    "automation.emptyCapture.fix.hint": {
+      "comment": "Accessibility hint of the Home warning button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the automation guide"
+          }
+        }
+      }
+    },
+    "automation.emptyCapture.title": {
+      "comment": "Home warning title: the automation sent no payment details",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The automation isn't sending payment details"
+          }
+        }
+      }
+    },
     "automation.guide.title": {
       "comment": "Title of the automation guide screen and the Settings row",
       "extractionState": "manual",

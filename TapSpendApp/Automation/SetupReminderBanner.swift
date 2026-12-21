@@ -22,8 +22,7 @@ struct SetupReminderBanner: View {
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }
-            .padding()
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .bannerCard()
         }
         .buttonStyle(.plain)
         .accessibilityHint(Text("automation.reminder.hint"))

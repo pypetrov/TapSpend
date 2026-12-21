@@ -8,6 +8,7 @@
 # SigningExpiryUITests (about 110 s) joins settings, which brings it to about 370 s. A sixth UI shard is avoided:
 # unit tests and five UI shards already exceed the five concurrent macOS jobs of a free public repository (in that
 # run the onboarding shard waited 7 minutes for a runner), so another job would only queue.
+# EmptyCaptureWarningUITests (one launch, about 30 s) joins onboarding, the shortest group, which brings it to about 315 s.
 # Each screenshot tour (about 12 app launches) is slowest and runs alone on its own Simulator.
 #
 # Usage:
@@ -22,7 +23,7 @@ shard_table() {
 screenshots-light  ScreenshotTourLightUITests
 screenshots-dark   ScreenshotTourDarkUITests
 settings     CardSettingsUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests OverviewFilterUITests SigningExpiryUITests
-onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests ExpenseEditUITests
+onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests ExpenseEditUITests EmptyCaptureWarningUITests
 pending      PendingInboxUITests ExpenseFormUITests PickerRecoveryUITests InsightsUITests InsightsHistoryUITests
 TABLE
 }

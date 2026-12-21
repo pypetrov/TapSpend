@@ -22,8 +22,7 @@ struct SigningExpiryBanner: View {
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-            .padding()
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .bannerCard()
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("overview.signingReminder")
         }

@@ -47,6 +47,7 @@ extension TapSpendUITestCase {
         app.terminate()
         captureInsights(in: configuration)
         capturePendingInbox(in: configuration)
+        captureEmptyCaptureWarning(in: configuration)
         captureExpenseForm(in: configuration)
         capturePickers(in: configuration)
     }
@@ -63,6 +64,16 @@ extension TapSpendUITestCase {
         let row = element("settings.signingExpiry", in: app)
         app.scrollToElement(row, in: settingsList(in: app))
         captureScreen("settings-signing", in: configuration)
+    }
+    /// Home after an automated capture that carried no payment details, above the reinstall reminder: the warning
+    /// replaces the setup reminder that the first screenshot shows.
+    @MainActor
+    fileprivate func captureEmptyCaptureWarning(in configuration: ScreenshotConfiguration) {
+        let extra = ["-tapspend.uiTest.lastCapture", "empty"] + configuration.launchArguments + tourSigningArguments
+        let app = launchApp(completedOnboardingSteps: 5, extraArguments: extra)
+        XCTAssertTrue(element("overview.emptyCaptureWarning", in: app).waitForExistence(timeout: 10), "Home shows no empty-capture warning")
+        captureScreen("home-empty-capture", in: configuration)
+        app.terminate()
     }
     /// The manual expense form, empty and then filled in with an amount and a category.
     @MainActor

@@ -31,4 +31,10 @@ struct AutomationSetupStateTests {
         #expect(text.contains("Nov 15, 2023"))
         #expect(text.contains("12:13"))
     }
+    @Test func homeShowsAtMostOneBannerAndTheWarningNeedsACapture() {
+        #expect(AutomationSetupState(lastCapture: nil).homeBanner == .setupReminder)
+        #expect(AutomationSetupState(lastCapture: nil, lastCaptureWasEmpty: true).homeBanner == .setupReminder)
+        #expect(AutomationSetupState(lastCapture: moment, lastCaptureWasEmpty: true).homeBanner == .emptyCaptureWarning)
+        #expect(AutomationSetupState(lastCapture: moment, lastCaptureWasEmpty: false).homeBanner == nil)
+    }
 }
