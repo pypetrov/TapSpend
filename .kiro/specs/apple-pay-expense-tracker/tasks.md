@@ -332,7 +332,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Read `embedded.mobileprovision` on activation and hide all expiry UI when unavailable. Build the reinstall reminder and the "About and signing" expiry row as reusable views that 15.6 places on the Home tab and 15.9 in Settings › About. Replace one `signing-expiry` notification 24 hours before expiry, or schedule it at once inside that window.
     - _Requirements: 19.6, 19.7, 19.8, 19.9, 27.4, 27.17_
 
-  - [~] 9.8 Add signing-expiry UI and notification integration tests
+  - [x] 9.8 Add signing-expiry UI and notification integration tests
     Inject profiles and clocks to verify the hidden, 48-hour, 24-hour and expired states, the exact expiry-row formatting, single-notification replacement and no expiry UI in unsigned Simulator builds.
     - _Requirements: 19.6, 19.7, 19.8, 19.9_
 
