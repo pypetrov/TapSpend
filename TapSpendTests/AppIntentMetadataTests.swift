@@ -57,6 +57,24 @@ struct AppIntentMetadataTests {
         }
     }
 
+    /// The extracted data carries the summary template with the three inline parameter references.
+    /// Shortcuts derives the expanded list from the summary builder, and this test does not parse
+    /// that part of the actionsdata. Wallet Label is checked as an extracted parameter that the
+    /// summary template leaves out.
+    @Test func buildExtractedTheParameterSummary() throws {
+        let metadata = try ExtractedIntentMetadata.load()
+        #expect(metadata.contains("parameterSummary"), "extracted metadata has no parameter summary")
+        let template = "Log ${amount} at ${merchant} with ${cardName}"
+        #expect(metadata.contains(template), "extracted metadata is missing the summary \(template)")
+        #expect(metadata.contains("walletLabel"), "Wallet Label is not an extracted parameter")
+    }
+
+    @Test func summaryIsLocalizedInTheStringCatalog() throws {
+        let template = "Log ${amount} at ${merchant} with ${cardName}"
+        let value = Bundle(for: AppSession.self).localizedString(forKey: template, value: "<missing>", table: nil)
+        #expect(value == template)
+    }
+
     @Test func buildExtractedTheShortcutPhrase() throws {
         #expect(try ExtractedIntentMetadata.load().contains("Log a payment in"))
     }

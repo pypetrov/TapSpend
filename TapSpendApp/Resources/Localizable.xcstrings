@@ -1,6 +1,18 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Log ${amount} at ${merchant} with ${cardName}": {
+      "comment": "Parameter summary of the Log Apple Pay Payment action in Shortcuts",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log ${amount} at ${merchant} with ${cardName}"
+          }
+        }
+      }
+    },
     "TapSpend": {},
     "amount.issue.empty": {
       "comment": "Amount field error: nothing typed",

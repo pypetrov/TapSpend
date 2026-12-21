@@ -30,6 +30,15 @@ struct LogApplePayPaymentIntent: AppIntent {
     @Parameter(title: "Wallet Label")
     var walletLabel: String?
 
+    /// Shows the three main fields inline in the Shortcuts editor, so an unconnected field reads
+    /// as an empty placeholder. Wallet Label sits in the expanded list. The parameter titles and
+    /// identifiers above must not change: existing automations are bound to them.
+    static var parameterSummary: some ParameterSummary {
+        Summary("Log \(\.$amount) at \(\.$merchant) with \(\.$cardName)") {
+            \.$walletLabel
+        }
+    }
+
     init() {}
 
     init(amount: String?, merchant: String?, cardName: String?, walletLabel: String?) {

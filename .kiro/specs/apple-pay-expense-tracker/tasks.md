@@ -340,7 +340,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
   Make the Shortcuts setup self-explanatory, warn about empty captures, create cards only from payments with aliases and merge, and show unreadable amounts.
   - _Requirements: 22.1, 23.1, 24.1_
 
-  - [~] 13.1 Add the Capture Intent parameter summary
+  - [x] 13.1 Add the Capture Intent parameter summary
     Declare `parameterSummary` "Log ‹Amount› at ‹Merchant› with ‹Card Name›" with Wallet Label in the expanded list, keep the parameter titles stable, localize the summary and add a metadata test.
     - _Requirements: 22.1, 22.2_
 
