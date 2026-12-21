@@ -348,7 +348,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Replace `AutomationGuideStep` with the eight confirmed steps (Create New Shortcut, Receive transaction as input, the four connections, Show/Open When Run off). Add the library-shortcut warning, the Wallet product-name and first-payment notes and the collapsed same-name advanced note, and keep one component for onboarding and Settings.
     - _Requirements: 5.2, 5.6, 22.3, 22.4, 22.5, 22.6, 22.7_
 
-  - [~] 13.3 Classify empty captures and record the result
+  - [x] 13.3 Classify empty captures and record the result
     Add `CaptureCompleteness.classify` to ExpenseCore, return it in the capture receipt, write `tapspend.lastAutomatedCapture.wasEmpty` with the last-capture time, and expose `showsEmptyCaptureWarning` in `AutomationSetupState`.
     - _Requirements: 18.5, 23.1, 23.2, 23.6_
 
