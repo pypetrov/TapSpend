@@ -368,7 +368,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Generate disjoint-alias registries, Wallet-name variants, expenses and merge sequences for at least 500 iterations, and verify unique alias ownership, resolution before and after merge, expense conservation and target attributes.
     - _Requirements: 8.3, 24.1, 24.2, 24.3, 24.4, 24.7, 24.8, 24.9, 24.10, 24.11, 24.12_
 
-  - [-] 13.8 Persist card aliases and the atomic merge
+  - [x] 13.8 Persist card aliases and the atomic merge
     Add model version 2 with `CardAliasRecord` (unique normalized name), backfill one alias per existing card idempotently, match captures through aliases, and add a one-transaction `mergeCard` that moves expenses, aliases and the quick set, with migration and rollback tests.
     - _Requirements: 6.6, 24.1, 24.3, 24.4, 24.7, 24.8, 24.10, 24.11, 24.12_
 
