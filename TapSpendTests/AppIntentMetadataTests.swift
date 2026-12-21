@@ -57,16 +57,13 @@ struct AppIntentMetadataTests {
         }
     }
 
-    /// The extracted data carries the summary template with the three inline parameter references.
-    /// Shortcuts derives the expanded list from the summary builder, and this test does not parse
-    /// that part of the actionsdata. Wallet Label is checked as an extracted parameter that the
-    /// summary template leaves out.
+    /// The extracted action summary lists the three inline parameters in the summary string and
+    /// puts Wallet Label in `otherParameterIdentifiers`, the expanded list.
     @Test func buildExtractedTheParameterSummary() throws {
-        let metadata = try ExtractedIntentMetadata.load()
-        #expect(metadata.contains("parameterSummary"), "extracted metadata has no parameter summary")
-        let template = "Log ${amount} at ${merchant} with ${cardName}"
-        #expect(metadata.contains(template), "extracted metadata is missing the summary \(template)")
-        #expect(metadata.contains("walletLabel"), "Wallet Label is not an extracted parameter")
+        let summary = try ExtractedIntentMetadata.actionSummary()
+        #expect(summary.formatString == "Log ${amount} at ${merchant} with ${cardName}")
+        #expect(summary.inlineParameters == ["amount", "merchant", "cardName"])
+        #expect(summary.expandedParameters == ["walletLabel"])
     }
 
     @Test func summaryIsLocalizedInTheStringCatalog() throws {
@@ -87,10 +84,34 @@ private enum ExtractedIntentMetadata {
         var description: String { "no extracted App Intents metadata at \(path)" }
     }
 
-    static func load() throws -> String {
+    static func fileURL() throws -> URL {
         let url = Bundle(for: AppSession.self).bundleURL
             .appendingPathComponent("Metadata.appintents/extract.actionsdata")
-        guard let data = try? Data(contentsOf: url) else { throw Missing(path: url.path) }
-        return String(decoding: data, as: UTF8.self)
+        guard FileManager.default.fileExists(atPath: url.path) else { throw Missing(path: url.path) }
+        return url
+    }
+
+    static func load() throws -> String {
+        String(decoding: try Data(contentsOf: fileURL()), as: UTF8.self)
+    }
+
+    struct ActionSummary {
+        let formatString: String
+        let inlineParameters: [String]
+        let expandedParameters: [String]
+    }
+
+    /// The summary of `LogApplePayPaymentIntent` from `actions.…actionConfiguration.actionSummary`.
+    static func actionSummary() throws -> ActionSummary {
+        let url = try fileURL()
+        let root = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        let wrapper = (((root?["actions"] as? [String: Any])?["LogApplePayPaymentIntent"] as? [String: Any])?["actionConfiguration"] as? [String: Any])
+            .flatMap { $0["actionSummary"] as? [String: Any] }
+            .flatMap { $0["wrapper"] as? [String: Any] }
+        let text = wrapper?["summaryString"] as? [String: Any]
+        return ActionSummary(
+            formatString: text?["formatString"] as? String ?? "",
+            inlineParameters: text?["parameterIdentifiers"] as? [String] ?? [],
+            expandedParameters: wrapper?["otherParameterIdentifiers"] as? [String] ?? [])
     }
 }
