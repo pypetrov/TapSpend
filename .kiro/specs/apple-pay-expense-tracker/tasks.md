@@ -360,7 +360,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Add a warning banner that says the automation is not sending payment details, with a button that opens the Automation Guide; show it only while the latest capture was empty and add view-model tests.
     - _Requirements: 23.3, 23.4, 23.5_
 
-  - [~] 13.6 Add card aliases and merge planning to the Card Registry
+  - [x] 13.6 Add card aliases and merge planning to the Card Registry
     Give `CardSnapshot` a nonempty alias list, match a name against every alias, create a card only when none matches, and add `merging(_:into:targetHasQuickSet:)` and `removing(_:)`, keeping the app target compiling until 13.8 and 13.9 adopt them.
     - _Requirements: 8.3, 18.5, 24.1, 24.2, 24.3, 24.4, 24.7, 24.8, 24.9, 24.10, 24.11, 24.12_
 
