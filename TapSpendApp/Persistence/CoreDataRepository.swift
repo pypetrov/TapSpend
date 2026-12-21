@@ -99,10 +99,13 @@ final class CoreDataRepository: ExpenseRepository, @unchecked Sendable {
 
             let record = NSEntityDescription.insertNewObject(forEntityName: Entity.expense, into: context)
             RecordMapping.write(expense, to: record)
-            return CaptureReceipt(expense: expense, registeredNewCard: registeredNewCard)
+            let completeness = CaptureCompleteness.classify(
+                amount: input.amount, merchant: input.merchant, cardName: input.cardName)
+            return CaptureReceipt(expense: expense, registeredNewCard: registeredNewCard, completeness: completeness)
         }
-        // After the save: the Settings screen shows when the automation last worked (5.5).
-        preferences.lastAutomatedCapture = date
+        // After the save: Settings shows when the automation last worked (5.5) and Home warns when
+        // that capture was empty (23.2). Time and flag are written together.
+        preferences.recordAutomatedCapture(at: date, completeness: receipt.completeness)
         return receipt
     }
 

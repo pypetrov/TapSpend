@@ -16,10 +16,12 @@ struct CapturedPaymentInput: Sendable, Equatable {
     }
 }
 
-/// The result of a capture: the stored pending payment, and whether a card was registered for it.
+/// The result of a capture: the stored pending payment, whether a card was registered for it, and
+/// how much of the payment the automation delivered.
 struct CaptureReceipt: Sendable, Equatable {
     let expense: ExpenseSnapshot
     let registeredNewCard: Bool
+    let completeness: CaptureCompleteness
 }
 
 /// What the user entered when adding or editing an expense by hand (requirement 12).

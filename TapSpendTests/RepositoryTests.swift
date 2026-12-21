@@ -121,6 +121,18 @@ struct CaptureTests {
         _ = try await f.capture(at: at(42))
         #expect(f.preferences.lastAutomatedCapture == at(42))
     }
+    @Test func theReceiptClassifiesTheCaptureAndTheFlagIsWrittenWithTheTime() async throws {
+        let f = try await Fixture.make(); defer { f.destroy() }
+        #expect(!f.preferences.automationSetup.lastCaptureWasEmpty)
+        let empty = try await f.capture(nil, merchant: " ", card: "\u{00A0}", at: at(10))
+        #expect(empty.completeness == .empty)
+        #expect(f.preferences.automationSetup == AutomationSetupState(lastCapture: at(10), lastCaptureWasEmpty: true))
+        let partial = try await f.capture(nil, merchant: "Lidl", card: nil, at: at(20))
+        #expect(partial.completeness == .partial)
+        #expect(f.preferences.automationSetup == AutomationSetupState(lastCapture: at(20), lastCaptureWasEmpty: false))
+        let complete = try await f.capture(at: at(30))
+        #expect(complete.completeness == .complete)
+    }
 }
 
 @Suite("Manual entry and editing")

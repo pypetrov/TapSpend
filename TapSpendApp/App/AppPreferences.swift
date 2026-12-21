@@ -12,6 +12,7 @@ struct AppPreferences: @unchecked Sendable {
         static let defaultCurrency = "tapspend.defaultCurrency"
         static let appLockEnabled = "tapspend.appLock.enabled"
         static let lastAutomatedCapture = "tapspend.lastAutomatedCapture"
+        static let lastCaptureWasEmpty = "tapspend.lastAutomatedCapture.wasEmpty"
         static let categorySeedVersion = "tapspend.categorySeedVersion"
     }
 
@@ -21,6 +22,8 @@ struct AppPreferences: @unchecked Sendable {
     /// The app's real preferences (the standard domain).
     static let live = AppPreferences(defaults: .standard)
 
+    /// Serializes the time and flag pair, so a reader never sees one from a different capture.
+    private static let captureRecordLock = NSLock()
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults) {
@@ -57,9 +60,22 @@ struct AppPreferences: @unchecked Sendable {
         nonmutating set { defaults.set(newValue, forKey: Key.lastAutomatedCapture) }
     }
 
+    /// Records an automated capture: its time and whether it was an Empty_Capture, written together
+    /// so they always describe the same capture (requirement 23.2). A later capture overwrites both.
+    func recordAutomatedCapture(at date: Date, completeness: CaptureCompleteness) {
+        Self.captureRecordLock.withLock {
+            defaults.set(date, forKey: Key.lastAutomatedCapture)
+            defaults.set(completeness == .empty, forKey: Key.lastCaptureWasEmpty)
+        }
+    }
+
     /// What the automation guide, the Home reminder and Settings need to know about the automation.
     var automationSetup: AutomationSetupState {
-        AutomationSetupState(lastCapture: lastAutomatedCapture)
+        Self.captureRecordLock.withLock {
+            AutomationSetupState(
+                lastCapture: lastAutomatedCapture,
+                lastCaptureWasEmpty: defaults.bool(forKey: Key.lastCaptureWasEmpty))
+        }
     }
 
     var categorySeedVersion: Int {
