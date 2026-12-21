@@ -37,21 +37,31 @@ final class CaptureRig {
     private(set) var momentAtContinuation: StoreMoment?
     private(set) var momentAtNotification: StoreMoment?
 
+    /// The signing model every session of this rig shares, as the installed build's profile would survive a relaunch.
+    private let signing: SigningExpiryModel
     private var controller: PersistenceController
+
+    /// Builds the signing model over the rig's notification center, so the test can inject a profile and a clock.
+    typealias SigningSetup = @MainActor (FakeNotificationCenter) -> SigningExpiryModel
 
     /// Opens the store and, unless `sceneReady` is false, reports the scene as ready.
     static func make(
         permission: NotificationPermission = .allowedWithBadge,
         foreground: ForegroundState = .active,
         sceneReady: Bool = true,
-        undoClock: any UndoClock = SystemUndoClock()
+        undoClock: any UndoClock = SystemUndoClock(),
+        signing: SigningSetup = { _ in .unavailable() }
     ) async throws -> CaptureRig {
         let preferences = TestStore.isolatedPreferences()
         let controller = try await TestStore.make(preferences: preferences)
         let center = FakeNotificationCenter(permission)
+        let signingModel = signing(center)
         let session = await launchSession(
-            controller: controller, preferences: preferences, center: center, sceneReady: sceneReady, undoClock: undoClock)
-        let rig = CaptureRig(center: center, session: session, controller: controller, preferences: preferences, foreground: foreground)
+            controller: controller, preferences: preferences, center: center, sceneReady: sceneReady, undoClock: undoClock,
+            signing: signingModel)
+        let rig = CaptureRig(
+            center: center, session: session, signing: signingModel, controller: controller, preferences: preferences,
+            foreground: foreground)
         await center.observeAdds { [weak rig] _ in await rig?.recordNotificationMoment() }
         return rig
     }
@@ -59,21 +69,22 @@ final class CaptureRig {
     /// What the app does at launch: opens the dependencies over an opened store and shows the scene.
     private static func launchSession(
         controller: PersistenceController, preferences: AppPreferences, center: FakeNotificationCenter, sceneReady: Bool,
-        undoClock: any UndoClock = SystemUndoClock()
+        undoClock: any UndoClock = SystemUndoClock(), signing: SigningExpiryModel = .unavailable()
     ) async -> AppSession {
         let session = AppSession(bootstrapper: AppBootstrapper(opener: {
             AppDependencies.assemble(controller: controller, preferences: preferences, center: center)
-        }), undo: UndoCenter(clock: undoClock))
+        }), undo: UndoCenter(clock: undoClock), signing: signing)
         await session.start()
         if sceneReady { await session.router.sceneDidBecomeReady() }
         return session
     }
     private init(
-        center: FakeNotificationCenter, session: AppSession, controller: PersistenceController,
-        preferences: AppPreferences, foreground: ForegroundState
+        center: FakeNotificationCenter, session: AppSession, signing: SigningExpiryModel,
+        controller: PersistenceController, preferences: AppPreferences, foreground: ForegroundState
     ) {
         self.center = center
         self.session = session
+        self.signing = signing
         self.controller = controller
         self.preferences = preferences
         self.foreground = foreground
@@ -90,7 +101,8 @@ final class CaptureRig {
     /// would find after closing and reopening the app.
     func relaunch(sceneReady: Bool = true) async throws {
         _ = try await reopenStore()
-        session = await Self.launchSession(controller: controller, preferences: preferences, center: center, sceneReady: sceneReady)
+        session = await Self.launchSession(
+            controller: controller, preferences: preferences, center: center, sceneReady: sceneReady, signing: signing)
     }
 
     // MARK: Capture

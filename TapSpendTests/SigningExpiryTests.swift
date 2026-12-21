@@ -1,41 +1,25 @@
 import ExpenseCore
 import Foundation
-import os
 import Testing
 @testable import TapSpend
 
-private let signingNow = Date(timeIntervalSince1970: 1_800_000_000)
-private let hour: TimeInterval = 3600
-
-/// A profile the way `embedded.mobileprovision` has it: a plist inside bytes the parser must skip.
-private func profile(expiringAt date: Date) -> Data {
-    let plist = try! PropertyListSerialization.data(fromPropertyList: ["ExpirationDate": date], format: .xml, options: 0)
-    return Data("\u{1}\u{2}signature".utf8) + plist + Data("\u{3}".utf8)
-}
+private let signingNow = SigningFixture.now
+private let hour = SigningFixture.hour
 
 /// A readable profile (or none), a clock and a recording notification center.
-private final class Rig: ProvisioningProfileReading, Sendable {
-    private let profile: OSAllocatedUnfairLock<Data?>
-    private let clock: OSAllocatedUnfairLock<Date>
+private struct Rig: Sendable {
+    let source: InjectedSigningProfile
     let center = FakeNotificationCenter()
 
-    init(profile: Data?, now: Date = signingNow) {
-        self.profile = OSAllocatedUnfairLock(initialState: profile)
-        self.clock = OSAllocatedUnfairLock(initialState: now)
+    init(profile: Data?) {
+        source = InjectedSigningProfile(profile)
     }
 
-    func profileData() -> Data? { profile.withLock { $0 } }
-    func install(_ data: Data?) { profile.withLock { $0 = data } }
-    func advance(by interval: TimeInterval) { clock.withLock { $0 = $0.addingTimeInterval(interval) } }
+    func install(_ data: Data?) { source.install(data) }
+    func advance(by interval: TimeInterval) { source.advance(by: interval) }
 
     @MainActor
-    func model() -> SigningExpiryModel {
-        SigningExpiryModel(
-            reader: self,
-            clock: { [clock] in clock.withLock { $0 } },
-            notifier: SigningReminderNotifier(center: center)
-        )
-    }
+    func model() -> SigningExpiryModel { source.model(center: center) }
 
     func pendingCount() async -> Int { await center.pending.count }
     func deliveredCount() async -> Int { await center.delivered.count }
@@ -47,7 +31,7 @@ private final class Rig: ProvisioningProfileReading, Sendable {
 @Suite("Signing expiry")
 struct SigningExpiryTests {
     private static func rig(expiringIn interval: TimeInterval?) -> Rig {
-        Rig(profile: interval.map { profile(expiringAt: signingNow.addingTimeInterval($0)) })
+        Rig(profile: interval.map(SigningFixture.profile(expiringIn:)))
     }
 
     // MARK: - What is shown (19.6, 19.8, 19.9)
@@ -108,7 +92,7 @@ struct SigningExpiryTests {
         rig.advance(by: 2 * hour)
         await model.refresh()
         #expect(model.reminder == .expiringSoon(remaining: 47 * hour))
-        rig.install(profile(expiringAt: signingNow.addingTimeInterval(8 * 24 * hour)))
+        rig.install(SigningFixture.profile(expiringIn: 8 * 24 * hour))
         await model.refresh()
         #expect(model.reminder == .hidden)
     }
@@ -143,7 +127,7 @@ struct SigningExpiryTests {
         let rig = Self.rig(expiringIn: 5 * 24 * hour)
         let model = rig.model()
         await model.refresh()
-        rig.install(profile(expiringAt: signingNow.addingTimeInterval(-hour)))
+        rig.install(SigningFixture.profile(expiringIn: -hour))
         await model.refresh()
         #expect(await rig.pendingCount() == 0)
         #expect(await rig.deliveredCount() == 0)
@@ -166,7 +150,7 @@ struct SigningExpiryTests {
         #expect(await rig.deliveredCount() == 0)
         // A newer profile moves the one notification instead of adding a second.
         let newExpiry = signingNow.addingTimeInterval(9 * 24 * hour)
-        rig.install(profile(expiringAt: newExpiry))
+        rig.install(SigningFixture.profile(expiringAt: newExpiry))
         await model.refresh()
         let request = try #require(await rig.center.pending[SigningReminderNotifier.identifier])
         #expect(await rig.pendingCount() == 1)

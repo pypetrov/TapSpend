@@ -7,14 +7,18 @@ struct SigningInfoRow: View {
     var text = SigningText()
 
     var body: some View {
-        if let status = model.status {
+        if let expiryText {
             LabeledContent {
-                Text(text.expiryDate(status.expiresAt))
+                Text(expiryText)
             } label: {
                 Text("signing.row.label")
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("settings.signingExpiry")
         }
+    }
+    /// The expiry date as Settings shows it, or nil while the build has no readable profile.
+    var expiryText: String? {
+        model.status.map { text.expiryDate($0.expiresAt) }
     }
 }

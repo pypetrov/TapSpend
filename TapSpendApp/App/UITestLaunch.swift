@@ -15,6 +15,9 @@ enum UITestLaunch {
     /// start day after the end day, so a UI test can check the refusal without picking days in the
     /// system calendar, whose day buttons do not take synthesized taps on iOS 26.
     static let customRangeKey = "tapspend.uiTest.customRange"
+    /// Pass `-tapspend.uiTest.signingProfile <hours>` (or `expired`) to give the app a provisioning profile that
+    /// expires that many hours from launch. A Simulator build has no profile, so without it no expiry view shows.
+    static let signingProfileKey = "tapspend.uiTest.signingProfile"
     // `-tapspend.uiTest.pickerFixture <scenario>` stores a pending payment after launch and opens its
     // category picker; the scenarios are in `PickerFixture`, which reads the argument.
 
@@ -31,6 +34,14 @@ enum UITestLaunch {
         #endif
     }
 
+    /// The profile the UI test asked for, or nil to read the build's own. Always nil outside Debug builds.
+    static var signingProfile: (any ProvisioningProfileReading)? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: signingProfileKey).flatMap { SyntheticProvisioningProfile(argument: $0) }
+        #else
+        nil
+        #endif
+    }
     /// The dates a new custom range starts with. Always today outside Debug builds.
     static var newCustomRangeDates: OverviewFilterModel.NewRangeDates {
         #if DEBUG

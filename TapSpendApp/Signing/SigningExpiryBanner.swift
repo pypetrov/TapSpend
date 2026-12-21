@@ -29,7 +29,8 @@ struct SigningExpiryBanner: View {
         }
     }
 
-    private var detail: String? {
+    /// The line under the title, or nil while no reminder is due.
+    var detail: String? {
         switch model.reminder {
         case .hidden: nil
         case .expiringSoon(let remaining): text.reminderDetail(remaining: remaining)

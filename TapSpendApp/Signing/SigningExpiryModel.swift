@@ -29,10 +29,11 @@ final class SigningExpiryModel {
         self.notifier = notifier
     }
 
-    /// A model over this build's own profile, scheduling through the real notification center.
+    /// A model over this build's own profile (a profile the UI tests made up, in a Debug build), scheduling
+    /// through the real notification center.
     static func live() -> SigningExpiryModel {
         SigningExpiryModel(
-            reader: BundleProvisioningProfileReader(),
+            reader: UITestLaunch.signingProfile ?? BundleProvisioningProfileReader(),
             notifier: SigningReminderNotifier(center: SystemNotificationCenter())
         )
     }

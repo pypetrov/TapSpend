@@ -3,9 +3,11 @@
 # To add a UI test class, put its name on a line below; `check` (run first in CI) fails if a
 # class in TapSpendUITests is in no shard, in two shards, or a listed class does not exist.
 #
-# Groups are balanced by the job durations of CI run 50544177718 (pending 9.5, screenshot tours 12.5 each,
-# settings 14 and onboarding 12.5 minutes, the light tour counted from its start after a unit-test job freed its
-# runner); the shortest shard, pending, takes the one-launch InsightsUITests and the three-launch InsightsHistoryUITests.
+# Groups are balanced by the test seconds measured in CI run 50751382129 (xcodebuild-test.log of each shard):
+# settings 258 s (the shortest), onboarding 283 s, pending 394 s, light tour 334 s, dark tour 513 s. The five-launch
+# SigningExpiryUITests (about 110 s) joins settings, which brings it to about 370 s. A sixth UI shard is avoided:
+# unit tests and five UI shards already exceed the five concurrent macOS jobs of a free public repository (in that
+# run the onboarding shard waited 7 minutes for a runner), so another job would only queue.
 # Each screenshot tour (about 12 app launches) is slowest and runs alone on its own Simulator.
 #
 # Usage:
@@ -19,7 +21,7 @@ shard_table() {
   cat <<'TABLE'
 screenshots-light  ScreenshotTourLightUITests
 screenshots-dark   ScreenshotTourDarkUITests
-settings     CardSettingsUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests OverviewFilterUITests
+settings     CardSettingsUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests OverviewFilterUITests SigningExpiryUITests
 onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests ExpenseEditUITests
 pending      PendingInboxUITests ExpenseFormUITests PickerRecoveryUITests InsightsUITests InsightsHistoryUITests
 TABLE
@@ -71,5 +73,5 @@ case "${1:-}" in
   classes)      shard_classes "${2:?usage: $0 classes <shard>}" ;;
   only-testing) shard_classes "${2:?usage: $0 only-testing <shard>}" | sed "s|^|-only-testing:$UI_TARGET/|" ;;
   check)        check "${2:?usage: $0 check <UITests-dir>}" ;;
-  *) sed -n 2,14p "$0" >&2; exit 64 ;;
+  *) sed -n 2,17p "$0" >&2; exit 64 ;;
 esac

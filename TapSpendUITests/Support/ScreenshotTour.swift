@@ -10,13 +10,17 @@ import XCTest
 /// on one Simulator, the second tour hit "Failed to terminate" hangs of about 70 s in CI runs
 /// 50392047044 and 50477492580, at different steps (a picker step, then the last onboarding step) and
 /// with no app-side cause. The Simulator slows down over a long session, so each tour starts fresh.
+/// A profile that expires in 30 hours, so Home shows the reinstall reminder and Settings the expiry row.
+private let tourSigningArguments = ["-tapspend.uiTest.signingProfile", "30"]
+
 extension TapSpendUITestCase {
     @MainActor
     func runScreenshotTour(in configuration: ScreenshotConfiguration) {
         apply(configuration)
         captureOnboardingSteps(in: configuration)
-        let app = launchApp(completedOnboardingSteps: 5, extraArguments: configuration.launchArguments)
+        let app = launchApp(completedOnboardingSteps: 5, extraArguments: configuration.launchArguments + tourSigningArguments)
         XCTAssertTrue(app.buttons["shell.settings"].waitForExistence(timeout: 10), "Home is not shown")
+        XCTAssertTrue(element("overview.signingReminder", in: app).waitForExistence(timeout: 10), "Home shows no reinstall reminder")
         captureScreen("home", in: configuration)
         app.buttons["shell.settings"].tap()
         let settings = settingsList(in: app)
@@ -35,11 +39,19 @@ extension TapSpendUITestCase {
              screen: "cards", in: app, configuration)
         open("settings.currency", "currency.list", screen: "currency", in: app, configuration)
         open("settings.automationGuide", "automation.guide", screen: "automation-guide", in: app, configuration)
+        captureSigningRow(in: app, configuration)
         app.terminate()
         captureInsights(in: configuration)
         capturePendingInbox(in: configuration)
         captureExpenseForm(in: configuration)
         capturePickers(in: configuration)
+    }
+    /// The Settings list scrolled to the expiry row, which sits below the other sections.
+    @MainActor
+    fileprivate func captureSigningRow(in app: XCUIApplication, _ configuration: ScreenshotConfiguration) {
+        let row = element("settings.signingExpiry", in: app)
+        app.scrollToElement(row, in: settingsList(in: app))
+        captureScreen("settings-signing", in: configuration)
     }
     /// The manual expense form, empty and then filled in with an amount and a category.
     @MainActor
