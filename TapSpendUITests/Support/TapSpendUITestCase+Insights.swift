@@ -26,11 +26,13 @@ extension TapSpendUITestCase {
     func overviewFilter(_ name: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: "overview.filter.\(name)").firstMatch
     }
-    /// Opens an Overview filter menu and taps one of its items by title.
+    /// Opens an Overview filter menu and taps one of its items by title. The menu button is first
+    /// brought clear of the navigation bar, where a tap on it would otherwise hit the bar.
     @MainActor
     func chooseFilterItem(
         _ title: String, from menu: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
+        app.revealBelowNavigationBar(menu, in: app.scrollViews.firstMatch, file: file, line: line)
         menu.tap()
         let item = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", title)).firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: 10), "The menu has no item \(title)", file: file, line: line)

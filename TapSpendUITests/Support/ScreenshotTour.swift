@@ -96,7 +96,7 @@ extension TapSpendUITestCase {
     @MainActor
     fileprivate func captureChartHistoryAndEmptyState(in app: XCUIApplication, _ configuration: ScreenshotConfiguration) {
         let scroll = app.scrollViews.firstMatch
-        revealWhole(element("insights.chart.EUR", in: app), in: scroll)
+        app.revealBelowNavigationBar(element("insights.chart.EUR", in: app), in: scroll)
         captureScreen("insights-chart", in: configuration)
         // A row, not the day card: at accessibility sizes the card is taller than the screen and is never "hittable".
         let firstRow = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'history.row.'")).firstMatch
@@ -107,18 +107,6 @@ extension TapSpendUITestCase {
         chooseFilterItem("Coffee", from: category, in: app)
         XCTAssertTrue(element("overview.empty", in: app).waitForExistence(timeout: 10), "The empty state did not show")
         captureScreen("insights-empty", in: configuration)
-    }
-    /// Scrolls back up until the element's top is below the navigation bar, so a screenshot shows all of it.
-    /// `scrollToElement` stops as soon as the element is hittable, which can leave its top under the bar.
-    @MainActor
-    fileprivate func revealWhole(_ target: XCUIElement, in scroll: XCUIElement) {
-        let navigationBarBottom = scroll.frame.minY + 120
-        for _ in 0..<12 where !(target.exists && target.frame.minY >= navigationBarBottom) {
-            // A short drag, not a swipe, so it does not overshoot past the element.
-            let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
-            start.press(forDuration: 0.05, thenDragTo: scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)))
-        }
-        XCTAssertTrue(target.exists && target.isHittable, "\(target) is not on screen")
     }
     /// Home with the pending banner, then the Pending Inbox with four payments, one of them with no
     /// amount and one with no card. The fixture opens the newest payment's picker, which Skip closes.

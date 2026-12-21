@@ -35,4 +35,25 @@ extension XCUIApplication {
             file: file, line: line
         )
     }
+    /// Drags `container` down until the top of `element` is below the navigation bar.
+    /// `scrollToElement` stops as soon as the element is hittable, and a translucent bar still lets
+    /// an element behind it count as hittable, so a tap there lands on the bar and a screenshot
+    /// shows the element cut off. Fails the test if the element is still not on screen afterwards.
+    @MainActor
+    func revealBelowNavigationBar(
+        _ element: XCUIElement,
+        in container: XCUIElement,
+        maxDrags: Int = 12,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let bar = navigationBars.firstMatch
+        let barBottom = bar.exists ? bar.frame.maxY : container.frame.minY
+        for _ in 0..<maxDrags where !(element.exists && element.frame.minY >= barBottom) {
+            // A short drag, not a swipe, so it does not overshoot past the element.
+            let start = container.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+            start.press(forDuration: 0.05, thenDragTo: container.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)))
+        }
+        XCTAssertTrue(element.exists && element.isHittable, "\(element) is not on screen", file: file, line: line)
+    }
 }
