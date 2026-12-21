@@ -352,7 +352,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Add `CaptureCompleteness.classify` to ExpenseCore, return it in the capture receipt, write `tapspend.lastAutomatedCapture.wasEmpty` with the last-capture time, and expose `showsEmptyCaptureWarning` in `AutomationSetupState`.
     - _Requirements: 18.5, 23.1, 23.2, 23.6_
 
-  - [~] 13.4 Write property test for Property 19: Empty-capture classification and warning (PBT)
+  - [x] 13.4 Write property test for Property 19: Empty-capture classification and warning (PBT)
     Generate optional texts with Unicode whitespace and capture sequences for at least 100 iterations, and verify the classification and that the warning follows the last capture.
     - _Requirements: 23.1, 23.3, 23.5, 23.6_
 
