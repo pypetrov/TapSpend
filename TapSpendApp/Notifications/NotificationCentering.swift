@@ -8,6 +8,16 @@ struct LocalNotificationRequest: Sendable, Equatable {
     let body: String
     /// Only the expense UUID (see `PendingNotificationPayload`).
     let userInfo: [String: String]
+    /// When to show it. Nil shows it at once.
+    var fireDate: Date?
+
+    init(identifier: String, title: String, body: String, userInfo: [String: String], fireDate: Date? = nil) {
+        self.identifier = identifier
+        self.title = title
+        self.body = body
+        self.userInfo = userInfo
+        self.fireDate = fireDate
+    }
 }
 
 /// What the user allowed in Settings.
@@ -28,7 +38,8 @@ protocol NotificationCentering: Sendable {
     /// Asks for alerts, sounds and badges. Returns whether the user granted permission.
     func requestAuthorization() async throws -> Bool
     func permission() async -> NotificationPermission
-    /// Adds the request. A request with an identifier that is already pending or delivered replaces it.
+    /// Adds the request, to show at its `fireDate` or at once. A request with an identifier that is
+    /// already pending or delivered replaces it.
     func add(_ request: LocalNotificationRequest) async throws
     func removeDelivered(identifiers: [String]) async
     func removePending(identifiers: [String]) async
@@ -62,15 +73,30 @@ struct SystemNotificationCenter: NotificationCentering {
             }
         }
     }
+    /// Bounded like the other system calls: a center that never answers must not hold up the caller.
+    /// A late answer is dropped, and a request the system did not confirm in time counts as added.
     func add(_ request: LocalNotificationRequest) async throws {
         let content = UNMutableNotificationContent()
         content.title = request.title
         content.body = request.body
         content.sound = .default
         content.userInfo = request.userInfo
-        // No trigger: delivered immediately.
-        let unRequest = UNNotificationRequest(identifier: request.identifier, content: content, trigger: nil)
-        try await UNUserNotificationCenter.current().add(unRequest)
+        let unRequest = UNNotificationRequest(identifier: request.identifier, content: content, trigger: Self.trigger(for: request.fireDate))
+        let outcome = await answer(within: Self.systemCallTimeout, fallback: Result<Void, any Error>.success(())) {
+            do {
+                try await UNUserNotificationCenter.current().add(unRequest)
+                return .success(())
+            } catch {
+                return .failure(error)
+            }
+        }
+        try outcome.get()
+    }
+
+    /// No trigger delivers at once; a date in the past is delivered after the shortest delay the system allows.
+    private static func trigger(for fireDate: Date?) -> UNNotificationTrigger? {
+        guard let fireDate else { return nil }
+        return UNTimeIntervalNotificationTrigger(timeInterval: max(1, fireDate.timeIntervalSinceNow), repeats: false)
     }
 
     /// Bounded like every system call here (see `answer`): where the notification daemon does not

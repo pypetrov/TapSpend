@@ -3266,6 +3266,78 @@
         }
       }
     },
+    "signing.banner.expired": {
+      "comment": "Home reinstall reminder detail after expiry",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TapSpend has expired. Reinstall it from your laptop."
+          }
+        }
+      }
+    },
+    "signing.banner.remaining.format": {
+      "comment": "Home reinstall reminder detail; %@ is the time left, for example 5 hours, 30 minutes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TapSpend stops opening in %@. Reinstall it from your laptop."
+          }
+        }
+      }
+    },
+    "signing.banner.title": {
+      "comment": "Home reinstall reminder title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstall TapSpend soon"
+          }
+        }
+      }
+    },
+    "signing.notification.body": {
+      "comment": "Reinstall notification body",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TapSpend stops opening within 24 hours. Reinstall it from your laptop."
+          }
+        }
+      }
+    },
+    "signing.notification.title": {
+      "comment": "Reinstall notification title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reinstall TapSpend"
+          }
+        }
+      }
+    },
+    "signing.row.label": {
+      "comment": "Settings row label for the date the installed build expires",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installation expires"
+          }
+        }
+      }
+    },
     "undo.action": {
       "comment": "Button that reverses the last change",
       "extractionState": "manual",

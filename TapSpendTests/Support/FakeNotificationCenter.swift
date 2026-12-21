@@ -12,7 +12,10 @@ actor FakeNotificationCenter: NotificationCentering {
     var grantsOnRequest = true
     var addFails = false
     private(set) var requestedAuthorization = 0
+    /// Shown already, by identifier.
     private(set) var delivered: [String: LocalNotificationRequest] = [:]
+    /// Waiting for their `fireDate`, by identifier.
+    private(set) var pending: [String: LocalNotificationRequest] = [:]
     private(set) var removedDelivered: [String] = []
     private(set) var removedPending: [String] = []
     private(set) var badges: [Int] = []
@@ -36,13 +39,23 @@ actor FakeNotificationCenter: NotificationCentering {
         addCount += 1
         await addObserver?(request)
         if addFails { throw TestFailure() }
-        delivered[request.identifier] = request
+        // Like the real center, a new request replaces the old one with its identifier, shown or waiting.
+        delivered[request.identifier] = nil
+        pending[request.identifier] = nil
+        if request.fireDate == nil {
+            delivered[request.identifier] = request
+        } else {
+            pending[request.identifier] = request
+        }
     }
     func removeDelivered(identifiers: [String]) async {
         removedDelivered += identifiers
         for id in identifiers { delivered[id] = nil }
     }
-    func removePending(identifiers: [String]) async { removedPending += identifiers }
+    func removePending(identifiers: [String]) async {
+        removedPending += identifiers
+        for id in identifiers { pending[id] = nil }
+    }
     func setBadgeCount(_ count: Int) async throws { badges.append(count) }
 
     /// The one notification currently delivered for `expenseID`, as the user would see it.

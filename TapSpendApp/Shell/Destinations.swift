@@ -37,6 +37,7 @@ struct OverviewView: View {
                 if setup.needsSetupReminder {
                     SetupReminderBanner { isGuidePresented = true }
                 }
+                SigningExpiryBanner(model: session.signing)
                 OverviewFilterBar(model: filter)
                 if pending.count > 0 {
                     PendingBannerView(count: pending.count) { isInboxPresented = true }
@@ -126,6 +127,7 @@ struct SettingsPlaceholderView: View {
                     .accessibilityIdentifier("settings.automationGuide")
                     LastCaptureRow(setup: setup)
                 }
+                SigningInfoRow(model: session.signing)
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
