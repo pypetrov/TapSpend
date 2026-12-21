@@ -22,6 +22,8 @@ extension TapSpendUITestCase {
         XCTAssertTrue(app.buttons["shell.settings"].waitForExistence(timeout: 10), "Home is not shown")
         XCTAssertTrue(element("overview.signingReminder", in: app).waitForExistence(timeout: 10), "Home shows no reinstall reminder")
         captureScreen("home", in: configuration)
+        // At accessibility text sizes the setup reminder fills the screen and pushes the reinstall reminder below it.
+        if configuration.contentSizeCategory != nil { captureSigningBanner(in: app, configuration) }
         app.buttons["shell.settings"].tap()
         let settings = settingsList(in: app)
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
@@ -45,6 +47,13 @@ extension TapSpendUITestCase {
         capturePendingInbox(in: configuration)
         captureExpenseForm(in: configuration)
         capturePickers(in: configuration)
+    }
+    /// Home scrolled until the reinstall reminder is whole on screen.
+    @MainActor
+    fileprivate func captureSigningBanner(in app: XCUIApplication, _ configuration: ScreenshotConfiguration) {
+        app.scrollViews.firstMatch.swipeUp()
+        captureScreen("home-signing", in: configuration)
+        app.scrollViews.firstMatch.swipeDown()
     }
     /// The Settings list scrolled to the expiry row, which sits below the other sections.
     @MainActor
