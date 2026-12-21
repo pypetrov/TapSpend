@@ -21,11 +21,14 @@ enum PersistenceModel {
         static let card = "CardRecord"
         static let quickSet = "QuickSetRecord"
         static let quickSetEntry = "QuickSetEntryRecord"
+        static let cardAlias = "CardAliasRecord"
     }
 
-    static func makeModel() -> NSManagedObjectModel {
+    static func makeModel(version: Version = currentVersion) -> NSManagedObjectModel {
         let model = NSManagedObjectModel()
-        model.entities = [expense(), category(), card(), quickSet(), quickSetEntry()]
+        var entities = [expense(), category(), card(), quickSet(), quickSetEntry()]
+        if version.rawValue >= Version.v2.rawValue { entities.append(cardAlias()) }
+        model.entities = entities
         return model
     }
 

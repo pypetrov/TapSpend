@@ -17,6 +17,8 @@ enum PersistenceError: Error, Equatable, CustomStringConvertible {
 final class PersistenceController: @unchecked Sendable {
     let container: NSPersistentContainer
     let storeURL: URL
+    /// The options that protect the store files, also used when a migration writes a new file.
+    private let protectionOptions: [AnyHashable: Any]
 
     var viewContext: NSManagedObjectContext { container.viewContext }
 
