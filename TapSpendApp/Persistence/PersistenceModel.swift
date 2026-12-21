@@ -3,7 +3,18 @@ import CoreData
 /// The Core Data schema, defined in code so there is no model file to keep in sync with the
 /// `ExpenseCore` value types. Records hold plain values and foreign keys are UUIDs rather than
 /// relationships; the rest of the app only ever sees immutable `ExpenseCore` snapshots.
+///
+/// Every shipped version stays buildable, because `StoreMigrator` needs the source model to
+/// migrate a store file written by an older build. A version only ever adds to the one before it.
 enum PersistenceModel {
+    enum Version: Int, CaseIterable {
+        /// Expenses, categories, cards and quick sets.
+        case v1 = 1
+        /// Adds `CardAliasRecord`: a card owns one or more Wallet names (requirement 24).
+        case v2
+    }
+    /// The version the app reads and writes.
+    static let currentVersion = Version.v2
     enum Entity {
         static let expense = "ExpenseRecord"
         static let category = "CategoryRecord"
@@ -82,6 +93,23 @@ enum PersistenceModel {
         )
     }
 
+    /// One Wallet name of a card. Matching a payment to a card reads only these records; the card's
+    /// own `walletName` columns just remember the name that created it.
+    private static func cardAlias() -> NSEntityDescription {
+        entity(
+            Entity.cardAlias,
+            attributes: [
+                attribute("id", .UUIDAttributeType),
+                attribute("cardID", .UUIDAttributeType),
+                attribute("walletName", .stringAttributeType),
+                // The matching key. Unique across all cards, so a name can belong to only one card.
+                attribute("normalizedWalletName", .stringAttributeType),
+                attribute("createdAt", .dateAttributeType),
+            ],
+            unique: [["id"], ["normalizedWalletName"]],
+            indexed: ["cardID"]
+        )
+    }
     private static func quickSet() -> NSEntityDescription {
         entity(
             Entity.quickSet,

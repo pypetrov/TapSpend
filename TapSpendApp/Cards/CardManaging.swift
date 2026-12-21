@@ -11,6 +11,9 @@ protocol CardManaging: Sendable {
     /// Changes only the display name; the Wallet name used for matching never changes (requirement 8.4).
     func renameCard(id: UUID, displayName: String, at date: Date) async throws
     func recolorCard(id: UUID, colorToken: String, at date: Date) async throws
+    /// Moves a card's payments, Wallet names and quick set to another card and deletes it, in one
+    /// transaction (requirement 24). Throws `RepositoryError.card(.sameCard)` or `.card(.unknownCard)`.
+    func mergeCard(_ sourceID: UUID, into targetID: UUID, at date: Date) async throws
     /// Emits after any save to the store, so screens can reload (requirements 8.5 and 12.7).
     func changes() -> AsyncStream<Void>
 }

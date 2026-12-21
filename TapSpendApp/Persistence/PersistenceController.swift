@@ -13,7 +13,7 @@ enum PersistenceError: Error, Equatable, CustomStringConvertible {
 
 /// Owns the Core Data stack. The store lives in the app's private container, is protected until
 /// the first unlock after a restart (so a payment can be saved while the phone is locked), and
-/// migrates automatically between app versions.
+/// migrates between app versions (`StoreMigrator`).
 final class PersistenceController: @unchecked Sendable {
     let container: NSPersistentContainer
     let storeURL: URL
@@ -25,13 +25,15 @@ final class PersistenceController: @unchecked Sendable {
     ///   - fileProtection: protection class applied to the store files.
     init(storeURL: URL, fileProtection: FileProtectionType = .completeUntilFirstUserAuthentication) {
         self.storeURL = storeURL
+        let protection = NSString(string: fileProtection.rawValue)
+        protectionOptions = [NSPersistentStoreFileProtectionKey: protection]
         container = NSPersistentContainer(name: "TapSpend", managedObjectModel: PersistenceModel.makeModel())
 
         let description = NSPersistentStoreDescription(url: storeURL)
         description.type = NSSQLiteStoreType
         description.shouldMigrateStoreAutomatically = true
         description.shouldInferMappingModelAutomatically = true
-        description.setOption(NSString(string: fileProtection.rawValue), forKey: NSPersistentStoreFileProtectionKey)
+        description.setOption(protection, forKey: NSPersistentStoreFileProtectionKey)
         container.persistentStoreDescriptions = [description]
     }
 
@@ -51,6 +53,11 @@ final class PersistenceController: @unchecked Sendable {
     /// Throws `PersistenceError.storeUnavailable` if the file cannot be opened; the caller shows a
     /// retry screen and never deletes the user's data.
     func load(preferences: AppPreferences, now: Date = Date()) async throws {
+        do {
+            try StoreMigrator.migrateIfNeeded(at: storeURL, options: protectionOptions)
+        } catch {
+            throw PersistenceError.storeUnavailable(error.localizedDescription)
+        }
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             container.loadPersistentStores { _, error in
                 if let error {

@@ -153,9 +153,10 @@ extension CoreDataRepository {
         ]).compactMap(RecordMapping.category(from:))
     }
 
-    private static func loadCards(_ context: NSManagedObjectContext) throws -> [CardSnapshot] {
-        try StoreFetch.all(Entity.card, in: context, sortedBy: [NSSortDescriptor(key: "createdAt", ascending: true)])
-            .compactMap(RecordMapping.card(from:))
+    /// Every card with all its aliases, oldest card first.
+    static func loadCards(_ context: NSManagedObjectContext) throws -> [CardSnapshot] {
+        let cards = try StoreFetch.all(Entity.card, in: context, sortedBy: [NSSortDescriptor(key: "createdAt", ascending: true)])
+        return RecordMapping.cards(from: cards, aliasRecords: try StoreFetch.all(Entity.cardAlias, in: context))
     }
 
     private static func categoryRecord(_ id: UUID, in context: NSManagedObjectContext) throws -> NSManagedObject {
@@ -165,7 +166,7 @@ extension CoreDataRepository {
         return record
     }
 
-    private static func cardRecord(_ id: UUID, in context: NSManagedObjectContext) throws -> NSManagedObject {
+    static func cardRecord(_ id: UUID, in context: NSManagedObjectContext) throws -> NSManagedObject {
         guard let record = try StoreFetch.first(Entity.card, in: context, where: NSPredicate(format: "id == %@", id as CVarArg)) else {
             throw RepositoryError.notFound
         }

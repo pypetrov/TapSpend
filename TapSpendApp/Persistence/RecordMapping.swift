@@ -64,21 +64,52 @@ enum RecordMapping {
     }
 
     // MARK: Cards
-
-    static func card(from record: NSManagedObject) -> CardSnapshot? {
-        guard let id = record.uuid("id"), let walletName = record.string("walletName") else { return nil }
-        var card = CardSnapshot(id: id, walletName: walletName,
-                                displayName: record.string("displayName"),
-                                colorToken: record.string("colorToken") ?? "blue")
-        // The stored key is authoritative; it never changes when the card is renamed.
-        if let stored = record.string("normalizedWalletName") { card.normalizedWalletName = stored }
-        return card
+    /// Every card, each with all its aliases. The alias records are the source of truth for
+    /// matching; the card record's own `walletName` columns only remember the name that created it.
+    static func cards(from cardRecords: [NSManagedObject], aliasRecords: [NSManagedObject]) -> [CardSnapshot] {
+        let aliasesByCard = Dictionary(grouping: aliasRecords) { $0.uuid("cardID") }
+        return cardRecords.compactMap { record in
+            card(from: record, aliasRecords: record.uuid("id").flatMap { aliasesByCard[$0] } ?? [])
+        }
     }
-
+    /// A card with the given alias records, ordered by creation time and then identifier, so the
+    /// order is the same on every read. The alias that created the card stays first, however many
+    /// others a merge added. A card with no alias record yet (a store not yet repaired) gets its own
+    /// Wallet name as its only alias.
+    static func card(from record: NSManagedObject, aliasRecords: [NSManagedObject]) -> CardSnapshot? {
+        guard let id = record.uuid("id"), let walletName = record.string("walletName") else { return nil }
+        let creatingKey = record.string("normalizedWalletName")
+        var aliases = aliasRecords.sorted(by: isOrderedBefore).compactMap(alias(from:))
+        if let index = aliases.firstIndex(where: { $0.normalized == creatingKey }) {
+            aliases.insert(aliases.remove(at: index), at: 0)
+        }
+        let first = aliases.first
+            ?? CardAlias(walletName: walletName, normalized: creatingKey ?? CardAlias(walletName: walletName).normalized)
+        return CardSnapshot(id: id, alias: first, additionalAliases: Array(aliases.dropFirst()),
+                            displayName: record.string("displayName"),
+                            colorToken: record.string("colorToken") ?? "blue")
+    }
+    static func alias(from record: NSManagedObject) -> CardAlias? {
+        guard let walletName = record.string("walletName"), let normalized = record.string("normalizedWalletName") else { return nil }
+        return CardAlias(walletName: walletName, normalized: normalized)
+    }
+    private static func isOrderedBefore(_ lhs: NSManagedObject, _ rhs: NSManagedObject) -> Bool {
+        let (left, right) = (lhs.date("createdAt") ?? .distantPast, rhs.date("createdAt") ?? .distantPast)
+        if left != right { return left < right }
+        return (lhs.uuid("id")?.uuidString ?? "") < (rhs.uuid("id")?.uuidString ?? "")
+    }
+    /// Stores a new card together with its aliases, which the caller saves in one transaction.
     static func insert(_ card: CardSnapshot, in context: NSManagedObjectContext, now: Date) {
         _ = StoreFetch.insert(PersistenceModel.Entity.card, in: context, values: [
             "id": card.id, "walletName": card.walletName, "normalizedWalletName": card.normalizedWalletName,
             "displayName": card.displayName, "colorToken": card.colorToken, "createdAt": now, "modifiedAt": now,
+        ])
+        for alias in card.aliases { insert(alias, for: card.id, in: context, now: now) }
+    }
+    static func insert(_ alias: CardAlias, for cardID: UUID, in context: NSManagedObjectContext, now: Date) {
+        _ = StoreFetch.insert(PersistenceModel.Entity.cardAlias, in: context, values: [
+            "id": UUID(), "cardID": cardID, "walletName": alias.walletName,
+            "normalizedWalletName": alias.normalized, "createdAt": now,
         ])
     }
 }

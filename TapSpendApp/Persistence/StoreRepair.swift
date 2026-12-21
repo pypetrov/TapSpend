@@ -8,6 +8,8 @@ struct RepairReport: Equatable {
     var removedSets = 0
     var createdDefaultSet = false
     var filledDefaultSet = false
+    var backfilledAliases = 0
+    var removedOrphanAliases = 0
 
     var changedAnything: Bool { self != RepairReport() }
 }
@@ -15,7 +17,7 @@ struct RepairReport: Equatable {
 /// Restores the quick-set invariants after a migration or any unexpected state
 /// (requirements 3.1, 3.7, 4.4 and 4.6): every set holds 1 to 7 distinct *active* categories, no set
 /// is empty, and there is always exactly one non-empty default set. Expenses keep references to
-/// archived categories; only quick sets are touched.
+/// archived categories. Cards get an alias each (requirement 24.1) and aliases of missing cards go.
 enum StoreRepair {
     static let defaultQuickSetID = UUID(uuidString: "5E7A1C0E-2B6D-5D0B-9E41-3F6D4C8A7B01")!
 
@@ -110,6 +112,8 @@ enum StoreRepair {
             if !report.createdDefaultSet { report.filledDefaultSet = true }
         }
 
+        // 5. Every card has an alias, and no alias belongs to a missing card.
+        try repairCardAliases(in: context, report: &report)
         if context.hasChanges { try context.save() }
         return report
     }

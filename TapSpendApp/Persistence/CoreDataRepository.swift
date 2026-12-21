@@ -68,11 +68,12 @@ final class CoreDataRepository: ExpenseRepository, @unchecked Sendable {
                 }
             }
 
-            // Card: link to the matching card or register a new one (6.6, 8.1, 8.2).
+            // Card: link to the card owning an alias that matches, or register a new card with its
+            // first alias in this same transaction (6.6, 8.1, 8.2, 24.1, 24.3).
             var cardID: UUID?
             var registeredNewCard = false
             if let cardName = input.cardName {
-                let cards = try StoreFetch.all(Entity.card, in: context).compactMap(RecordMapping.card(from:))
+                let cards = try Self.loadCards(context)
                 if let resolved = CardRegistry(cards: cards).resolving(walletName: cardName) {
                     cardID = resolved.card.id
                     if !cards.contains(where: { $0.id == resolved.card.id }) {

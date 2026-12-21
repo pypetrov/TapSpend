@@ -9,9 +9,11 @@ private let later = Date(timeIntervalSince1970: 1_800_100_000)
 
 @Suite("Persistence store")
 struct PersistenceStoreTests {
-    @Test func theModelDefinesTheFiveRecords() {
+    @Test func theModelDefinesTheSixRecords() {
         let model = PersistenceModel.makeModel()
-        #expect(Set(model.entitiesByName.keys) == [Entity.expense, Entity.category, Entity.card, Entity.quickSet, Entity.quickSetEntry])
+        #expect(Set(model.entitiesByName.keys) == [
+            Entity.expense, Entity.category, Entity.card, Entity.quickSet, Entity.quickSetEntry, Entity.cardAlias,
+        ])
     }
 
     @Test func expenseAmountsAreStoredAsTextNotNumbers() throws {
