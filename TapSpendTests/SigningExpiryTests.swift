@@ -149,13 +149,11 @@ struct SigningExpiryTests {
         #expect(await rig.deliveredCount() == 0)
     }
 
-    @Test func removingTheProfileClearsTheWaitingNotification() async {
-        let rig = Self.rig(expiringIn: 5 * 24 * hour)
-        let model = rig.model()
-        await model.refresh()
-        rig.install(nil)
-        await model.refresh()
-        #expect(await rig.pendingCount() == 0)
+    @Test func withoutAProfileTheNotificationCenterIsNotAsked() async {
+        let rig = Self.rig(expiringIn: nil)
+        await rig.model().refresh()
+        #expect(await rig.center.addCount == 0)
+        #expect(await rig.center.removedPending.isEmpty)
     }
 
     @Test func refreshingAgainReplacesTheNotificationInsteadOfAddingOne() async throws {

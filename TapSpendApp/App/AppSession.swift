@@ -77,9 +77,12 @@ final class AppSession {
             await retry()
         }
         activationCount += 1
-        await signing.refresh()
+        // Side by side, so the reinstall notification never holds up the badge (or a payment
+        // filed meanwhile, whose badge update queues behind this one).
+        async let signingRefresh: Void = signing.refresh()
         // Catches changes made while the app was away (and a permission change in Settings).
         await bootstrapper.dependencies?.pendingBadge?.sync()
+        await signingRefresh
     }
 
     /// Call after any change to expenses.

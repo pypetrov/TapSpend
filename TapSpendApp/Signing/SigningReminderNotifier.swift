@@ -10,10 +10,10 @@ struct SigningReminderNotifier: Sendable {
     var policy = ReinstallReminderPolicy()
 
     /// Replaces the notification for `status`: 24 hours before expiry, or at once inside that window.
-    /// With no status or an expired one, the waiting notification is removed. Does nothing about
-    /// scheduling when the user has not allowed notifications.
-    func sync(status: SigningStatus?, now: Date) async {
-        guard let status, let request = request(for: status, now: now) else {
+    /// Once the build has expired, the waiting notification is removed. Schedules nothing when the
+    /// user has not allowed notifications.
+    func sync(status: SigningStatus, now: Date) async {
+        guard let request = request(for: status, now: now) else {
             await center.removePending(identifiers: [Self.identifier])
             return
         }

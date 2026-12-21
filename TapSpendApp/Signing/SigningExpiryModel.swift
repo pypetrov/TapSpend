@@ -42,12 +42,15 @@ final class SigningExpiryModel {
         SigningExpiryModel(reader: NoProvisioningProfile())
     }
 
-    /// Reads the profile, updates what the views show, then replaces the reinstall notification.
+    /// Reads the profile and updates what the views show at once, then replaces the reinstall notification.
     func refresh() async {
         let now = clock()
         let status = SigningStatus(profileData: reader.profileData())
         self.status = status
         reminder = status.map { policy.state(now: now, expiresAt: $0.expiresAt) } ?? .hidden
+        // Without a profile (a Simulator or unsigned build) there is nothing to remind about, so
+        // the notification center is not asked anything.
+        guard let status else { return }
         await notifier?.sync(status: status, now: now)
     }
 }
