@@ -24,7 +24,8 @@ enum CardIssue: Error, Equatable {
         switch error {
         case .emptyWalletName: self = .walletNameEmpty
         case .duplicateWalletName: self = .walletNameDuplicate
-        case .unknownCard: self = .notFound
+        // `.sameCard` only arises from merging, which the Cards UI adopts in 13.9.
+        case .unknownCard, .sameCard: self = .notFound
         }
     }
 

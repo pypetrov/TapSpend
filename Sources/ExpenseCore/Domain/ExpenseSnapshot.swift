@@ -63,21 +63,52 @@ public struct ExpenseSnapshot: Identifiable, Hashable, Sendable {
     public var isPending: Bool { categoryID == nil }
 }
 
+/// A Wallet card name that links payments to a card, with its matching key (requirement 24.1).
+public struct CardAlias: Hashable, Sendable {
+    /// The name as Wallet sent it, with whitespace collapsed.
+    public let walletName: String
+    /// `TextNormalizer.walletOrMerchant(walletName)`: the key two names are compared by.
+    public let normalized: String
+
+    public init(walletName: String) {
+        self.walletName = TextNormalizer.collapseWhitespace(walletName)
+        self.normalized = TextNormalizer.walletOrMerchant(walletName)
+    }
+
+    /// Restores an alias whose stored key is authoritative.
+    public init(walletName: String, normalized: String) {
+        self.walletName = walletName
+        self.normalized = normalized
+    }
+}
+
 public struct CardSnapshot: Identifiable, Hashable, Sendable {
     public let id: UUID
-    /// The Card or Pass name exactly as Wallet reported it.
-    public var walletName: String
-    /// Canonical matching key derived from `walletName`; never changed by renaming.
-    public var normalizedWalletName: String
+    /// Never empty. The first alias is the name that created the card; a merge appends the rest.
+    public var aliases: [CardAlias]
     public var displayName: String
     public var colorToken: String
 
-    public init(id: UUID = UUID(), walletName: String, displayName: String? = nil, colorToken: String = "blue") {
+    public init(id: UUID = UUID(), alias: CardAlias, additionalAliases: [CardAlias] = [],
+                displayName: String? = nil, colorToken: String = "blue") {
         self.id = id
-        self.walletName = walletName
-        self.normalizedWalletName = TextNormalizer.walletOrMerchant(walletName)
-        self.displayName = displayName ?? walletName
+        self.aliases = [alias] + additionalAliases
+        self.displayName = displayName ?? alias.walletName
         self.colorToken = colorToken
+    }
+
+    public init(id: UUID = UUID(), walletName: String, displayName: String? = nil, colorToken: String = "blue") {
+        self.init(id: id, alias: CardAlias(walletName: walletName), displayName: displayName, colorToken: colorToken)
+    }
+
+    /// The Wallet name that created the card (its first alias).
+    public var walletName: String { aliases[0].walletName }
+
+    /// The first alias's matching key. Settable only so the persistence layer can restore a stored
+    /// key until it stores aliases (task 13.8).
+    public var normalizedWalletName: String {
+        get { aliases[0].normalized }
+        set { aliases[0] = CardAlias(walletName: aliases[0].walletName, normalized: newValue) }
     }
 }
 
