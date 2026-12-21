@@ -1,7 +1,7 @@
 import XCTest
 extension TapSpendUITestCase {
-    /// The advanced same-name note of the Automation Guide. The disclosure group may report its identifier on
-    /// itself and on its button, so the first match is used.
+    /// The title of the Automation Guide's advanced same-name note. Its identifier can be reported by the
+    /// disclosure button and by the title text inside it, so the first match is used.
     @MainActor
     func advancedAutomationNote(in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: "automation.note.sameName").firstMatch
@@ -17,8 +17,7 @@ extension TapSpendUITestCase {
         let note = advancedAutomationNote(in: app)
         XCTAssertTrue(note.waitForExistence(timeout: 10), "The advanced note is missing")
         app.scrollToElement(note, in: app.scrollViews.firstMatch)
-        // The title is at the leading edge of the collapsed group's header.
-        note.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.1)).tap()
+        note.tap()
         XCTAssertTrue(advancedAutomationNoteDetail(in: app).waitForExistence(timeout: 10), "The advanced note did not expand")
     }
 }

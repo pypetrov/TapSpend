@@ -33,7 +33,9 @@ struct AutomationGuideNoteRow: View {
         .accessibilityIdentifier("automation.note.\(note.rawValue)")
     }
 }
-/// The collapsed note on telling apart two cards that Wallet gives the same name.
+/// The collapsed note on telling apart two cards that Wallet gives the same name. The identifier is on the
+/// title, not on the group: a group's identifier is pushed down onto its content, which would hide the
+/// detail's own identifier.
 struct AutomationGuideAdvancedNote: View {
     @State private var isExpanded = false
     var body: some View {
@@ -45,9 +47,12 @@ struct AutomationGuideAdvancedNote: View {
                 .padding(.top, 4)
                 .accessibilityIdentifier("automation.note.sameName.detail")
         } label: {
+            // Leading, so a title that wraps at large text sizes does not center its lines.
             Text("automation.note.sameName.title")
                 .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("automation.note.sameName")
         }
-        .accessibilityIdentifier("automation.note.sameName")
     }
 }
