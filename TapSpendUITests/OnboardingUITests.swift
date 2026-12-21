@@ -51,6 +51,19 @@ final class OnboardingUITests: TapSpendUITestCase {
         XCTAssertTrue(app.buttons["shell.settings"].waitForExistence(timeout: 10), "Home is not shown after a relaunch")
     }
 
+    /// Requirements 1.4 and 1.5: the notifications step asks for permission when it appears, and a refusal leaves the
+    /// step on screen with Continue enabled. UI tests answer the request themselves (`deniedNotificationPermission`),
+    /// so no system alert is left in SpringBoard to cover the next screen or the next launch.
+    @MainActor
+    func testNotificationStepAcceptsARefusalWithoutTheSystemAlert() {
+        let app = launchApp(completedOnboardingSteps: 2)
+        XCTAssertTrue(onboardingStep("notifications", in: app).waitForExistence(timeout: 10))
+        let primary = app.buttons["onboarding.primary"]
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: primary)
+        XCTAssertEqual(XCTWaiter().wait(for: [enabled], timeout: 10), .completed, "Continue is not enabled after the refusal")
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCTAssertFalse(springboard.alerts.firstMatch.exists, "The system notification alert is on screen")
+    }
     /// No password field and no button that offers to sign in or create an account.
     @MainActor
     private func assertNoSignIn(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {

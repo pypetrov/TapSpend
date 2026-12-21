@@ -47,8 +47,9 @@ struct AppDependencies: Sendable {
     }
 
     /// Asks for permission to show alerts, play sounds and set badges. False when the user
-    /// declines or when no notification client is available.
+    /// declines or when no notification client is available. A UI test can answer for the user (`UITestLaunch`).
     func requestNotificationPermission() async -> Bool {
+        if let answer = UITestLaunch.notificationPermission { return answer }
         await notifications?.requestAuthorization() ?? false
     }
 

@@ -10,8 +10,9 @@ import XCTest
 class TapSpendUITestCase: XCTestCase {
     /// Starts the app from a clean install with onboarding at the given step. The launch
     /// arguments are defaults for this launch only. An empty capture time is not a date, so the
-    /// app sees "no automated capture yet". `extraArguments` adds to them, for example a
-    /// Dynamic Type size.
+    /// app sees "no automated capture yet". The notification permission is answered without the
+    /// system alert (see `deniedNotificationPermission`). `extraArguments` adds to them, for
+    /// example a Dynamic Type size.
     @MainActor
     func launchApp(completedOnboardingSteps: Int, extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
@@ -19,7 +20,7 @@ class TapSpendUITestCase: XCTestCase {
             "-tapspend.uiTest.resetStore", "YES",
             "-tapspend.onboarding.completedStep", String(completedOnboardingSteps),
             "-tapspend.lastAutomatedCapture", "",
-        ] + extraArguments
+        ] + Self.deniedNotificationPermission + extraArguments
         app.launch()
         return app
     }

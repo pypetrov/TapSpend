@@ -189,8 +189,9 @@ extension TapSpendUITestCase {
         captureScreen("picker-more-categories", in: configuration)
     }
 
-    /// One launch per step, starting at the privacy summary and ending at App Lock. Launching at
-    /// each step avoids the system notification prompt that tapping through the third step raises.
+    /// One launch per step, starting at the privacy summary and ending at App Lock. The notifications step
+    /// shows its refused state, because `launchApp` answers the permission request without the system alert
+    /// (`deniedNotificationPermission`); an alert left up would cover the next launch's screen.
     @MainActor
     fileprivate func captureOnboardingSteps(in configuration: ScreenshotConfiguration) {
         let steps = ["privacy", "quickCategories", "notifications", "automationGuide", "appLock"]

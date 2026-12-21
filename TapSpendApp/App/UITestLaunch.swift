@@ -18,6 +18,10 @@ enum UITestLaunch {
     /// Pass `-tapspend.uiTest.signingProfile <hours>` (or `expired`) to give the app a provisioning profile that
     /// expires that many hours from launch. A Simulator build has no profile, so without it no expiry view shows.
     static let signingProfileKey = "tapspend.uiTest.signingProfile"
+    /// Pass `-tapspend.uiTest.notificationPermission granted` (or `denied`) to answer the notification permission
+    /// request without the system alert. The alert lives in SpringBoard, outside the app's accessibility tree,
+    /// and stays on screen into the next launch, covering whatever the next test taps.
+    static let notificationPermissionKey = "tapspend.uiTest.notificationPermission"
     // `-tapspend.uiTest.pickerFixture <scenario>` stores a pending payment after launch and opens its
     // category picker; the scenarios are in `PickerFixture`, which reads the argument.
 
@@ -34,6 +38,18 @@ enum UITestLaunch {
         #endif
     }
 
+    /// The answer the UI test chose for the permission request, or nil to show the system alert. Always nil outside Debug builds.
+    static var notificationPermission: Bool? {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: notificationPermissionKey) {
+        case "granted": true
+        case "denied": false
+        default: nil
+        }
+        #else
+        nil
+        #endif
+    }
     /// The profile the UI test asked for, or nil to read the build's own. Always nil outside Debug builds.
     static var signingProfile: (any ProvisioningProfileReading)? {
         #if DEBUG
