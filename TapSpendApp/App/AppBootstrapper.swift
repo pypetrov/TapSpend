@@ -50,7 +50,7 @@ struct AppDependencies: Sendable {
     /// declines or when no notification client is available. A UI test can answer for the user (`UITestLaunch`).
     func requestNotificationPermission() async -> Bool {
         if let answer = UITestLaunch.notificationPermission { return answer }
-        await notifications?.requestAuthorization() ?? false
+        return await notifications?.requestAuthorization() ?? false
     }
 
     /// Opens the real store in Application Support. Throws `PersistenceError.storeUnavailable`
