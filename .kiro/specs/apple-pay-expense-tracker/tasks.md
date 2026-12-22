@@ -372,7 +372,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Add model version 2 with `CardAliasRecord` (unique normalized name), backfill one alias per existing card idempotently, match captures through aliases, and add a one-transaction `mergeCard` that moves expenses, aliases and the quick set, with migration and rollback tests.
     - _Requirements: 6.6, 24.1, 24.3, 24.4, 24.7, 24.8, 24.10, 24.11, 24.12_
 
-  - [ ] 13.9 Rebuild the Cards page around payment-created cards
+  - [x] 13.9 Rebuild the Cards page around payment-created cards
     Remove manual registration, together with the superseded manual-add and Wallet-name-edit registry APIs. List cards with display name, color, aliases and payment count, keep name and color editing, add "Merge into…" with a confirmation that states the count, and add the empty state and the same-name limitation note.
     - _Requirements: 8.4, 8.5, 24.5, 24.6, 24.9, 24.13, 24.14, 25.13_
 
