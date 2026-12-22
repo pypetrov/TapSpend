@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Safety net, enabled per clone with `git config core.hooksPath scripts/git-hooks`: refuse to push commits whose author or committer
+# email is not GitHub's no-reply address.
+allowed='@users\.noreply\.github\.com$'
+zero='0000000000000000000000000000000000000000'
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then range="$local_sha --not --remotes"; else range="$remote_sha..$local_sha"; fi
+  # shellcheck disable=SC2086
+  bad="$(git log --format='%h %ae %ce' $range | awk -v re="$allowed" '$2 !~ re || $3 !~ re')"
+  if [ -n "$bad" ]; then
+    echo "pre-push: blocked. These commits use an email other than the GitHub no-reply address:" >&2
+    echo "$bad" >&2
+    status=1
+  fi
+done
+exit $status

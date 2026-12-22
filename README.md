@@ -1,5 +1,12 @@
 # TapSpend
 
+A personal-use iPhone expense tracker that logs Apple Pay payments through a Shortcuts Wallet automation. Everything stays on the device.
+
+- Specification: `.kiro/specs/apple-pay-expense-tracker/` (requirements, design, tasks).
+- Project knowledge for development sessions: `.kiro/steering/` (`product.md`, `workflow.md`, `engineering.md`, `status.md`).
+- Setting up a Mac for development: `docs/MAC-SETUP.md`.
+
+
 ## Installing on your iPhone (development)
 
 With the iPhone connected over USB, unlocked and trusted, and xtool logged in (`<xtool> auth login`, typed at xtool's own prompt):
