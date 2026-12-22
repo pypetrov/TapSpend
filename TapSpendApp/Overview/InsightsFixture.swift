@@ -80,8 +80,8 @@ enum InsightsFixture {
         let now = Date()
         report.stage = "storing the cards"
         let cards = [
-            try await repository.addCard(walletName: revolut, colorToken: "purple", at: now),
-            try await repository.addCard(walletName: ubb, colorToken: "green", at: now),
+            try await repository.seedCard(walletName: revolut, colorToken: "purple", at: now),
+            try await repository.seedCard(walletName: ubb, colorToken: "green", at: now),
         ]
         for expense in filed {
             report.stage = "storing a \(expense.categoryKey) expense"

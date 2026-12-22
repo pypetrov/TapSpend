@@ -554,18 +554,6 @@
         }
       }
     },
-    "card.form.addTitle": {
-      "comment": "Title of the add card sheet",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add card"
-          }
-        }
-      }
-    },
     "card.form.cancel": {
       "comment": "Closes the card sheet without saving",
       "extractionState": "manual",
@@ -614,6 +602,30 @@
         }
       }
     },
+    "card.form.merge": {
+      "comment": "Row in the card sheet that opens the choice of card to merge into",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge into…"
+          }
+        }
+      }
+    },
+    "card.form.merge.hint": {
+      "comment": "Explains what merging a card does",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moves this card's payments and Wallet names to another card, which keeps its own name and color."
+          }
+        }
+      }
+    },
     "card.form.preview": {
       "comment": "Section title of the card preview",
       "extractionState": "manual",
@@ -650,38 +662,26 @@
         }
       }
     },
-    "card.form.walletName": {
-      "comment": "Label and placeholder of the Wallet name field",
+    "card.form.walletNames": {
+      "comment": "Section title listing the Wallet names that link payments to a card",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wallet name"
+            "value": "Wallet names"
           }
         }
       }
     },
-    "card.form.walletName.hintAdd": {
-      "comment": "Explains the Wallet name when adding a card",
+    "card.form.walletNames.hint": {
+      "comment": "Explains why the Wallet names are read-only",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter the card name exactly as Wallet shows it. It is used to recognise payments and can't be changed later."
-          }
-        }
-      }
-    },
-    "card.form.walletName.hintEdit": {
-      "comment": "Explains why the Wallet name is read-only",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The Wallet name is used to recognise payments and can't be changed. Only the display name and color can."
+            "value": "Payments with these Wallet names go to this card. They come from your payments and can't be edited. Only the display name and color can."
           }
         }
       }
@@ -722,50 +722,14 @@
         }
       }
     },
-    "card.issue.walletNameDuplicate": {
-      "comment": "Shown when another card already uses this Wallet name",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Another card already uses this Wallet name."
-          }
-        }
-      }
-    },
-    "card.issue.walletNameEmpty": {
-      "comment": "Shown when the Wallet name is empty",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter the Wallet name of the card."
-          }
-        }
-      }
-    },
-    "card.list.add": {
-      "comment": "Toolbar button that registers a card by hand",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add card"
-          }
-        }
-      }
-    },
     "card.list.empty": {
-      "comment": "Shown when no card is registered yet",
+      "comment": "Shown when no card exists yet",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No cards yet. A card is added the first time you pay with it, or you can add one here."
+            "value": "No cards yet. A card appears after its first captured payment."
           }
         }
       }
@@ -778,6 +742,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't load your cards"
+          }
+        }
+      }
+    },
+    "card.list.note": {
+      "comment": "Limitation note under the card list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two Wallet cards with the same name share one card here, because iOS passes only the card name."
           }
         }
       }
@@ -802,6 +778,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cards"
+          }
+        }
+      }
+    },
+    "card.merge.confirm": {
+      "comment": "Button that confirms a card merge",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge"
+          }
+        }
+      }
+    },
+    "card.merge.confirm.title": {
+      "comment": "Title of the merge confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge cards?"
+          }
+        }
+      }
+    },
+    "card.merge.empty": {
+      "comment": "Shown when the only card cannot be merged",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no other card to merge into."
+          }
+        }
+      }
+    },
+    "card.merge.hint": {
+      "comment": "Explains the merge target choice",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the card that should keep these payments. This card is removed."
+          }
+        }
+      }
+    },
+    "card.merge.message %@ %@ %@": {
+      "comment": "Merge confirmation; the first %@ is the payment count, the second the Wallet names that move, the third the target card's name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %@ and %@ to %@?"
+          }
+        }
+      }
+    },
+    "card.merge.title": {
+      "comment": "Title of the screen that chooses the card to merge into",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge into"
+          }
+        }
+      }
+    },
+    "card.merge.wallet.many %lld": {
+      "comment": "Part of the merge confirmation counting the Wallet names that move; %lld is the count",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Wallet names"
+          }
+        }
+      }
+    },
+    "card.merge.wallet.one %@": {
+      "comment": "Part of the merge confirmation naming the single Wallet name that moves; %@ is the name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the Wallet name “%@”"
+          }
+        }
+      }
+    },
+    "card.payments %lld": {
+      "comment": "Number of payments of a card, in the Cards list and the merge confirmation; %lld is the count",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld payment"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld payments"
+                }
+              }
+            }
           }
         }
       }

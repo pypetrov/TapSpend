@@ -17,7 +17,7 @@ struct QuickSetEditorModelTests {
     ) async throws {
         let fixture = try await CategoryFixture.make()
         defer { fixture.destroy() }
-        let card = try await fixture.repository.addCard(walletName: "UBB Visa")
+        let card = try await fixture.repository.seedCard(walletName: "UBB Visa")
         let model = QuickSetEditorModel(store: fixture.repository, target: target(card))
         await model.retry()
         #expect(model.phase == .ready)
@@ -186,8 +186,8 @@ struct QuickSetEditorModelTests {
         let fixture = try await CategoryFixture.make()
         defer { fixture.destroy() }
         let repository = fixture.repository
-        let plain = try await repository.addCard(walletName: "DSK Mastercard")
-        let custom = try await repository.addCard(walletName: "Revolut")
+        let plain = try await repository.seedCard(walletName: "DSK Mastercard")
+        let custom = try await repository.seedCard(walletName: "Revolut")
         try await repository.applyQuickSet(.add(categoryID: id("pets"), to: .card(custom.id)))
         let model = QuickSetOverviewModel(store: repository)
         try await observing({ await model.observe() }, during: {

@@ -26,7 +26,7 @@ struct OverviewFilterOptionsTests {
     @Test func aCardRegisteredWhileTheOverviewIsOpenAppears() async throws {
         try await withModel { model, fixture in
             #expect(await eventually { !model.activeCategories.isEmpty })
-            let card = try await fixture.repository.addCard(walletName: "Revolut Visa", displayName: nil, colorToken: "blue", at: Date())
+            let card = try await fixture.repository.seedCard(walletName: "Revolut Visa", displayName: nil, colorToken: "blue", at: Date())
             #expect(await eventually { model.cards.map(\.id) == [card.id] })
             model.selectCard(card.id)
             #expect(model.selectedCard?.id == card.id)
@@ -35,8 +35,8 @@ struct OverviewFilterOptionsTests {
 
     @Test func cardsAreListedByDisplayName() async throws {
         try await withModel { model, fixture in
-            _ = try await fixture.repository.addCard(walletName: "Zeta", displayName: nil, colorToken: "blue", at: Date())
-            _ = try await fixture.repository.addCard(walletName: "Alpha", displayName: nil, colorToken: "red", at: Date())
+            _ = try await fixture.repository.seedCard(walletName: "Zeta", displayName: nil, colorToken: "blue", at: Date())
+            _ = try await fixture.repository.seedCard(walletName: "Alpha", displayName: nil, colorToken: "red", at: Date())
             #expect(await eventually { model.cards.count == 2 })
             #expect(model.cards.map(\.displayName) == ["Alpha", "Zeta"])
         }

@@ -84,8 +84,7 @@ struct SettingsIntegrationTests {
         defer { rig.destroy() }
         let first = try await rig.log(merchant: "Lidl", cardName: "UBB Visa").expense
         let card = try #require(try await rig.cards().first)
-        let form = CardFormModel(store: rig.dependencies.cards!, mode: .edit(card))
-        await form.load()
+        let form = CardFormModel(store: rig.dependencies.cards!, card: card)
         form.displayName = "Daily card"
         form.colorToken = "red"
         #expect(await form.save())
@@ -104,8 +103,7 @@ struct SettingsIntegrationTests {
         defer { rig.destroy() }
         let ubb = try await rig.log(merchant: "Lidl", cardName: "UBB Visa").expense
         let card = try #require(try await rig.cards().first)
-        let form = CardFormModel(store: rig.dependencies.cards!, mode: .edit(card))
-        await form.load()
+        let form = CardFormModel(store: rig.dependencies.cards!, card: card)
         form.displayName = "Revolut"
         #expect(await form.save())
 

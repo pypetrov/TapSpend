@@ -179,7 +179,7 @@ struct ExpenseFormModelTests {
         try await withFixture { fixture in
             let model = makeModel(fixture)
             try await following(model) {
-                let card = try await fixture.repository.addCard(walletName: "UBB Visa")
+                let card = try await fixture.repository.seedCard(walletName: "UBB Visa")
                 let appeared = await eventually { model.cards.map(\.id) == [card.id] }
                 #expect(appeared)
             }
@@ -188,7 +188,7 @@ struct ExpenseFormModelTests {
     // MARK: Save (requirement 12.1)
     @Test func savingStoresEveryFieldAsAManualExpense() async throws {
         try await withFixture { fixture in
-            let card = try await fixture.repository.addCard(walletName: "UBB Visa")
+            let card = try await fixture.repository.seedCard(walletName: "UBB Visa")
             let paid = now.addingTimeInterval(-86_400)
             let model = makeModel(fixture, currency: .eur)
             try await following(model) {
@@ -251,7 +251,7 @@ struct ExpenseFormModelTests {
             let later = now.addingTimeInterval(3_600)
             let model = makeModel(fixture, mode: .edit(original.id), currency: .gbp, at: later)
             try await following(model) {
-                let card = try await fixture.repository.addCard(walletName: "Revolut")
+                let card = try await fixture.repository.seedCard(walletName: "Revolut")
                 model.fields.amountText = "20,75"
                 model.fields.currency = .bgn
                 model.fields.merchant = "Kaufland"

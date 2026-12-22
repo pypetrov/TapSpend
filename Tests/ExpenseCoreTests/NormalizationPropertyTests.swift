@@ -50,13 +50,9 @@ struct NormalizationPropertyTests {
     @Test func aRegistryHoldsAtMostOneCardPerEquivalentWalletName() async {
         await propertyCheck(count: 500, input: Self.baseName, Gen.int(in: 0...6), Gen.int(in: 0...1000)) { name, kind, seed in
             let other = Self.variant(of: name, kind: kind, seed: seed)
-            guard let registry = try? CardRegistry().adding(walletName: name).get() else {
+            guard let registry = CardRegistry().resolving(walletName: name)?.registry else {
                 Issue.record("a non-empty name must register"); return
             }
-            guard case .failure(.duplicateWalletName(let existing)) = registry.adding(walletName: other) else {
-                Issue.record("'\(other)' should be rejected as a duplicate of '\(name)'"); return
-            }
-            #expect(existing == registry.cards[0].id)
             // Capturing with the equivalent name links to the same card instead of registering another.
             let resolved = registry.resolving(walletName: other)
             #expect(resolved?.card.id == registry.cards[0].id)

@@ -363,12 +363,9 @@ struct CatalogRepositoryTests {
         #expect(try await f.repository.quickSets().defaultCategoryIDs == [groceries])
     }
 
-    @Test func cardsRegisterRenameAndKeepMatching() async throws {
+    @Test func cardsRenameAndKeepMatching() async throws {
         let f = try await Fixture.make(); defer { f.destroy() }
-        let dsk = try await f.repository.addCard(walletName: "DSK Visa", displayName: "DSK", colorToken: "green")
-        await #expect(throws: RepositoryError.card(.duplicateWalletName(existing: dsk.id))) {
-            try await f.repository.addCard(walletName: " dsk  VISA ")
-        }
+        let dsk = try await f.repository.seedCard(walletName: "DSK Visa", displayName: "DSK", colorToken: "green")
         try await f.repository.renameCard(id: dsk.id, displayName: "My DSK")
         try await f.repository.recolorCard(id: dsk.id, colorToken: "purple")
 
@@ -399,7 +396,7 @@ struct CatalogRepositoryTests {
 
     @Test func cardOverridesAreCreatedUsedAndReset() async throws {
         let f = try await Fixture.make(); defer { f.destroy() }
-        let card = try await f.repository.addCard(walletName: "Revolut")
+        let card = try await f.repository.seedCard(walletName: "Revolut")
         try await f.repository.applyQuickSet(.add(categoryID: tech, to: .card(card.id)))
         try await f.repository.applyQuickSet(.add(categoryID: food, to: .card(card.id)))
         var state = try await f.repository.quickSets()

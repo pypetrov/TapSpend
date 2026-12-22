@@ -36,6 +36,27 @@ enum StoreFetch {
         return try context.count(for: request)
     }
 
+    /// How many records of `entity` hold each value of a UUID attribute, in one grouped query.
+    /// Records without a value are not counted.
+    static func countsByUUID(_ entity: String, groupedBy key: String,
+                             in context: NSManagedObjectContext) throws -> [UUID: Int] {
+        let countKey = "recordCount"
+        let count = NSExpressionDescription()
+        count.name = countKey
+        count.expression = NSExpression(forFunction: "count:", arguments: [NSExpression(forKeyPath: key)])
+        count.expressionResultType = .integer64AttributeType
+        let request = NSFetchRequest<NSDictionary>(entityName: entity)
+        request.resultType = .dictionaryResultType
+        request.predicate = NSPredicate(format: "%K != nil", key)
+        request.propertiesToGroupBy = [key]
+        request.propertiesToFetch = [key, count]
+        var counts: [UUID: Int] = [:]
+        for row in try context.fetch(request) {
+            guard let id = row[key] as? UUID, let number = row[countKey] as? NSNumber else { continue }
+            counts[id] = number.intValue
+        }
+        return counts
+    }
     static func insert(_ entity: String, in context: NSManagedObjectContext,
                        values: [String: Any?]) -> NSManagedObject {
         let object = NSEntityDescription.insertNewObject(forEntityName: entity, into: context)

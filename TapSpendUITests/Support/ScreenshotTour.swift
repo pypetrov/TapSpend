@@ -37,7 +37,7 @@ extension TapSpendUITestCase {
             self.captureScreen("quick-categories-editor", in: configuration)
             self.goBack(in: app)
         }
-        open("settings.cards", "card.list", form: ("card.list.add", "card.form", "card.form.cancel"),
+        open("settings.cards", "card.list",
              screen: "cards", in: app, configuration)
         open("settings.currency", "currency.list", screen: "currency", in: app, configuration)
         open("settings.automationGuide", "automation.guide", screen: "automation-guide", in: app, configuration) {

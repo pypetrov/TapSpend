@@ -1,23 +1,13 @@
 import ExpenseCore
 import SwiftUI
 
-/// Settings > Cards: every registered card with its color, and the add and edit sheet. Rows show
-/// the stored display name and color, so an edit appears at once.
+/// Settings > Cards: every card a payment created, with its color, Wallet names and payment count.
+/// A row opens the card's sheet, where its name and color are edited and it is merged into another card.
 struct CardListScreen: View {
-    private enum Editor: Identifiable {
-        case add
-        case edit(CardSnapshot)
-
-        var id: UUID? {
-            if case .edit(let card) = self { return card.id }
-            return nil
-        }
-    }
-
     let store: any CardManaging
     let quickSets: (any QuickSetStoring)?
     @State private var model: CardListModel
-    @State private var editor: Editor?
+    @State private var editing: CardSnapshot?
 
     init(store: any CardManaging, quickSets: (any QuickSetStoring)?) {
         self.store = store
@@ -29,14 +19,9 @@ struct CardListScreen: View {
         content
             .navigationTitle("card.list.title")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                Button("card.list.add", systemImage: "plus") { editor = .add }
-                    .disabled(model.phase != .ready)
-                    .accessibilityIdentifier("card.list.add")
-            }
             .task { await model.observe() }
-            .sheet(item: $editor) { editor in
-                CardFormScreen(store: store, quickSets: quickSets, mode: mode(for: editor)) { self.editor = nil }
+            .sheet(item: $editing) { card in
+                CardFormScreen(store: store, quickSets: quickSets, card: card) { editing = nil }
             }
     }
 
@@ -60,12 +45,18 @@ struct CardListScreen: View {
 
     private var list: some View {
         List {
-            if model.cards.isEmpty {
-                Text("card.list.empty")
-                    .foregroundStyle(.secondary)
-            }
-            ForEach(model.cards) { card in
-                row(for: card)
+            Section {
+                if model.cards.isEmpty {
+                    Text("card.list.empty")
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("card.list.empty")
+                }
+                ForEach(model.cards) { card in
+                    row(for: card)
+                }
+            } footer: {
+                Text("card.list.note")
+                    .accessibilityIdentifier("card.list.note")
             }
         }
         .accessibilityElement(children: .contain)
@@ -73,29 +64,27 @@ struct CardListScreen: View {
     }
 
     private func row(for card: CardSnapshot) -> some View {
-        Button { editor = .edit(card) } label: {
+        let names = card.aliases.map(\.walletName)
+        let count = model.paymentCount(of: card)
+        return Button { editing = card } label: {
             HStack(spacing: 12) {
                 CategoryIconView(symbolName: CardStyle.symbolName, colorToken: card.colorToken)
                 VStack(alignment: .leading) {
-                    Text(card.displayName)
-                    if card.displayName != card.walletName {
-                        Text(card.walletName)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
+                    Text(verbatim: card.displayName)
+                    Text(verbatim: CardText.walletNamesLine(names))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: CardText.payments(count))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             }
         }
         .foregroundStyle(.primary)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(card.displayName)
-        .accessibilityValue(card.displayName == card.walletName ? "" : card.walletName)
+        .accessibilityValue(CardText.rowDetail(walletNames: names, paymentCount: count))
+        .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("card.row.\(card.id.uuidString)")
-    }
-
-    private func mode(for editor: Editor) -> CardFormModel.Mode {
-        switch editor {
-        case .add: .add
-        case .edit(let card): .edit(card)
-        }
     }
 }

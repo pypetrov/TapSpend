@@ -4,9 +4,6 @@ import Foundation
 /// Why a card change was refused or failed, in terms the screens can show.
 /// The rules themselves live in `ExpenseCore` (`CardRegistry`); this only translates their errors.
 enum CardIssue: Error, Equatable {
-    case walletNameEmpty
-    /// Another card already uses an equivalent Wallet name (requirement 8.7).
-    case walletNameDuplicate
     case displayNameEmpty
     case notFound
     case storageFailed
@@ -22,9 +19,7 @@ enum CardIssue: Error, Equatable {
 
     init(_ error: CardRegistryError) {
         switch error {
-        case .emptyWalletName: self = .walletNameEmpty
-        case .duplicateWalletName: self = .walletNameDuplicate
-        // `.sameCard` only arises from merging, which the Cards UI adopts in 13.9.
+        // The merge screen lists only other cards, so `.sameCard` is not expected; it reads as a missing card.
         case .unknownCard, .sameCard: self = .notFound
         }
     }
@@ -32,8 +27,6 @@ enum CardIssue: Error, Equatable {
     /// The localized text to show.
     var message: String {
         switch self {
-        case .walletNameEmpty: String(localized: "card.issue.walletNameEmpty")
-        case .walletNameDuplicate: String(localized: "card.issue.walletNameDuplicate")
         case .displayNameEmpty: String(localized: "card.issue.displayNameEmpty")
         case .notFound: String(localized: "card.issue.notFound")
         case .storageFailed: String(localized: "card.issue.storageFailed")

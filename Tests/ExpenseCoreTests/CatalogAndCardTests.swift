@@ -162,25 +162,21 @@ struct CardRegistryTests {
         #expect(renamed.match(walletName: "Revolut") == nil)
     }
 
-    @Test func manualCardsMatchLaterCaptures() throws {
-        let registry = try CardRegistry().adding(walletName: "DSK Visa", displayName: "DSK").get()
-        let captured = try #require(registry.resolving(walletName: "dsk visa"))
+    @Test func aRenamedCardStillMatchesLaterCapturesByItsWalletName() throws {
+        let created = try #require(CardRegistry().resolving(walletName: "DSK Visa"))
+        let renamed = try created.registry.renaming(id: created.card.id, displayName: "DSK").get()
+        let captured = try #require(renamed.resolving(walletName: "dsk visa"))
         #expect(captured.card.displayName == "DSK")
         #expect(captured.registry.cards.count == 1)
     }
-
-    @Test func duplicateWalletNamesAreRejected() throws {
-        let registry = try CardRegistry().adding(walletName: "DSK Visa").get()
-        let existing = try #require(registry.cards.first)
-        #expect(registry.adding(walletName: " DSK  VISA ") == .failure(.duplicateWalletName(existing: existing.id)))
-        let other = try registry.adding(walletName: "UBB").get()
-        let ubb = try #require(other.match(walletName: "UBB"))
-        #expect(other.changingWalletName(id: ubb.id, to: "dsk visa") == .failure(.duplicateWalletName(existing: existing.id)))
-        #expect(other.changingWalletName(id: ubb.id, to: "UBB Mastercard").isSuccess)
-        #expect(registry.adding(walletName: "  ") == .failure(.emptyWalletName))
+    @Test func anEquivalentWalletNameNeverRegistersASecondCard() throws {
+        let first = try #require(CardRegistry().resolving(walletName: "DSK Visa"))
+        let again = try #require(first.registry.resolving(walletName: " DSK  VISA "))
+        #expect(again.card.id == first.card.id)
+        #expect(again.registry.cards.count == 1)
+        #expect(first.registry.resolving(walletName: "UBB")?.registry.cards.count == 2)
     }
 }
-
 private extension Result {
     var isSuccess: Bool { if case .success = self { return true } else { return false } }
 }

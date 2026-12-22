@@ -86,27 +86,16 @@ extension CoreDataRepository {
         }
     }
 
-    // MARK: - Cards (requirement 8)
+    // MARK: - Cards (requirements 8 and 24)
 
     func cards() async throws -> [CardSnapshot] {
         try await run { context in try Self.loadCards(context) }
     }
 
-    @discardableResult
-    func addCard(walletName: String, displayName: String? = nil, colorToken: String = "blue", at date: Date = Date()) async throws -> CardSnapshot {
-        try await run { context in
-            let registry = CardRegistry(cards: try Self.loadCards(context))
-            let id = UUID()
-            switch registry.adding(walletName: walletName, displayName: displayName, colorToken: colorToken, id: id) {
-            case .failure(let error): throw RepositoryError.card(error)
-            case .success(let updated):
-                guard let created = updated.card(id: id) else { throw RepositoryError.notFound }
-                RecordMapping.insert(created, in: context, now: date)
-                return created
-            }
-        }
+    /// The number of payments of each card that has any, from one grouped query (requirement 24.5).
+    func cardPaymentCounts() async throws -> [UUID: Int] {
+        try await run { context in try StoreFetch.countsByUUID(Entity.expense, groupedBy: "cardID", in: context) }
     }
-
     /// Changes only the display name; the Wallet name used for matching never changes (8.4).
     func renameCard(id: UUID, displayName: String, at date: Date = Date()) async throws {
         try await run { context in

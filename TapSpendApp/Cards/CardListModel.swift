@@ -2,8 +2,9 @@ import ExpenseCore
 import Foundation
 import Observation
 
-/// The registered cards, by display name. The list follows the store, so a card registered by a
-/// capture, or renamed or recolored here, shows up without a restart (requirements 8.4 and 8.5).
+/// The registered cards, by display name, with their payment counts. The list follows the store, so
+/// a card created by a capture, or renamed, recolored or merged, shows up without a restart
+/// (requirements 8.5 and 24.5).
 @MainActor
 @Observable
 final class CardListModel {
@@ -15,12 +16,15 @@ final class CardListModel {
 
     private(set) var phase: Phase = .loading
     private(set) var cards: [CardSnapshot] = []
-
+    /// Payments per card, from one grouped query. A card without payments has no entry.
+    private(set) var paymentCounts: [UUID: Int] = [:]
     @ObservationIgnored private let store: any CardManaging
 
     init(store: any CardManaging) {
         self.store = store
     }
+
+    func paymentCount(of card: CardSnapshot) -> Int { paymentCounts[card.id] ?? 0 }
 
     /// Loads the cards, then keeps them current until the calling task is cancelled.
     func observe() async {
@@ -34,9 +38,9 @@ final class CardListModel {
 
     private func reload() async {
         do {
-            cards = try await store.cards().sorted {
-                $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending
-            }
+            let loaded = try await store.cards()
+            paymentCounts = try await store.cardPaymentCounts()
+            cards = loaded.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
             phase = .ready
         } catch {
             // A failed refresh keeps what is already shown; only a first load has nothing to keep.

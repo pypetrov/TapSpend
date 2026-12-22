@@ -82,7 +82,7 @@ struct InsightsModelTests {
 
     @Test func pendingPaymentsWithAnAmountAreUncategorizedAndCardlessOnesAreUnknownCard() async throws {
         try await withRig { model, fixture in
-            let card = try await fixture.repository.addCard(walletName: "Insights test wallet", displayName: nil, colorToken: "blue", at: Self.day)
+            let card = try await fixture.repository.seedCard(walletName: "Insights test wallet", displayName: nil, colorToken: "blue", at: Self.day)
             try await file("20.00", category: groceries.id, card: card.id, in: fixture)
             try await capturePending("7.50", in: fixture)
             await model.reload(query: InsightsQuery(interval: Self.month))
@@ -136,7 +136,7 @@ struct InsightsModelTests {
 
     @Test func cardRowsAreDescendingWithUnknownCardLastWhenTied() async throws {
         try await withRig { model, fixture in
-            let card = try await fixture.repository.addCard(walletName: "Insights order wallet", displayName: nil, colorToken: "blue", at: Self.day)
+            let card = try await fixture.repository.seedCard(walletName: "Insights order wallet", displayName: nil, colorToken: "blue", at: Self.day)
             try await file("5.00", category: food.id, in: fixture)
             try await file("5.00", category: food.id, card: card.id, in: fixture)
             try await file("8.00", category: food.id, in: fixture)
@@ -151,7 +151,7 @@ struct InsightsModelTests {
 
     @Test func thePeriodCardAndCategoryChangeTheResult() async throws {
         try await withRig { model, fixture in
-            let card = try await fixture.repository.addCard(walletName: "Insights filter wallet", displayName: nil, colorToken: "blue", at: Self.day)
+            let card = try await fixture.repository.seedCard(walletName: "Insights filter wallet", displayName: nil, colorToken: "blue", at: Self.day)
             try await file("10.00", category: groceries.id, card: card.id, in: fixture)
             try await file("20.00", category: food.id, in: fixture)
             let lastMonth = Self.day.addingTimeInterval(-40 * 86_400)

@@ -1,18 +1,21 @@
 import SwiftUI
 
-/// Add or edit one card, shown in a sheet. The Wallet name can be typed only when adding.
+/// Edits one card, shown in a sheet: its display name and color, its Wallet names (read-only), its
+/// quick categories and the merge into another card.
 struct CardFormScreen: View {
     @State private var model: CardFormModel
+    let store: any CardManaging
     let quickSets: (any QuickSetStoring)?
     let onFinished: () -> Void
 
     init(
         store: any CardManaging,
         quickSets: (any QuickSetStoring)?,
-        mode: CardFormModel.Mode,
+        card: CardSnapshot,
         onFinished: @escaping () -> Void
     ) {
-        _model = State(initialValue: CardFormModel(store: store, mode: mode))
+        _model = State(initialValue: CardFormModel(store: store, card: card))
+        self.store = store
         self.quickSets = quickSets
         self.onFinished = onFinished
     }
@@ -20,14 +23,16 @@ struct CardFormScreen: View {
     var body: some View {
         NavigationStack {
             Form {
-                namesSection
+                nameSection
+                walletNamesSection
                 Section("card.form.preview") { preview }
                 Section("card.form.color") {
                     ColorTokenPicker(selection: $model.colorToken)
                 }
                 quickCategoriesSection
+                mergeSection
             }
-            .navigationTitle(title)
+            .navigationTitle("card.form.editTitle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -40,29 +45,14 @@ struct CardFormScreen: View {
                         .accessibilityIdentifier("card.form.save")
                 }
             }
-            .task { await model.load() }
         }
         .interactiveDismissDisabled(model.isSaving)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("card.form")
     }
 
-    private var title: LocalizedStringKey {
-        model.mode == .add ? "card.form.addTitle" : "card.form.editTitle"
-    }
-
-    private var namesSection: some View {
+    private var nameSection: some View {
         Section {
-            if model.isWalletNameEditable {
-                TextField("card.form.walletName", text: $model.walletName)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .accessibilityIdentifier("card.form.walletName")
-            } else {
-                LabeledContent("card.form.walletName") { Text(model.walletName) }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("card.form.walletName.readonly")
-            }
             TextField("card.form.displayName", text: $model.displayName)
                 .textInputAutocapitalization(.sentences)
                 .submitLabel(.done)
@@ -72,37 +62,55 @@ struct CardFormScreen: View {
                 Text(message)
                     .foregroundStyle(.red)
                     .accessibilityIdentifier("card.form.message")
-            } else {
-                if model.isWalletNameEditable {
-                    Text("card.form.walletName.hintAdd")
-                } else {
-                    Text("card.form.walletName.hintEdit")
-                }
             }
         }
     }
 
+    /// The Wallet names that link payments to this card. Read-only: they come from payments.
+    private var walletNamesSection: some View {
+        Section {
+            ForEach(model.walletNames, id: \.self) { name in
+                Text(verbatim: name)
+                    .accessibilityIdentifier("card.form.walletName")
+            }
+        } header: {
+            Text("card.form.walletNames")
+        } footer: {
+            Text("card.form.walletNames.hint")
+        }
+    }
+
     private var preview: some View {
-        let shown = model.displayName.isEmpty ? model.walletName : model.displayName
-        return HStack(spacing: 12) {
+        HStack(spacing: 12) {
             CategoryIconView(symbolName: CardStyle.symbolName, colorToken: model.colorToken)
-            Text(shown.isEmpty ? String(localized: "card.form.displayName") : shown)
-                .foregroundStyle(shown.isEmpty ? .secondary : .primary)
+            Text(model.displayName.isEmpty ? String(localized: "card.form.displayName") : model.displayName)
+                .foregroundStyle(model.displayName.isEmpty ? .secondary : .primary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("card.form.preview")
     }
 
-    /// Only a registered card has a quick set to edit; it opens the editor from the quick-category settings.
+    /// Opens the editor of this card's quick categories from the quick-category settings.
     @ViewBuilder
     private var quickCategoriesSection: some View {
-        if let card = model.editedCard, let quickSets {
+        if let quickSets {
             Section {
                 NavigationLink("card.form.quickCategories") {
-                    QuickSetEditorScreen(title: card.displayName, store: quickSets, target: .card(card.id))
+                    QuickSetEditorScreen(title: model.card.displayName, store: quickSets, target: .card(model.card.id))
                 }
                 .accessibilityIdentifier("card.form.quickCategories")
             }
+        }
+    }
+
+    private var mergeSection: some View {
+        Section {
+            NavigationLink("card.form.merge") {
+                CardMergeScreen(store: store, sourceID: model.card.id, onMerged: onFinished)
+            }
+            .accessibilityIdentifier("card.form.merge")
+        } footer: {
+            Text("card.form.merge.hint")
         }
     }
 
