@@ -4,7 +4,7 @@ A personal-use iPhone expense tracker that logs Apple Pay payments through a Sho
 
 - Specification: `.kiro/specs/apple-pay-expense-tracker/` (requirements, design, tasks).
 - Project knowledge for development sessions: `.kiro/steering/` (`product.md`, `workflow.md`, `engineering.md`, `status.md`).
-- Setting up a Mac for development: `docs/MAC-SETUP.md`.
+- Development runs on Ubuntu with iOS builds and tests on GitHub Actions. `docs/MAC-SETUP.md` is for a future Apple silicon Mac.
 
 
 ## Installing on your iPhone (development)

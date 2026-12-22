@@ -6,7 +6,7 @@ inclusion: always
 
 Keep this file current. Update it at the end of every task and whenever an open issue is found or closed.
 
-**Last updated:** 2026-12-22, when development moved from the Ubuntu laptop to the Mac.
+**Last updated:** 2026-12-22. Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner's 2017 Intel MacBook Air cannot run Xcode 27, so moving to it was dropped. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
 
 ## State
 - `tasks.md` has 87 of 163 tasks done. `main` is green on both workflows. The last code commit is `d2750db` (task 13.5), with ios run 50907742098.
@@ -57,7 +57,7 @@ Keep this file current. Update it at the end of every task and whenever an open 
   - the new parameter summary and guide.
 
 ## Open issues and follow-ups
-- **Group 12 (Swift-only cleanup on Ubuntu)** was planned before the Mac existed. Development is now on the Mac and Ubuntu only installs, so the Ubuntu Swift toolchain may no longer be needed there, apart from `core.yml`, which runs in CI. Ask the owner before reshaping group 12. Never delete anything without his explicit confirmation.
+- **Group 12 (Install Kit and Swift-only cleanup on Ubuntu)** is unchanged. It runs last, and only with the owner's explicit confirmation. Never delete anything without his confirmation.
 - **Smooth scrolling (requirement 29)** is the owner's main UX complaint. Fix it in group 15 with a sectioned `List`, rows as the lazy unit and no per-day material, and verify it with Instruments.
 - **Installer:** the usbmuxd preflight passes when the service is stopped but `/var/run/usbmuxd` remains. The device check still catches a missing phone. This is a low-priority nit.
 - **Flaky tests:**

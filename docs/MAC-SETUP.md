@@ -1,6 +1,8 @@
-# Setting up the Mac for TapSpend development
+# Setting up a Mac for TapSpend development (future option)
 
-The Mac is where TapSpend is built and tested. Installing on the iPhone stays on the Ubuntu laptop (see `.kiro/steering/workflow.md`).
+**Not in use.** Development currently happens on the Ubuntu laptop, with iOS builds on GitHub Actions (see `.kiro/steering/workflow.md`). The owner's 2017 Intel MacBook Air (A1466) cannot run Xcode 27, which requires Apple silicon.
+
+If an Apple silicon Mac becomes available, it removes the 15–25 minute CI wait per check. Follow this guide, then update `.kiro/steering/workflow.md` to make the Mac the development machine. Installing on the iPhone stays on the Ubuntu laptop.
 
 ## 1. Requirements
 - An Apple silicon Mac (M1 or later) running **macOS 26 or later**. `Package.swift` targets macOS 26 for `swift test`, and Xcode 27 needs a current macOS.

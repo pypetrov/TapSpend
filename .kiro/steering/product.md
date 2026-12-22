@@ -42,7 +42,7 @@ The setup verified on the owner's iPhone (iOS 26.5.2), now in the in-app Automat
 ## Installing on the iPhone
 - Builds come from the GitHub Actions `ios.yml` artifact `tapspend-unsigned-ipa`.
 - The owner installs from his **Ubuntu laptop** with `scripts/install-on-iphone.sh`. The script uses xtool with his free Apple ID over USB.
-- The Mac is used only to develop and test (see `workflow.md`). The owner does not install from the Mac.
+- Development also happens on that laptop, with iOS builds and tests on GitHub Actions (see `workflow.md`). The owner's 2017 Intel MacBook Air cannot run Xcode 27 and is not used.
 - Free Apple ID signing expires after **7 days**, so the owner reinstalls weekly. His data survives reinstalls.
 - The app shows a reinstall reminder (tasks 9.7–9.8).
 - The paid Apple Developer Program was discussed as optional. It gives one-year signing. It has not been chosen.
