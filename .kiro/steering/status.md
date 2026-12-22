@@ -6,36 +6,34 @@ inclusion: always
 
 Keep this file current. Update it at the end of every task and whenever an open issue is found or closed.
 
-**Last updated:** 2026-12-22. Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner's 2017 Intel MacBook Air cannot run Xcode 27, so moving to it was dropped. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
+**Last updated:** 2026-12-22 (end of the 13.9–13.11 wave). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner's 2017 Intel MacBook Air cannot run Xcode 27, so moving to it was dropped. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
 
 ## State
-- `tasks.md` has 87 of 163 tasks done. `main` is green on both workflows. The last code commit is `d2750db` (task 13.5), with ios run 50907742098.
+- `tasks.md` has 89 of 163 tasks done (13.9 and 13.10 ticked). The last pushed commit is `904fb39` (task 13.11 code, **not yet ticked**).
+- **CI at the end of this session:**
+  - ios run 51104827264 (`904fb39`, task 13.11) was queued and not yet checked. Check it first. If it is green, tick 13.11 in `tasks.md`. If it is red, read the logs and fix.
+  - ios run 51104905663 is the mutation run for 13.9/13.10 (branch `mutation/13-9`, already deleted locally and on origin; unit suite only). Read its result: it should fail in `CardTextTests`, `CardMergeModelTests`, `CategoryPickerModelTests`, `CardListModelTests` and `CardFormModelTests`. Report which mutations were caught:
+    - merge message: single-name condition inverted;
+    - merge targets: the source not excluded;
+    - picker: `needsAmount` guard inverted;
+    - payment counts: +1;
+    - form: colour change not counted as a change.
 - **Done:**
-  - Groups 1–8: foundation, ExpenseCore, persistence, capture intent, notifications, onboarding, settings, picker, Pending Inbox and manual entry.
-  - Group 9.1–9.4: Overview filters, totals, charts and history, plus live updates. Group 9.7–9.8: signing-expiry reminder.
-  - Group 13 so far:
-    - 13.1: the parameter summary in Shortcuts.
-    - 13.2: the rewritten Automation Guide.
-    - 13.3–13.4: empty-capture classification and its property test.
-    - 13.5: the Home empty-capture warning.
-    - 13.6–13.8: card aliases and merge, persisted with model v2 and a migration.
-- **Paused:** 9.5 and 9.6 are superseded and marked optional. Their coverage moves into 15.10 and 19.1.
+  - Groups 1–8, 9.1–9.4, 9.7–9.8.
+  - Group 13: 13.1–13.10. 13.9 is the Cards page: payment-created cards only, Wallet names and payment counts, "Merge into…" with a count confirmation, empty state and same-name note. Debug-only `CoreDataRepository.seedCard` replaces the removed manual registration. 13.10 shows "Wallet sent: ‹text›" in the picker.
+  - 13.11 (code pushed): the `unreadableAmount` picker fixture, its unit test and a UI test. Cards UI tests were rewritten in 13.9. The intent summary, guide and warning-lifecycle tests already existed.
+- The ios run for 13.9 needed one rerun of the `pending` shard (known "Failed to terminate" Simulator flake).
+- **Not yet seen on screen:** the populated Cards list, the card sheet and the merge screen (only the empty Cards page was reviewed, light and dark). Add them to the screenshot tour when convenient.
+- **Paused:** 9.5 and 9.6 are superseded and optional. Their coverage moves into 15.10 and 19.1.
 
 ## Continue here
-1. **13.9: Rebuild the Cards page around payment-created cards.** Nothing for it is written yet.
-   - Remove manual registration and the deprecated `CardRegistry.adding` / `changingWalletName` APIs, including their app call sites and test fixtures. Seed cards through capture instead.
-   - List the cards with display name, colour, Wallet names (aliases) and payment count, using one grouped count query.
-   - Allow editing the display name and colour only.
-   - Add "Merge into…" through `CardManaging.mergeCard(_:into:at:)`. The confirmation states the payment count, e.g. "Move 12 payments and the Wallet name "Debit Mastercard" to UBB?".
-   - Reset filters that point at a removed card to All.
-   - Add the empty state and the same-name note.
-2. 13.10: show the raw amount text in the picker. 13.11: integration and UI tests.
-3. **13.12 checkpoint**, which needs the owner:
+1. Check the two runs above, tick 13.11 if green, and report the mutation results.
+2. **13.12 checkpoint**, which needs the owner:
    1. He reinstalls from the Ubuntu laptop.
    2. He recreates the automation with the new guide.
    3. A real payment must arrive with amount, merchant and card.
    4. A library-shortcut automation must trigger the empty-capture warning.
-4. Then the groups in the order they appear in `tasks.md`:
+3. Then the groups in the order they appear in `tasks.md`:
    - 14: data management and reset
    - 15: tabs, Filter Row and smooth history
    - 16: spending pace
