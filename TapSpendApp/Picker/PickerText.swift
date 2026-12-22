@@ -15,7 +15,7 @@ enum PickerText {
     static let catalogKeys = [
         "picker.suggested", "picker.tile.label.suggested.format", "picker.more", "picker.more.expanded",
         "picker.more.collapsed", "picker.card.choose", "picker.amount.prompt", "picker.amount.placeholder",
-        "picker.amount.save", "amount.issue.empty", "amount.issue.notPositive",
+        "picker.amount.save", "picker.amount.walletSent %@", "amount.issue.empty", "amount.issue.notPositive",
         "amount.issue.unreadable", "picker.notice.amountRequired", "picker.notice.categoryUnavailable",
         "picker.notice.saveFailed", "picker.duplicate.title", "picker.duplicate.detail", "picker.loading",
         "picker.missing.title", "picker.missing.detail", "picker.missing.close", "picker.failed.title",

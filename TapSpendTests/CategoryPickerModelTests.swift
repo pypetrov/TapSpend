@@ -268,6 +268,45 @@ struct CategoryPickerModelTests {
             #expect(chosen == .assigned)
         }
     }
+    /// Requirements 10.15 and 23.7: the text Wallet sent is shown while the amount is unreadable.
+    @Test func anUnreadableAmountShowsWhatWalletSentUntilAValidAmountIsSaved() async throws {
+        try await withRig { rig in
+            let payment = try await rig.log(amount: "  twelve euros  ").expense
+            let model = await loadedModel(rig, payment)
+            #expect(model.content?.unreadableAmountText == "twelve euros")
+            #expect(model.content?.needsAmount == true)
+            let saved = await model.setAmount("12,50")
+            #expect(saved == .saved)
+            #expect(model.content?.unreadableAmountText == nil)
+        }
+    }
+    @Test func noWalletTextIsShownWhenWalletSentNoAmountOrAReadableOne() async throws {
+        try await withRig { rig in
+            let noAmount = try await rig.log(amount: nil).expense
+            let none = await loadedModel(rig, noAmount)
+            #expect(none.content?.needsAmount == true && none.content?.unreadableAmountText == nil)
+            let blankAmount = try await rig.log(amount: "   ").expense
+            let blank = await loadedModel(rig, blankAmount)
+            #expect(blank.content?.unreadableAmountText == nil)
+            let readableAmount = try await rig.log(amount: "12.50").expense
+            let readable = await loadedModel(rig, readableAmount)
+            #expect(readable.content?.unreadableAmountText == nil)
+        }
+    }
+    @Test func theUnreadableTextDoesNotLetTheUserChooseWithoutAValidAmount() async throws {
+        try await withRig { rig in
+            let payment = try await rig.log(amount: "abc").expense
+            let model = await loadedModel(rig, payment)
+            #expect(model.content?.unreadableAmountText == "abc")
+            let blocked = await model.choose(id("food"))
+            #expect(blocked == .needsAmount)
+            let invalid = await model.setAmount("abc")
+            #expect(invalid == .invalidAmount(.unreadable))
+            let stillBlocked = await model.choose(id("food"))
+            #expect(stillBlocked == .needsAmount)
+            #expect(model.content?.unreadableAmountText == "abc")
+        }
+    }
     @Test func anInvalidAmountChangesNothing() async throws {
         try await withRig { rig in
             let payment = try await rig.log(amount: nil).expense

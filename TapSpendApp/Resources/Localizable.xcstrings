@@ -3074,6 +3074,18 @@
         }
       }
     },
+    "picker.amount.walletSent %@": {
+      "comment": "Shown beside the amount editor when Wallet sent an amount the app could not read; %@ is the text Wallet sent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wallet sent: %@"
+          }
+        }
+      }
+    },
     "picker.card.choose": {
       "comment": "Menu shown in the picker while the payment has no card",
       "extractionState": "manual",

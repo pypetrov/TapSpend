@@ -4,6 +4,8 @@ import SwiftUI
 struct AmountEntryView: View {
     /// True after a category was tapped without an amount: the prompt turns into the error.
     let isRequired: Bool
+    /// What Wallet sent when the amount could not be read, or nil when it sent nothing.
+    var walletText: String?
     /// Saves the typed text and reports what happened; `.invalidAmount` is explained under the field.
     let onSave: @MainActor (String) async -> CategoryPickerModel.EditResult
     @State private var text = ""
@@ -12,6 +14,13 @@ struct AmountEntryView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             prompt
+            if let walletText {
+                Text("picker.amount.walletSent \(walletText)")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("picker.amountEntry.walletText")
+            }
             // Field and button side by side, stacked when large text leaves too little width.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) { field; saveButton }

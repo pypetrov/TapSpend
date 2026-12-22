@@ -59,7 +59,7 @@ struct CategoryPickerScreen: View {
                     Task { notice = PickerNotice(await model.selectCard(cardID)) }
                 }
                 if content.needsAmount {
-                    AmountEntryView(isRequired: notice == .amountRequired) { text in
+                    AmountEntryView(isRequired: notice == .amountRequired, walletText: content.unreadableAmountText) { text in
                         let result = await model.setAmount(text)
                         notice = PickerNotice(result)
                         return result

@@ -30,6 +30,13 @@ struct CategoryPickerContent: Equatable {
 
     /// True while the payment has no amount: the UI must offer amount entry before a choice (10.15).
     var needsAmount: Bool { expense.money == nil }
+    /// The amount text Wallet sent when it could not be read, shown beside the amount editor so the user
+    /// can type it correctly (requirements 10.15 and 23.7). Nil when the amount is valid or none was sent.
+    var unreadableAmountText: String? {
+        guard needsAmount, let text = expense.rawAmountText?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !text.isEmpty else { return nil }
+        return text
+    }
     /// The category the payment is filed under, once it is (it is never set by opening the picker).
     var assignedCategoryID: UUID? { expense.categoryID }
     var isPossibleDuplicate: Bool { expense.isPossibleDuplicate }
