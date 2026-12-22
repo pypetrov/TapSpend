@@ -1,3 +1,4 @@
+import ExpenseCore
 import SwiftUI
 
 /// Chooses the card to merge into and confirms with what moves (requirement 24.7). Shown inside the

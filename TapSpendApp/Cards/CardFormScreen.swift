@@ -1,3 +1,4 @@
+import ExpenseCore
 import SwiftUI
 
 /// Edits one card, shown in a sheet: its display name and color, its Wallet names (read-only), its
