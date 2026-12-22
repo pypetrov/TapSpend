@@ -2,6 +2,20 @@ import XCTest
 /// Requirements 10.3, 10.15 and 10.16 on screen: a payment captured without an amount or a card asks for
 /// both before it is filed, and a possible duplicate shows its warning next to Discard.
 final class PickerRecoveryUITests: TapSpendUITestCase {
+    /// Requirements 10.15 and 23.7: the text Wallet sent is shown beside the editor until a valid amount is saved.
+    @MainActor
+    func testAnUnreadableAmountShowsWhatWalletSent() {
+        let app = launchPicker("unreadableAmount")
+        guard waitForPickerElement("destination.categoryPicker", in: app) else { return }
+        let sent = element("picker.amountEntry.walletText", in: app)
+        XCTAssertTrue(sent.waitForExistence(timeout: 10), "The text Wallet sent is not shown")
+        XCTAssertEqual(sent.label, "Wallet sent: twelve euros")
+        enterText("7.25", into: app.textFields["picker.amountEntry.field"])
+        app.buttons["picker.amountEntry.save"].tap()
+        XCTAssertTrue(element("picker.amountEntry", in: app).waitForNonExistence(timeout: 10), "The amount entry stayed after saving")
+        XCTAssertFalse(sent.exists, "The Wallet text stayed after a valid amount was saved")
+    }
+
     @MainActor
     func testAMissingAmountAndCardAreSuppliedBeforeTheTapThatFilesThePayment() {
         let app = launchPicker("missingAmountAndCard", extraArguments: ["-tapspend.uiTest.expenseDiagnostics", "YES"])

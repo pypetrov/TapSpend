@@ -9,6 +9,7 @@ import Observation
 /// Scenarios: `oneTile`, `fourTiles` and `sevenTiles` (`sevenTiles` is six quick categories
 /// plus a suggestion outside them), `missingCard`, `missingAmount` and `duplicate`, and
 /// `severalPending`: four pending payments (see `otherPending`), the newest of which opens.
+/// `unreadableAmount` opens a payment whose amount text cannot be read (see `unreadableAmountText`).
 /// `missingAmountAndCard` opens a payment with neither an amount nor a card. `editFiled` stores a
 /// payment already filed under Food and opens its manual expense form (there is no history screen
 /// yet), for the edit and delete UI tests.
@@ -18,6 +19,8 @@ enum PickerFixture {
     static let cardName = "Revolut Visa"
     static let amountText = "12.50"
     static let merchant = "Costa Coffee"
+    /// What the `unreadableAmount` scenario says Wallet sent: text with no number.
+    static let unreadableAmountText = "twelve euros"
     private static let log = Logger(subsystem: "com.ppetrov.tapspend", category: "PickerFixture")
     /// What the fixture is doing, or why it failed. Shown by `PickerFixtureDiagnostics`.
     @MainActor
@@ -57,6 +60,8 @@ enum PickerFixture {
         var merchant = PickerFixture.merchant
         var hasCard = true
         var hasAmount = true
+        /// Amount text Wallet could send that cannot be read; used instead of the valid amount when set.
+        var unreadableAmountText: String?
         var hasDuplicate = false
         /// Also leaves the payments in `otherPending` pending, older than the one that opens.
         var hasSeveralPending = false
@@ -77,6 +82,7 @@ enum PickerFixture {
             case "missingAmount": Scenario(hasAmount: false)
             case "duplicate": Scenario(hasDuplicate: true)
             case "severalPending": Scenario(hasSeveralPending: true)
+            case "unreadableAmount": Scenario(unreadableAmountText: PickerFixture.unreadableAmountText)
             case "missingAmountAndCard": Scenario(hasCard: false, hasAmount: false)
             case "editFiled": Scenario(suggestionKey: nil, merchant: "Edit Cafe", openedFileKey: "food", opensEditor: true)
             default: nil
@@ -161,7 +167,7 @@ enum PickerFixture {
         }
         report.stage = "storing the payment to file"
         let card = scenario.hasCard ? cardName : nil
-        let amount = scenario.hasAmount ? amountText : nil
+        let amount = scenario.unreadableAmountText ?? (scenario.hasAmount ? amountText : nil)
         if scenario.hasDuplicate {
             // Within the detector's one-minute window, so the next capture is flagged.
             _ = try await capture(amount, scenario.merchant, card: card, at: now.addingTimeInterval(-10), fileAs: "food")

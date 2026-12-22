@@ -23,6 +23,13 @@ struct PickerFixtureScenarioTests {
         #expect(scenario.route(for: payment.id) == .categoryPicker(payment.id))
     }
 
+    @Test func unreadableAmountStoresAPendingPaymentWithTheRawText() async throws {
+        let rig = try await CaptureRig.make()
+        defer { rig.destroy() }
+        let (_, payment) = try await seeded("unreadableAmount", on: rig)
+        #expect(payment.money == nil && payment.isPending)
+        #expect(payment.rawAmountText == PickerFixture.unreadableAmountText)
+    }
     @Test func editFiledStoresAFiledPaymentAndOpensItsForm() async throws {
         let rig = try await CaptureRig.make()
         defer { rig.destroy() }
