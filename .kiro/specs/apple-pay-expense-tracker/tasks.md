@@ -376,7 +376,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Remove manual registration, together with the superseded manual-add and Wallet-name-edit registry APIs. List cards with display name, color, aliases and payment count, keep name and color editing, add "Merge into…" with a confirmation that states the count, and add the empty state and the same-name limitation note.
     - _Requirements: 8.4, 8.5, 24.5, 24.6, 24.9, 24.13, 24.14, 25.13_
 
-  - [ ] 13.10 Show unreadable amount text in the Category Picker
+  - [x] 13.10 Show unreadable amount text in the Category Picker
     When `rawAmountText` exists, show "Wallet sent: ‹text›" next to the amount editor, keep the valid-amount requirement and add picker view-model tests.
     - _Requirements: 10.15, 23.7_
 
