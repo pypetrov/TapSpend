@@ -424,7 +424,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
   Replace the single Overview with Home, Activity, Insights and Settings tabs that reuse the 9.1–9.4 pieces, and make history scrolling native and jump-free.
   - _Requirements: 26.1, 27.1, 28.1, 29.1_
 
-  - [ ] 15.1 Replace the Overview shell with four tabs
+  - [x] 15.1 Replace the Overview shell with four tabs
     Add a `TabView` with Home, Activity, Insights and Settings, each with its own `NavigationStack`. Add `selectedTab` and tab routes to `AppRouter`, keep the picker as a full-screen cover over any tab, and open Add expense as a sheet.
     - _Requirements: 26.3, 27.1, 27.2, 27.18, 27.19_
 
