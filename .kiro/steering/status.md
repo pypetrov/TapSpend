@@ -45,13 +45,12 @@ Keep this file current. Update it at the end of every task and whenever an open 
    - 20: widget, to be discussed
 
 ## On the owner's iPhone
-- It runs the build from ios run 50650260125 (code through task 9.4), installed 2026-12-20. The free signing expires around 2026-12-27.
-- The owner rebuilt his Wallet automation with the correct field connections on 2026-12-20.
-- The current store still holds test payments and cards from before that fix. He plans to delete the app to reset its data at the next reinstall.
+- It runs the build from ios run 51294653411 (code through group 14), installed 2026-12-23 with the official xtool 1.26.0, which worked end to end. The free signing expires around 2026-12-30.
+- The self-built `1.25.1+b0b9e66` entry in `XTOOL_ALLOWLIST` is now only a fallback. Removing it, and the `install-kit/xtool-src` build folder, needs the owner's confirmation (group 12).
+- The owner rebuilt his Wallet automation with the correct field connections and confirmed that card, merchant and amount arrive (older build, 2026-12-23). He checked Data management (deleted payments and a card) on the new build.
 - **Still unverified on the device:**
-  - a real payment arriving with all fields since the fix;
+  - the library-shortcut automation triggering the empty-capture warning (the last part of 13.12);
   - the exact amount text Wallet sends. Add those formats as parser regression tests; this is the last open part of 6.8.
-  - the new parameter summary and guide.
 
 ## Open issues and follow-ups
 - **Group 12 (Install Kit and Swift-only cleanup on Ubuntu)** is unchanged. It runs last, and only with the owner's explicit confirmation. Never delete anything without his confirmation.
