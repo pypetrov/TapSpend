@@ -86,7 +86,6 @@ struct PaymentSelectionScreen: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             List(selection: $model.selection) {
-                if model.result != nil { Section { resultText } }
                 ForEach(model.rows) { row in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: row.title)
@@ -101,6 +100,15 @@ struct PaymentSelectionScreen: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("data.select.list")
+            // Outside the list, so the list holds only payments.
+            .safeAreaInset(edge: .bottom) {
+                if model.result != nil {
+                    resultText
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(.bar)
+                }
+            }
         }
     }
 
