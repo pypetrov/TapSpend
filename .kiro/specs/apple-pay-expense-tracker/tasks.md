@@ -380,7 +380,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     When `rawAmountText` exists, show "Wallet sent: ‹text›" next to the amount editor, keep the valid-amount requirement and add picker view-model tests.
     - _Requirements: 10.15, 23.7_
 
-  - [ ] 13.11 Add capture-reliability integration and UI tests
+  - [x] 13.11 Add capture-reliability integration and UI tests
     Cover the intent summary, guide order and notes in onboarding and Settings, empty and partial injected captures, the Home warning lifecycle, alias matching after merge, the Cards page and the raw-amount picker state.
     - _Requirements: 22.1, 22.3, 22.4, 23.2, 23.3, 23.5, 23.6, 23.7, 24.4, 24.5, 24.12, 24.13_
 
