@@ -18,8 +18,7 @@ final class DataManagementUITests: TapSpendUITestCase {
         app.buttons["data.select.delete"].tap()
         XCTAssertTrue(app.staticTexts["Delete 2 payments?"].firstMatch.waitForExistence(timeout: 10), "The confirmation does not state the count")
         app.confirmationButton("data.delete.confirm").tap()
-        XCTAssertTrue(element("data.result", in: app).waitForExistence(timeout: 10))
-        XCTAssertEqual(element("data.result", in: app).label, "Deleted 2 payments.")
+        waitForLabel("data.result", containing: ["Deleted 2 payments."], in: app)
         waitForCount(of: rows, 5)
         app.buttons["BackButton"].tap()
 
@@ -30,8 +29,8 @@ final class DataManagementUITests: TapSpendUITestCase {
         app.buttons["data.period.delete"].tap()
         XCTAssertTrue(app.staticTexts["Delete 5 payments?"].firstMatch.waitForExistence(timeout: 10))
         app.confirmationButton("data.delete.confirm").tap()
-        XCTAssertEqual(element("data.result", in: app).label, "Deleted 5 payments.")
-        XCTAssertEqual(element("data.period.count", in: app).label, "0 payments in this period")
+        waitForLabel("data.result", containing: ["Deleted 5 payments."], in: app)
+        waitForLabel("data.period.count", containing: ["0 payments in this period"], in: app)
         XCTAssertFalse(app.buttons["data.period.delete"].isEnabled, "Delete stays enabled with nothing to delete")
     }
 
@@ -53,8 +52,7 @@ final class DataManagementUITests: TapSpendUITestCase {
             app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'This permanently deletes 7 payments, 2 cards'")).firstMatch
                 .waitForExistence(timeout: 10), "The confirmation does not state the counts")
         app.confirmationButton("data.reset.confirm").tap()
-        XCTAssertTrue(element("data.result", in: app).waitForExistence(timeout: 10))
-        XCTAssertEqual(element("data.result", in: app).label, "All data was reset.")
+        waitForLabel("data.result", containing: ["All data was reset."], in: app)
         app.buttons["BackButton"].tap()
         app.buttons["BackButton"].tap()
         element("settings.cards", in: app).tap()
