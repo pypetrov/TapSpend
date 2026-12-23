@@ -26,12 +26,25 @@ extension TapSpendUITestCase {
     func overviewFilter(_ name: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: "overview.filter.\(name)").firstMatch
     }
+    /// Brings a filter menu on screen. At large text sizes the row scrolls sideways, so the menu can sit off
+    /// screen to the right: the row is scrolled into view first, then swiped until the menu can be tapped.
+    @MainActor
+    func revealFilterMenu(_ menu: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let row = element("overview.filter", in: app)
+        app.scrollToElement(row, in: app.scrollViews.firstMatch, direction: .up, file: file, line: line)
+        var swipes = 0
+        while !(menu.exists && menu.isHittable) && swipes < 6 {
+            row.swipeLeft()
+            swipes += 1
+        }
+    }
     /// Opens an Overview filter menu and taps one of its items by title. The menu button is first
     /// brought clear of the navigation bar, where a tap on it would otherwise hit the bar.
     @MainActor
     func chooseFilterItem(
         _ title: String, from menu: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
     ) {
+        revealFilterMenu(menu, in: app, file: file, line: line)
         app.revealBelowNavigationBar(menu, in: app.scrollViews.firstMatch, file: file, line: line)
         menu.tap()
         let item = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", title)).firstMatch

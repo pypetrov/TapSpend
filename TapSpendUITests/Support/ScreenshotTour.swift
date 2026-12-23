@@ -114,7 +114,6 @@ extension TapSpendUITestCase {
         app.scrollToElement(firstRow, in: scroll)
         captureScreen("insights-history", in: configuration)
         let category = overviewFilter("category", in: app)
-        app.scrollToElement(category, in: scroll, direction: .up)
         chooseFilterItem("Coffee", from: category, in: app)
         XCTAssertTrue(element("overview.empty", in: app).waitForExistence(timeout: 10), "The empty state did not show")
         captureScreen("insights-empty", in: configuration)
