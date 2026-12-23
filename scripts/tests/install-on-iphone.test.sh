@@ -172,8 +172,9 @@ run_installer TAPSPEND_XTOOL_ALLOWLIST= -- --help
 check "--help documents login, rebuild, server override and the built-in allow-list" \
   eval '[ "$status" -eq 0 ] && output_has "auth login" && output_has "docker compose run --build --rm -T xtool Linux/build.sh" &&
     output_has "b0b9e669b12226a7c99c1fe77eb46f101444ee8d" && output_has "6-7 GB" && output_has XTL_OMNISETTE_URL'
-check "built-in allow-list lists the fixed build first" \
-  [ "$(printf '%s\n' "$out" | sed -n '/most preferred first:/{n;p;q}')" = "  xtool-1.25.1-b0b9e66-x86_64.AppImage" ]
+check "built-in allow-list lists the official fixed release first, then the self-built fallback" \
+  eval '[ "$(printf "%s\n" "$out" | sed -n "/most preferred first:/{n;p;q}")" = "  xtool-1.26.0-x86_64.AppImage" ] &&
+    printf "%s\n" "$out" | grep -q "^  xtool-1.25.1-b0b9e66-x86_64.AppImage$"' 
 check "built-in allow-list holds only well-formed SHA-256 checksums" \
   eval 'printf "%s\n" "$out" | grep -q "^    SHA-256 " && ! printf "%s\n" "$out" | grep "^    SHA-256 " | grep -q -v -E "^    SHA-256 [0-9a-f]{64}$"'
 

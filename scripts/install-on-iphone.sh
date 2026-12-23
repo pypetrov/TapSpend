@@ -23,10 +23,11 @@
 # `xtool` on PATH, but only if that file's checksum is allow-listed too.
 # TAPSPEND_XTOOL=FILE picks a file explicitly; it must also be allow-listed.
 #
-# The preferred build is xtool 1.25.1 plus upstream commit b0b9e66 (PR #539), which
-# replaces the broken built-in anisette server with https://ani.sidestore.io; set
-# XTL_OMNISETTE_URL=URL to use another server. No official release has the fix yet.
-# To rebuild it (needs Docker and about 6-7 GB of temporary space, which you remove
+# The preferred build is the official xtool 1.26.0 release, which contains upstream commit
+# b0b9e66 (PR #539): it replaces the broken built-in anisette server with
+# https://ani.sidestore.io; set XTL_OMNISETTE_URL=URL to use another server. The self-built
+# 1.25.1+b0b9e66 stays allow-listed as a fallback until 1.26.0 has installed the app once.
+# To rebuild that fallback (needs Docker and about 6-7 GB of temporary space, which you remove
 # yourself afterwards):
 #   git clone https://github.com/xtool-org/xtool.git install-kit/xtool-src
 #   git -C install-kit/xtool-src checkout b0b9e669b12226a7c99c1fe77eb46f101444ee8d
@@ -58,7 +59,8 @@ readonly ANISETTE_TIMEOUT="${TAPSPEND_ANISETTE_TIMEOUT:-30}"
 # --- xtool allow-list: the only place an xtool build is trusted ------------------------
 # One line per build: SHA-256|file name in install-kit/|label. Earlier lines are preferred.
 # To trust a new release, verify its checksum and add its line at the top.
-readonly XTOOL_ALLOWLIST='70396a235bd4a096f3f9fc4abc579bfbc812e197c50b278de88f8f252e40b042|xtool-1.25.1-b0b9e66-x86_64.AppImage|1.25.1+b0b9e66, built from the official commit with the anisette fix
+readonly XTOOL_ALLOWLIST='1db531d39dcc96e18d7365b990f4803b896b20bbb5c2b4c9aac4da860460f26d|xtool-1.26.0-x86_64.AppImage|1.26.0 official release (includes the anisette fix, PR #539)
+70396a235bd4a096f3f9fc4abc579bfbc812e197c50b278de88f8f252e40b042|xtool-1.25.1-b0b9e66-x86_64.AppImage|1.25.1+b0b9e66, built from the official commit with the anisette fix
 3e9a9e4bbdf143928b3b65f93382ecd3e6c25030c7d2698b59fd268f3e4d596e|xtool-1.25.1-x86_64.AppImage|1.25.1 official release (old built-in anisette server)
 dbfd9d7216f077c84c171b688c4173c37c23ca76bf7fd185d1a9ae8a53dab59f|xtool-1.24.0-x86_64.AppImage|1.24.0 official release (old built-in anisette server)'
 

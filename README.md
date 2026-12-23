@@ -19,9 +19,9 @@ scripts/install-on-iphone.sh --dry-run      # run every check, install nothing
 
 The script never accepts an Apple ID or password as an argument. Its checks and tests: `scripts/tests/install-on-iphone.test.sh`.
 
-xtool is identified by the SHA-256 of its file, using the allow-list `XTOOL_ALLOWLIST` in the script (`--help` prints it). The script uses the first listed file present in `install-kit/`. The preferred file is `xtool-1.25.1-b0b9e66-x86_64.AppImage`: xtool 1.25.1 built from upstream commit b0b9e66 (PR #539), which replaces the broken built-in anisette server with https://ani.sidestore.io. The official 1.25.1 and 1.24.0 AppImages are fallbacks that still use the old server. An `xtool` on PATH, or a file named by `TAPSPEND_XTOOL`, is accepted only if its checksum is allow-listed. Before installing, the script runs `xtool ds anisette` once with a 30-second timeout. If the anisette server is down, it stops with `error[anisette-unavailable]` before anything reaches your Apple ID; try again later. To use another server, set `XTL_OMNISETTE_URL`.
+xtool is identified by the SHA-256 of its file, using the allow-list `XTOOL_ALLOWLIST` in the script (`--help` prints it). The script uses the first listed file present in `install-kit/`. The preferred file is `xtool-1.26.0-x86_64.AppImage`, the official 1.26.0 release (SHA-256 `1db531d3…0f26d`, checked against the release page). It contains upstream commit b0b9e66 (PR #539), which replaces the broken built-in anisette server with https://ani.sidestore.io. The self-built `xtool-1.25.1-b0b9e66-x86_64.AppImage` stays allow-listed as a fallback. The official 1.25.1 and 1.24.0 AppImages still use the old server. An `xtool` on PATH, or a file named by `TAPSPEND_XTOOL`, is accepted only if its checksum is allow-listed. Before installing, the script runs `xtool ds anisette` once with a 30-second timeout. If the anisette server is down, it stops with `error[anisette-unavailable]` before anything reaches your Apple ID; try again later. To use another server, set `XTL_OMNISETTE_URL`.
 
-To rebuild the fixed xtool you need Docker and about 6-7 GB of temporary space, which you clean up yourself afterwards:
+To rebuild the fallback xtool you need Docker and about 6-7 GB of temporary space, which you clean up yourself afterwards:
 
 ```
 git clone https://github.com/xtool-org/xtool.git install-kit/xtool-src
