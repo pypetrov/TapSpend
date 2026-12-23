@@ -87,7 +87,6 @@ struct OverviewView: View {
 struct SettingsPlaceholderView: View {
     let session: AppSession
     let dependencies: AppDependencies
-    @Environment(\.dismiss) private var dismiss
     @State private var guide: AutomationGuideModel
     @State private var setup: AutomationSetupState
 
@@ -146,7 +145,6 @@ struct SettingsPlaceholderView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Close") { dismiss() } }
             .task(id: session.refreshToken) { setup = dependencies.preferences.automationSetup }
         }
         .accessibilityElement(children: .contain)

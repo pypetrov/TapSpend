@@ -42,13 +42,13 @@ final class OnboardingUITests: TapSpendUITestCase {
             assertNoSignIn(in: app)
             app.buttons["onboarding.primary"].tap()
         }
-        XCTAssertTrue(app.buttons["shell.settings"].waitForExistence(timeout: 10), "Home is not shown")
+        XCTAssertTrue(app.buttons["shell.add"].waitForExistence(timeout: 10), "Home is not shown")
         XCTAssertFalse(onboardingStep("appLock", in: app).exists)
         assertNoSignIn(in: app)
         app.terminate()
         app.launchArguments = []
         app.launch()
-        XCTAssertTrue(app.buttons["shell.settings"].waitForExistence(timeout: 10), "Home is not shown after a relaunch")
+        XCTAssertTrue(app.buttons["shell.add"].waitForExistence(timeout: 10), "Home is not shown after a relaunch")
     }
 
     /// Requirements 1.4 and 1.5: the notifications step asks for permission when it appears, and a refusal leaves the

@@ -47,7 +47,7 @@ final class AutomationGuideUITests: TapSpendUITestCase {
     @MainActor
     func testHomeReminderAndSettingsShowTheSameGuide() {
         let app = launchApp(completedOnboardingSteps: 5)
-        app.buttons["shell.settings"].tap()
+        openTab("Settings", in: app)
         let lastCapture = element("settings.lastCapture", in: app)
         XCTAssertTrue(lastCapture.waitForExistence(timeout: 10))
         XCTAssertTrue(lastCapture.label.contains("None yet"), "Last capture row: \(lastCapture.label)")

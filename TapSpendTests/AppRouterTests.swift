@@ -18,8 +18,9 @@ struct AppRouterTests {
         return AppRouter(expenseExists: { existing.contains($0) })
     }
 
-    @Test func startsOnTheOverviewWithNothingPresented() {
+    @Test func startsOnTheHomeTabWithNothingPresented() {
         let router = makeRouter()
+        #expect(router.selectedTab == .home)
         #expect(router.presented == nil)
         #expect(router.bufferedRoute == nil)
         #expect(router.isSceneReady == false)
@@ -46,17 +47,18 @@ struct AppRouterTests {
 
     @Test func newestBufferedRouteWins() async {
         let router = makeRouter()
-        await router.open(.settings)
+        await router.open(.tab(.settings))
         await router.open(.addExpense)
         await router.sceneDidBecomeReady()
         #expect(router.presented == .addExpense)
+        #expect(router.selectedTab == .home)
     }
 
     @Test func routeAfterSceneReadyIsPresentedImmediately() async {
         let router = makeRouter()
         await router.sceneDidBecomeReady()
-        await router.open(.settings)
-        #expect(router.presented == .settings)
+        await router.open(.addExpense)
+        #expect(router.presented == .addExpense)
         #expect(router.bufferedRoute == nil)
     }
 
@@ -64,9 +66,9 @@ struct AppRouterTests {
         let router = makeRouter()
         await router.sceneDidBecomeReady()
         router.sceneDidDisconnect()
-        await router.open(.settings)
+        await router.open(.addExpense)
         #expect(router.presented == nil)
-        #expect(router.bufferedRoute == .settings)
+        #expect(router.bufferedRoute == .addExpense)
     }
 
     @Test func staleNotificationRouteOpensTheOverview() async {
@@ -87,7 +89,7 @@ struct AppRouterTests {
     @Test func staleRouteReplacesAnAlreadyPresentedScreen() async {
         let router = makeRouter()
         await router.sceneDidBecomeReady()
-        await router.open(.settings)
+        await router.open(.addExpense)
         await router.open(.categoryPicker(UUID()))
         #expect(router.presented == nil)
     }
@@ -117,22 +119,61 @@ struct AppRouterTests {
         let router = AppRouter(expenseExists: { id in await lookups.record(id); return true })
         await router.sceneDidBecomeReady()
         await router.open(.addExpense)
-        await router.open(.settings)
+        await router.open(.tab(.settings))
         #expect(await lookups.ids.isEmpty)
     }
 
-    @Test func overviewRouteDismissesWhateverIsPresented() async {
+    @Test func overviewRouteDismissesWhateverIsPresentedAndSelectsHome() async {
         let router = makeRouter()
         await router.sceneDidBecomeReady()
-        await router.open(.settings)
+        await router.open(.tab(.insights))
+        await router.open(.addExpense)
         await router.open(.overview)
         #expect(router.presented == nil)
+        #expect(router.selectedTab == .home)
+    }
+    @Test func aTabRouteSelectsTheTabAndClosesWhateverIsPresented() async {
+        let router = makeRouter()
+        await router.sceneDidBecomeReady()
+        for tab in AppTab.allCases {
+            await router.open(.addExpense)
+            await router.open(.tab(tab))
+            #expect(router.selectedTab == tab)
+            #expect(router.presented == nil)
+        }
+    }
+    @Test func aTabRouteBeforeTheSceneIsReadyWaitsAndThenSelectsTheTab() async {
+        let router = makeRouter()
+        await router.open(.tab(.activity))
+        #expect(router.selectedTab == .home && router.bufferedRoute == .tab(.activity))
+        await router.sceneDidBecomeReady()
+        #expect(router.selectedTab == .activity && router.bufferedRoute == nil)
+    }
+    @Test func aPickerOverAnotherTabKeepsThatTabSelected() async {
+        let router = makeRouter()
+        await router.sceneDidBecomeReady()
+        await router.open(.tab(.activity))
+        await router.open(.categoryPicker(known))
+        #expect(router.selectedTab == .activity)
+        #expect(router.fullScreenRoute == .categoryPicker(known))
+        router.dismiss()
+        #expect(router.selectedTab == .activity)
+    }
+    @Test func theTabsAreInTheOrderOfTheTabBar() {
+        #expect(AppTab.allCases == [.home, .activity, .insights, .settings])
+    }
+    @Test func aStaleRouteGoesToHomeEvenFromAnotherTab() async {
+        let router = makeRouter()
+        await router.sceneDidBecomeReady()
+        await router.open(.tab(.settings))
+        await router.open(.categoryPicker(UUID()))
+        #expect(router.selectedTab == .home && router.presented == nil)
     }
 
     @Test func presentationKindsMatchTheDestinations() {
         #expect(AppRoute.overview.presentation == .root)
         #expect(AppRoute.addExpense.presentation == .sheet)
-        #expect(AppRoute.settings.presentation == .sheet)
+        #expect(AppRoute.tab(.settings).presentation == .root)
         #expect(AppRoute.editExpense(known).presentation == .sheet)
         #expect(AppRoute.categoryPicker(known).presentation == .fullScreen)
     }
@@ -167,10 +208,10 @@ struct AppRouterTests {
         await router.sceneDidBecomeReady()
         let slow = Task { @MainActor in await router.open(.categoryPicker(known)) }
         await Task.yield()
-        await router.open(.settings)
-        #expect(router.presented == .settings)
+        await router.open(.addExpense)
+        #expect(router.presented == .addExpense)
         gate.continuation.yield()
         await slow.value
-        #expect(router.presented == .settings)
+        #expect(router.presented == .addExpense)
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The installed navigation hierarchy: the Overview with the Add and Settings sheets and the
-/// full-screen category picker presented over it.
+/// The installed navigation hierarchy: four tabs, the Add and edit expense sheets and the
+/// full-screen category picker presented over the selected tab.
 struct ShellView: View {
     let session: AppSession
     let dependencies: AppDependencies
@@ -9,23 +9,38 @@ struct ShellView: View {
 
     var body: some View {
         @Bindable var router = session.router
-        NavigationStack {
-            OverviewView(session: session, dependencies: dependencies)
-                .navigationTitle("Overview")
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button("Settings", systemImage: "gearshape") {
-                            Task { await router.open(.settings) }
+        TabView(selection: $router.selectedTab) {
+            Tab("Home", systemImage: "house", value: AppTab.home) {
+                NavigationStack {
+                    OverviewView(session: session, dependencies: dependencies)
+                        .navigationTitle("Overview")
+                        .toolbar {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                Button("Add expense", systemImage: "plus") {
+                                    Task { await router.open(.addExpense) }
+                                }
+                                .accessibilityIdentifier("shell.add")
+                            }
                         }
-                        .accessibilityIdentifier("shell.settings")
-                    }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Add expense", systemImage: "plus") {
-                            Task { await router.open(.addExpense) }
-                        }
-                        .accessibilityIdentifier("shell.add")
-                    }
                 }
+            }
+            Tab("Activity", systemImage: "list.bullet", value: AppTab.activity) {
+                NavigationStack {
+                    ContentUnavailableView("Activity", systemImage: "list.bullet")
+                        .navigationTitle("Activity")
+                        .accessibilityIdentifier("activity.placeholder")
+                }
+            }
+            Tab("Insights", systemImage: "chart.pie", value: AppTab.insights) {
+                NavigationStack {
+                    ContentUnavailableView("Insights", systemImage: "chart.pie")
+                        .navigationTitle("Insights")
+                        .accessibilityIdentifier("insights.placeholder")
+                }
+            }
+            Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
+                SettingsPlaceholderView(session: session, dependencies: dependencies)
+            }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { UndoBanner(center: session.undo) }
         .sheet(item: $router.sheetRoute) { route in
@@ -67,15 +82,13 @@ struct ShellView: View {
             expenseForm(.add)
         case .editExpense(let id):
             expenseForm(.edit(id))
-        case .settings:
-            SettingsPlaceholderView(session: session, dependencies: dependencies)
         case .categoryPicker(let id):
             CategoryPickerScreen(
                 expenseID: id, dependencies: dependencies,
                 onDataChanged: { session.dataDidChange() }, onClose: { session.router.dismiss() },
                 onDiscarded: { session.offerUndoOfDiscard(of: $0, using: dependencies.repository) }
             )
-        case .overview:
+        case .overview, .tab:
             EmptyView()
         }
     }

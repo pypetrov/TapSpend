@@ -44,8 +44,8 @@ final class SigningExpiryUITests: TapSpendUITestCase {
     private func check(profile: String?, _ expected: Expectation, file: StaticString = #filePath, line: UInt = #line) {
         let arguments = profile.map { ["-tapspend.uiTest.signingProfile", $0] } ?? []
         let app = launchApp(completedOnboardingSteps: 5, extraArguments: arguments)
-        XCTAssertTrue(app.buttons["shell.settings"].waitForExistence(timeout: 10), "Home is not shown", file: file, line: line)
-        app.buttons["shell.settings"].tap()
+        XCTAssertTrue(app.buttons["shell.add"].waitForExistence(timeout: 10), "Home is not shown", file: file, line: line)
+        openTab("Settings", in: app)
         XCTAssertTrue(element("settings.cards", in: app).waitForExistence(timeout: 10), "Settings did not open", file: file, line: line)
         let row = element("settings.signingExpiry", in: app)
         if expected.showsRow {
@@ -56,10 +56,10 @@ final class SigningExpiryUITests: TapSpendUITestCase {
         } else {
             XCTAssertFalse(row.exists, "Settings shows an expiry row", file: file, line: line)
         }
-        app.buttons["Close"].tap()
+        openTab("Home", in: app)
         let banner = element("overview.signingReminder", in: app)
         guard let fragments = expected.bannerContains else {
-            XCTAssertTrue(app.buttons["shell.settings"].waitForExistence(timeout: 10), "Home did not come back", file: file, line: line)
+            XCTAssertTrue(app.buttons["shell.add"].waitForExistence(timeout: 10), "Home did not come back", file: file, line: line)
             XCTAssertFalse(banner.exists, "Home shows a reinstall reminder", file: file, line: line)
             return
         }

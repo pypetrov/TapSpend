@@ -10,8 +10,10 @@ final class AppRouter {
     /// Answers whether a payment still exists. Attached once the store is open.
     typealias ExpenseExists = @Sendable (UUID) async -> Bool
 
-    /// The route currently shown over the Overview, or nil when the Overview is on its own.
+    /// The route currently shown over the selected tab, or nil when the tab is on its own.
     private(set) var presented: AppRoute?
+    /// The selected tab. The app opens on Home (requirement 27.2).
+    var selectedTab: AppTab = .home
     /// A route received before the scene was ready (or before it could be checked).
     private(set) var bufferedRoute: AppRoute?
     private(set) var isSceneReady = false
@@ -73,7 +75,16 @@ final class AppRouter {
         let resolved = await resolve(route)
         // A newer request arrived while this one was being checked; it wins.
         guard request == requestCounter else { return }
-        presented = resolved == .overview ? nil : resolved
+        switch resolved {
+        case .overview:
+            selectedTab = .home
+            presented = nil
+        case .tab(let tab):
+            selectedTab = tab
+            presented = nil
+        default:
+            presented = resolved
+        }
     }
 
     /// A payment that no longer exists opens the Home screen instead (requirement 9.5).
@@ -82,7 +93,7 @@ final class AppRouter {
         case .categoryPicker(let id), .editExpense(let id):
             guard let expenseExists, await expenseExists(id) else { return .overview }
             return route
-        case .overview, .addExpense, .settings:
+        case .overview, .tab, .addExpense:
             return route
         }
     }

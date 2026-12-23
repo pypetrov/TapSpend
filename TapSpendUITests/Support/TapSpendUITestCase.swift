@@ -95,10 +95,18 @@ class TapSpendUITestCase: XCTestCase {
         element("onboarding.\(name)", in: app)
     }
 
-    /// Opens the Settings sheet from Home and then one of its rows, such as `settings.cards`.
+    /// Selects a tab of the tab bar by its title: Home, Activity, Insights or Settings.
+    @MainActor
+    func openTab(_ title: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let tab = app.tabBars.buttons[title]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "The tab bar has no \(title) tab", file: file, line: line)
+        tab.tap()
+    }
+
+    /// Opens the Settings tab and then one of its rows, such as `settings.cards`.
     @MainActor
     func openSettingsRow(_ identifier: String, in app: XCUIApplication) {
-        app.buttons["shell.settings"].tap()
+        openTab("Settings", in: app)
         let row = element(identifier, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: 10), "\(identifier) is not in Settings")
         row.tap()

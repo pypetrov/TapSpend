@@ -19,12 +19,12 @@ extension TapSpendUITestCase {
         apply(configuration)
         captureOnboardingSteps(in: configuration)
         let app = launchApp(completedOnboardingSteps: 5, extraArguments: configuration.launchArguments + tourSigningArguments)
-        XCTAssertTrue(app.buttons["shell.settings"].waitForExistence(timeout: 10), "Home is not shown")
+        XCTAssertTrue(app.buttons["shell.add"].waitForExistence(timeout: 10), "Home is not shown")
         XCTAssertTrue(element("overview.signingReminder", in: app).waitForExistence(timeout: 10), "Home shows no reinstall reminder")
         captureScreen("home", in: configuration)
         // At accessibility text sizes the setup reminder fills the screen and pushes the reinstall reminder below it.
         if configuration.contentSizeCategory != nil { captureSigningBanner(in: app, configuration) }
-        app.buttons["shell.settings"].tap()
+        openTab("Settings", in: app)
         let settings = settingsList(in: app)
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         captureScreen("settings", in: configuration)

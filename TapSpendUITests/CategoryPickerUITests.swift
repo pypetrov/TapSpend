@@ -24,14 +24,14 @@ final class CategoryPickerUITests: TapSpendUITestCase {
         food.tap()
         // The picker closes and Home no longer shows the filed payment, without a relaunch.
         waitForPickerToClose(in: app)
-        XCTAssertTrue(app.buttons["shell.settings"].waitForExistence(timeout: 10), "Home is not shown")
+        XCTAssertTrue(app.buttons["shell.add"].waitForExistence(timeout: 10), "Home is not shown")
         XCTAssertFalse(element("overview.pending", in: app).waitForExistence(timeout: 3), "Home still counts the payment")
         // A new launch that keeps the store finds no pending payment left (requirement 10.4).
         app.terminate()
         let relaunched = XCUIApplication()
         relaunched.launchArguments = ["-tapspend.onboarding.completedStep", "5", "-tapspend.lastAutomatedCapture", ""]
         relaunched.launch()
-        XCTAssertTrue(relaunched.buttons["shell.settings"].waitForExistence(timeout: 10), "Home is not shown")
+        XCTAssertTrue(relaunched.buttons["shell.add"].waitForExistence(timeout: 10), "Home is not shown")
         XCTAssertFalse(element("overview.pending", in: relaunched).waitForExistence(timeout: 3), "The payment is still pending")
     }
 }

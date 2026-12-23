@@ -63,7 +63,7 @@ final class DataManagementUITests: TapSpendUITestCase {
 
     @MainActor
     private func openDataRow(_ identifier: String, in app: XCUIApplication) {
-        app.buttons["shell.settings"].tap()
+        openTab("Settings", in: app)
         let row = element("settings.data", in: app)
         XCTAssertTrue(row.waitForExistence(timeout: 10), "Settings has no Data management row")
         app.scrollToElement(row, in: app.collectionViews.firstMatch)
