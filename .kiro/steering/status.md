@@ -6,27 +6,33 @@ inclusion: always
 
 Keep this file current. Update it at the end of every task and whenever an open issue is found or closed.
 
-**Last updated:** 2026-12-22 (end of the 13.9–13.11 wave). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner's 2017 Intel MacBook Air cannot run Xcode 27, so moving to it was dropped. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
+**Last updated:** 2026-12-22 (end of the group 14 wave). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner's 2017 Intel MacBook Air cannot run Xcode 27, so moving to it was dropped. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
 
 ## State
-- `tasks.md` has 90 of 163 tasks done (13.9 to 13.11 ticked). `main` is green on both workflows; last code commit `904fb39` (ios run 51104827264).
-- **Mutation check for 13.9 to 13.11:** all five mutations were caught (merge message, merge targets, payment counts, picker guard, colour change). No survivors. The branch is deleted.
+- `tasks.md` has 98 of 163 tasks done (group 14 complete: 14.1 to 14.7). `main` is green on both workflows; last code commit `f1d2b37` (ios run 51294653411, green after one rerun of the `settings` shard for a "Timed out while evaluating UI query" flake).
+- **Mutation check for group 14:** all six mutations were caught (period interval end, built-in restore, notification prefix filter, RESET case gating, card payments kept, category filter reset). No survivors; the branch is deleted.
 - **Done:**
   - Groups 1–8, 9.1–9.4, 9.7–9.8.
-  - Group 13: 13.1–13.10. 13.9 is the Cards page: payment-created cards only, Wallet names and payment counts, "Merge into…" with a count confirmation, empty state and same-name note. Debug-only `CoreDataRepository.seedCard` replaces the removed manual registration. 13.10 shows "Wallet sent: ‹text›" in the picker.
-  - 13.11: the `unreadableAmount` picker fixture, its unit test and a UI test. Cards UI tests were rewritten in 13.9. The intent summary, guide and warning-lifecycle tests already existed.
-- The ios run for 13.9 needed one rerun of the `pending` shard (known "Failed to terminate" Simulator flake).
-- **Not yet seen on screen:** the populated Cards list, the card sheet and the merge screen (only the empty Cards page was reviewed, light and dark). Add them to the screenshot tour when convenient.
+  - Group 13: 13.1–13.11 (Cards page built around payment-created cards, merge, raw amount text in the picker).
+  - Group 14:
+    - `DataManaging` commands on `CoreDataRepository` (`+DataManagement.swift`) and `DestructiveActionCoordinator` (notifications, then badge). Reset keeps preferences.
+    - Data management page under Settings (`TapSpendApp/DataManagement/`): multi-select deletion, deletion by period with the count shown first, the Cards link, and Reset gated by typing `RESET`.
+    - "Delete card" on the card sheet.
+    - The filter model resets a selected card or category that no longer exists.
+    - Property 26 test, coordinator tests and UI tests.
+- **Reset and later groups:** budgets and merchant rules do not exist yet. When groups 17 and 18 add them, extend `resetAllData` (and `DestructiveReceipt.removedBudgetIDs`) to delete them. Budget notifications must use the identifier prefix `NotificationClient.budgetIdentifierPrefix` (`budget.`).
+- **Not yet seen on screen:** the populated Cards list, the card sheet with "Delete card", the merge screen and the Data management pages (only UI assertions ran). Add them to the screenshot tour when convenient.
 - **Paused:** 9.5 and 9.6 are superseded and optional. Their coverage moves into 15.10 and 19.1.
+- **13.12 is still open** (needs the owner on the iPhone), see below.
 
 ## Continue here
 1. **13.12 checkpoint**, which needs the owner:
-   1. He reinstalls from the Ubuntu laptop.
+   1. He reinstalls from the Ubuntu laptop (`scripts/install-on-iphone.sh`).
    2. He recreates the automation with the new guide.
    3. A real payment must arrive with amount, merchant and card.
    4. A library-shortcut automation must trigger the empty-capture warning.
+   The new build also has Settings > Data > Data management, which can clear the old test data (it replaces deleting the app).
 2. Then the groups in the order they appear in `tasks.md`:
-   - 14: data management and reset
    - 15: tabs, Filter Row and smooth history
    - 16: spending pace
    - 17: budgets

@@ -388,35 +388,35 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Run Ubuntu and macOS suites; on the iPhone, recreate the automation with the new guide, confirm a real payment arrives with amount, merchant and card, and confirm a library-shortcut automation triggers the warning. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 22.3, 23.3, 24.1, 24.4_
 
-- [ ] 14. Build data management
+- [x] 14. Build data management
   Add the administrative delete and reset actions with confirmations and consistent notifications, badge and filters.
   - _Requirements: 25.1, 25.13_
 
-  - [ ] 14.1 Implement bulk deletion, card deletion and reset commands
+  - [x] 14.1 Implement bulk deletion, card deletion and reset commands
     Add `DataManaging` with `countExpenses(in:)`, `deleteExpenses(ids:)`, `deleteExpenses(in:)`, `deleteCard` and `resetAllData`, each in one transaction that returns a `DestructiveReceipt`. Reset reseeds built-ins and the default quick set and keeps preferences.
     - _Requirements: 25.3, 25.4, 25.6, 25.7, 25.8, 25.9, 25.10, 25.11, 25.18_
 
-  - [ ] 14.2 Write property test for Property 26: Bulk deletion removes exactly the chosen payments (PBT)
+  - [x] 14.2 Write property test for Property 26: Bulk deletion removes exactly the chosen payments (PBT)
     Persist generated expenses in an in-memory store and delete generated selections and boundary intervals for at least 100 iterations; verify exact removal, unchanged survivors and the removed pending IDs.
     - _Requirements: 25.3, 25.4, 25.14_
 
-  - [ ] 14.3 Keep notifications, badge and filters consistent after destructive actions
+  - [x] 14.3 Keep notifications, badge and filters consistent after destructive actions
     Add `DestructiveActionCoordinator`, which runs only after commit. It removes the pending notifications of removed payments (all `pending.*` and `budget.*` after a reset, never `signing-expiry`), recomputes the badge, resets filters that point at removed cards or categories, and signals a data change.
     - _Requirements: 25.14, 25.15, 25.16, 25.17_
 
-  - [ ] 14.4 Build the Data management page
+  - [x] 14.4 Build the Data management page
     Add the Settings link and sections for multi-select deletion, period deletion with the count shown first, the link to Cards, and Reset all data gated by typing `RESET`. Use destructive confirmation dialogs that state the item count.
     - _Requirements: 25.1, 25.3, 25.4, 25.5, 25.12, 25.13_
 
-  - [ ] 14.5 Add card deletion to the Cards page
+  - [x] 14.5 Add card deletion to the Cards page
     Add "Delete card" to the card detail page with a confirmation that states how many payments become Unknown card, and route it through the coordinator.
     - _Requirements: 24.6, 25.6, 25.7, 25.13, 25.16_
 
-  - [ ] 14.6 Add data-management integration and UI tests
+  - [x] 14.6 Add data-management integration and UI tests
     Cover each command's end state, rollback on save failure, notification and badge cleanup with an injected center, filter resets, `RESET` gating and confirmation counts.
     - _Requirements: 25.2, 25.3, 25.4, 25.6, 25.7, 25.8, 25.9, 25.10, 25.11, 25.12, 25.13, 25.14, 25.15, 25.16, 25.17, 25.18_
 
-  - [ ] 14.7 Checkpoint: validate data management
+  - [x] 14.7 Checkpoint: validate data management
     Run all suites in CI and resolve failures. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 25.8, 25.14, 25.15_
 
