@@ -181,6 +181,8 @@ final class OverviewFilterModel {
             let sorted = latest.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
             activeCategories = sorted.filter(\.isActive)
             archivedCategories = sorted.filter(\.isArchived)
+            // A deleted custom category matches nothing, so the filter goes back to all categories (requirement 25.16).
+            if let selected = categoryID, !latest.contains(where: { $0.id == selected }) { query.categoryID = nil }
         }
     }
 }

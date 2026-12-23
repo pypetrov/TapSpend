@@ -554,6 +554,42 @@
         }
       }
     },
+    "card.delete.button": {
+      "comment": "Button that deletes a card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete card"
+          }
+        }
+      }
+    },
+    "card.delete.message %@": {
+      "comment": "Card deletion confirmation; %@ is the payment count",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its %@ stay in your history as Unknown card. Its Wallet names and quick categories are removed."
+          }
+        }
+      }
+    },
+    "card.delete.title": {
+      "comment": "Title of the card deletion confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this card?"
+          }
+        }
+      }
+    },
     "card.form.cancel": {
       "comment": "Closes the card sheet without saving",
       "extractionState": "manual",
@@ -1906,6 +1942,402 @@
           "stringUnit": {
             "state": "translated",
             "value": "Currency"
+          }
+        }
+      }
+    },
+    "data.cards %lld": {
+      "comment": "Count of cards in the reset confirmation; %lld is the count",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld card"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld cards"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "data.cards.link": {
+      "comment": "Row that opens the Cards page",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards, merges and deletions"
+          }
+        }
+      }
+    },
+    "data.delete.cancel": {
+      "comment": "Cancel button of a destructive confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "data.delete.confirm": {
+      "comment": "Destructive button of a deletion confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "data.delete.title %lld": {
+      "comment": "Title of a deletion confirmation; %lld is the number of payments",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld payment?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld payments?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "data.period.button": {
+      "comment": "Button that deletes the payments of the period",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete payments"
+          }
+        }
+      }
+    },
+    "data.period.count %lld": {
+      "comment": "Count of payments in the chosen period; %lld is the count",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld payment in this period"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld payments in this period"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "data.period.label": {
+      "comment": "Label of the period picker",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Period"
+          }
+        }
+      }
+    },
+    "data.period.nav": {
+      "comment": "Title of the deletion by period screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete by period"
+          }
+        }
+      }
+    },
+    "data.period.title": {
+      "comment": "Row that opens deletion by period",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete payments in a period…"
+          }
+        }
+      }
+    },
+    "data.reset.button": {
+      "comment": "Destructive button that resets all data",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset all data"
+          }
+        }
+      }
+    },
+    "data.reset.confirm.message %@ %@": {
+      "comment": "Reset confirmation; the first %@ is the payment count, the second the card count",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This permanently deletes %@, %@ and every custom category."
+          }
+        }
+      }
+    },
+    "data.reset.confirm.title": {
+      "comment": "Title of the reset confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset all data?"
+          }
+        }
+      }
+    },
+    "data.reset.field": {
+      "comment": "Placeholder of the reset confirmation field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type RESET to confirm"
+          }
+        }
+      }
+    },
+    "data.reset.keeps": {
+      "comment": "What Reset all data keeps",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kept: the default currency, App Lock, onboarding progress and the automation status (last capture time and warning)."
+          }
+        }
+      }
+    },
+    "data.reset.nav": {
+      "comment": "Title of the reset screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset all data"
+          }
+        }
+      }
+    },
+    "data.reset.removes": {
+      "comment": "What Reset all data removes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This deletes every payment, card, Wallet name, quick-category set and custom category, and any budgets and merchant rules. Built-in categories return to their original names, symbols and colors, and the default quick categories are restored."
+          }
+        }
+      }
+    },
+    "data.reset.title": {
+      "comment": "Row that opens the reset page",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset all data…"
+          }
+        }
+      }
+    },
+    "data.result.deleted %lld": {
+      "comment": "Result after a deletion; %lld is the count",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Deleted %lld payment."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Deleted %lld payments."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "data.result.failed": {
+      "comment": "Shown when a destructive action could not be saved",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing was changed. Try again."
+          }
+        }
+      }
+    },
+    "data.result.reset": {
+      "comment": "Result after Reset all data",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All data was reset."
+          }
+        }
+      }
+    },
+    "data.section.cards": {
+      "comment": "Data management section that links to the Cards page",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards"
+          }
+        }
+      }
+    },
+    "data.section.payments": {
+      "comment": "Data management section for deleting payments",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payments"
+          }
+        }
+      }
+    },
+    "data.section.reset": {
+      "comment": "Data management section for Reset all data",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        }
+      }
+    },
+    "data.select.delete": {
+      "comment": "Toolbar button that deletes the selected payments",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "data.select.empty": {
+      "comment": "Shown when there are no payments",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payments to delete."
+          }
+        }
+      }
+    },
+    "data.select.nav": {
+      "comment": "Title of the payment selection screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select payments"
+          }
+        }
+      }
+    },
+    "data.select.title": {
+      "comment": "Row that opens the multi-select list of payments to delete",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select payments…"
+          }
+        }
+      }
+    },
+    "data.title": {
+      "comment": "Settings row and screen title for data management",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data management"
           }
         }
       }
@@ -3538,6 +3970,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uses default"
+          }
+        }
+      }
+    },
+    "settings.data.section": {
+      "comment": "Settings section title for data management",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data"
           }
         }
       }

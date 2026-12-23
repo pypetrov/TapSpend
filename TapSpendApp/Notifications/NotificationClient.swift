@@ -28,6 +28,29 @@ struct NotificationClient: FallbackNotifying {
         ))
     }
 
+    /// Removes the notifications of several payments removed together (requirement 25.14).
+    func removeNotifications(for expenseIDs: Set<UUID>) async {
+        guard !expenseIDs.isEmpty else { return }
+        let identifiers = expenseIDs.map(PendingNotificationPayload.identifier(for:))
+        async let delivered: Void = center.removeDelivered(identifiers: identifiers)
+        async let pending: Void = center.removePending(identifiers: identifiers)
+        _ = await (delivered, pending)
+    }
+    /// Identifier prefix of the budget notifications (requirement 31); they are cleared with the data.
+    static let budgetIdentifierPrefix = "budget."
+    /// Removes every pending-payment and budget notification, delivered or waiting, and nothing
+    /// else: the signing-expiry reminder stays (requirement 25.17).
+    func removeAllPendingPaymentAndBudgetNotifications() async {
+        func isManaged(_ identifier: String) -> Bool {
+            identifier.hasPrefix(PendingNotificationPayload.identifierPrefix) || identifier.hasPrefix(Self.budgetIdentifierPrefix)
+        }
+        async let waiting = center.pendingIdentifiers()
+        async let shown = center.deliveredIdentifiers()
+        let (waitingIDs, shownIDs) = await (waiting, shown)
+        async let delivered: Void = center.removeDelivered(identifiers: shownIDs.filter(isManaged))
+        async let pending: Void = center.removePending(identifiers: waitingIDs.filter(isManaged))
+        _ = await (delivered, pending)
+    }
     /// Removes the delivered and any pending notification for a payment that was categorized,
     /// discarded or deleted (requirement 9.6).
     func removeNotification(for expenseID: UUID) async {

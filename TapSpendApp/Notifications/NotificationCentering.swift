@@ -43,6 +43,10 @@ protocol NotificationCentering: Sendable {
     func add(_ request: LocalNotificationRequest) async throws
     func removeDelivered(identifiers: [String]) async
     func removePending(identifiers: [String]) async
+    /// The identifiers of every notification still waiting for its date.
+    func pendingIdentifiers() async -> [String]
+    /// The identifiers of every notification that is shown in Notification Center.
+    func deliveredIdentifiers() async -> [String]
     func setBadgeCount(_ count: Int) async throws
 }
 
@@ -109,6 +113,16 @@ struct SystemNotificationCenter: NotificationCentering {
     func removePending(identifiers: [String]) async {
         await answer(within: Self.systemCallTimeout, fallback: ()) {
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
+        }
+    }
+    func pendingIdentifiers() async -> [String] {
+        await answer(within: Self.systemCallTimeout, fallback: [String]()) {
+            await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
+        }
+    }
+    func deliveredIdentifiers() async -> [String] {
+        await answer(within: Self.systemCallTimeout, fallback: [String]()) {
+            await UNUserNotificationCenter.current().deliveredNotifications().map(\.request.identifier)
         }
     }
     /// Bounded like the other system calls: the badge is a side effect of filing a payment, and a

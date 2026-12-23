@@ -20,6 +20,25 @@ enum StoreSeeder {
         preferences.categorySeedVersion = currentVersion
     }
 
+    /// Brings every built-in category back to its seeded name, symbol and color, active, and inserts
+    /// the ones that are missing. Used by Reset all data (requirement 25.9). Saved by the caller.
+    static func restoreBuiltInCategories(in context: NSManagedObjectContext, now: Date) throws {
+        var records: [UUID: NSManagedObject] = [:]
+        for record in try StoreFetch.all(PersistenceModel.Entity.category, in: context) {
+            if let id = record.uuid("id") { records[id] = record }
+        }
+        for category in CategoryCatalog.builtIn {
+            guard let record = records[category.id] else { continue }
+            record.setValue(category.builtInKey, forKey: "builtInKey")
+            record.setValue(category.name, forKey: "name")
+            record.setValue(category.symbolName, forKey: "symbolName")
+            record.setValue(category.colorToken, forKey: "colorToken")
+            record.setValue(false, forKey: "isArchived")
+            record.setValue(now, forKey: "modifiedAt")
+        }
+        try insertMissingCategories(in: context, now: now)
+    }
+
     private static func insertMissingCategories(in context: NSManagedObjectContext, now: Date) throws {
         let existing = Set(try StoreFetch.all(PersistenceModel.Entity.category, in: context).compactMap { $0.uuid("id") })
         for category in CategoryCatalog.builtIn where !existing.contains(category.id) {

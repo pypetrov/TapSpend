@@ -54,4 +54,19 @@ struct OverviewFilterOptionsTests {
             #expect(model.query.categoryID == category.id)
         }
     }
+    /// Requirement 25.16: a filter on something that was deleted goes back to all.
+    @Test func aDeletedCardAndACustomCategoryResetTheirFiltersToAll() async throws {
+        try await withModel { model, fixture in
+            let card = try await fixture.repository.seedCard(walletName: "Filter gone card")
+            let category = try await fixture.repository.addCategory(name: "Filter gone category", symbolName: "tag", colorToken: "pink", at: Date())
+            #expect(await eventually { model.cards.map(\.id) == [card.id] && model.activeCategories.contains { $0.id == category.id } })
+            model.selectCard(card.id)
+            model.selectCategory(category.id)
+            _ = try await fixture.repository.deleteCard(id: card.id, at: Date())
+            #expect(await eventually { model.cardID == nil })
+            #expect(model.categoryID == category.id)
+            _ = try await fixture.repository.resetAllData(at: Date())
+            #expect(await eventually { model.categoryID == nil })
+        }
+    }
 }

@@ -7,18 +7,29 @@ struct CardFormScreen: View {
     @State private var model: CardFormModel
     let store: any CardManaging
     let quickSets: (any QuickSetStoring)?
+    let coordinator: DestructiveActionCoordinator?
+    let onChange: @MainActor () -> Void
     let onFinished: () -> Void
+    @State private var deletion: CardDeletionModel?
+    @State private var isConfirmingDelete = false
 
     init(
         store: any CardManaging,
         quickSets: (any QuickSetStoring)?,
         card: CardSnapshot,
+        coordinator: DestructiveActionCoordinator? = nil,
+        onChange: @escaping @MainActor () -> Void = {},
         onFinished: @escaping () -> Void
     ) {
         _model = State(initialValue: CardFormModel(store: store, card: card))
         self.store = store
         self.quickSets = quickSets
+        self.coordinator = coordinator
+        self.onChange = onChange
         self.onFinished = onFinished
+        _deletion = State(initialValue: coordinator.map {
+            CardDeletionModel(cardID: card.id, store: store, coordinator: $0, onChange: onChange)
+        })
     }
 
     var body: some View {
@@ -32,6 +43,7 @@ struct CardFormScreen: View {
                 }
                 quickCategoriesSection
                 mergeSection
+                deleteSection
             }
             .navigationTitle("card.form.editTitle")
             .navigationBarTitleDisplayMode(.inline)
@@ -112,6 +124,34 @@ struct CardFormScreen: View {
             .accessibilityIdentifier("card.form.merge")
         } footer: {
             Text("card.form.merge.hint")
+        }
+    }
+
+    /// "Delete card", with a confirmation that states how many payments become Unknown card (requirement 25.13).
+    @ViewBuilder
+    private var deleteSection: some View {
+        if let deletion {
+            Section {
+                Button("card.delete.button", role: .destructive) { isConfirmingDelete = true }
+                    .disabled(deletion.isDeleting)
+                    .accessibilityIdentifier("card.form.delete")
+                    .confirmationDialog(
+                        "card.delete.title", isPresented: $isConfirmingDelete, titleVisibility: .visible
+                    ) {
+                        Button("card.delete.button", role: .destructive) {
+                            Task { if await deletion.delete() { onFinished() } }
+                        }
+                        .accessibilityIdentifier("card.delete.confirm")
+                        Button("data.delete.cancel", role: .cancel) {}
+                    } message: {
+                        Text(verbatim: deletion.confirmationMessage)
+                    }
+            } footer: {
+                if let issue = deletion.issue {
+                    Text(issue.message).foregroundStyle(.red).accessibilityIdentifier("card.form.deleteMessage")
+                }
+            }
+            .task { await deletion.loadCount() }
         }
     }
 

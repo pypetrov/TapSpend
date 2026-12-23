@@ -43,7 +43,7 @@ extension CoreDataRepository {
         try cardRecord(plan.targetID, in: context).setValue(date, forKey: "modifiedAt")
         context.delete(try cardRecord(plan.sourceID, in: context))
     }
-    private static func deleteQuickSet(_ quickSet: NSManagedObject, in context: NSManagedObjectContext) throws {
+    static func deleteQuickSet(_ quickSet: NSManagedObject, in context: NSManagedObjectContext) throws {
         if let setID = quickSet.uuid("id") {
             let entries = try StoreFetch.all(Entity.quickSetEntry, in: context, where: NSPredicate(format: "setID == %@", setID as CVarArg))
             entries.forEach(context.delete)

@@ -6,12 +6,20 @@ import SwiftUI
 struct CardListScreen: View {
     let store: any CardManaging
     let quickSets: (any QuickSetStoring)?
+    /// Runs the card deletion; nil hides "Delete card" (tests that build the page without the app's wiring).
+    let coordinator: DestructiveActionCoordinator?
+    let onChange: @MainActor () -> Void
     @State private var model: CardListModel
     @State private var editing: CardSnapshot?
 
-    init(store: any CardManaging, quickSets: (any QuickSetStoring)?) {
+    init(
+        store: any CardManaging, quickSets: (any QuickSetStoring)?,
+        coordinator: DestructiveActionCoordinator? = nil, onChange: @escaping @MainActor () -> Void = {}
+    ) {
         self.store = store
         self.quickSets = quickSets
+        self.coordinator = coordinator
+        self.onChange = onChange
         _model = State(initialValue: CardListModel(store: store))
     }
 
@@ -21,7 +29,7 @@ struct CardListScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .task { await model.observe() }
             .sheet(item: $editing) { card in
-                CardFormScreen(store: store, quickSets: quickSets, card: card) { editing = nil }
+                CardFormScreen(store: store, quickSets: quickSets, card: card, coordinator: coordinator, onChange: onChange) { editing = nil }
             }
     }
 

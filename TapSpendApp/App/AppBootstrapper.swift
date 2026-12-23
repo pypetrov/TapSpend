@@ -21,6 +21,10 @@ struct AppDependencies: Sendable {
     /// Asks for notification permission, for onboarding. Nil in tests that do not need it.
     let notifications: NotificationClient?
 
+    /// Delete and reset commands with their notification and badge clean-up, for Data management and
+    /// the Cards page. Nil in tests that do not need them.
+    let destructive: DestructiveActionCoordinator?
+
     /// Opens the Shortcuts app from the Automation Guide. Tests pass a recording opener.
     let shortcuts: ShortcutsLauncher
 
@@ -33,6 +37,7 @@ struct AppDependencies: Sendable {
         categories: (any CategoryManaging)? = nil,
         cards: (any CardManaging)? = nil,
         notifications: NotificationClient? = nil,
+        destructive: DestructiveActionCoordinator? = nil,
         shortcuts: ShortcutsLauncher = .system
     ) {
         self.repository = repository
@@ -43,6 +48,7 @@ struct AppDependencies: Sendable {
         self.categories = categories
         self.cards = cards
         self.notifications = notifications
+        self.destructive = destructive
         self.shortcuts = shortcuts
     }
 
@@ -86,7 +92,8 @@ struct AppDependencies: Sendable {
             quickSets: base,
             categories: base,
             cards: base,
-            notifications: notifications
+            notifications: notifications,
+            destructive: DestructiveActionCoordinator(data: base, notifications: notifications, badge: badge)
         )
     }
 }

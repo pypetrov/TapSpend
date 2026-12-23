@@ -78,6 +78,29 @@ final class CardSettingsUITests: TapSpendUITestCase {
         XCTAssertTrue(app.buttons["quickSet.customize"].waitForExistence(timeout: 10), "The card does not fall back to the default set")
     }
 
+    /// Requirements 25.6, 25.7 and 25.13: deleting a card asks with the number of payments that lose it,
+    /// then the card is gone and the other card stays.
+    @MainActor
+    func testDeletingACardStatesItsPaymentsAndRemovesIt() {
+        let app = launchInsights()
+        let list = openCards(in: app)
+        let row = cardRow(named: ubb, in: app)
+        app.scrollToElement(row, in: list)
+        waitForValue(of: row, "\(ubb), 2 payments")
+        row.tap()
+        let form = element("card.form", in: app)
+        XCTAssertTrue(form.waitForExistence(timeout: 10))
+        let delete = element("card.form.delete", in: app)
+        app.scrollToElement(delete, in: form)
+        delete.tap()
+        let message = "Its 2 payments stay in your history as Unknown card. Its Wallet names and quick categories are removed."
+        XCTAssertTrue(app.staticTexts[message].firstMatch.waitForExistence(timeout: 10), "The confirmation does not state the count")
+        app.confirmationButton("card.delete.confirm").tap()
+        XCTAssertTrue(list.waitForExistence(timeout: 10))
+        XCTAssertTrue(cardRow(named: revolut, in: app).waitForExistence(timeout: 10), "The other card is gone")
+        XCTAssertTrue(cardRow(named: ubb, in: app).waitForNonExistence(timeout: 10), "The deleted card is still listed")
+    }
+
     /// Requirement 24.13: with no card, the page explains that cards appear after the first payment.
     @MainActor
     func testWithoutCardsThePageExplainsWhereCardsComeFrom() {

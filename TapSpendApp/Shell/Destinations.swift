@@ -115,7 +115,9 @@ struct SettingsPlaceholderView: View {
                 }
                 if let cards = dependencies.cards {
                     NavigationLink("card.list.title") {
-                        CardListScreen(store: cards, quickSets: dependencies.quickSets)
+                        CardListScreen(
+                            store: cards, quickSets: dependencies.quickSets,
+                            coordinator: dependencies.destructive, onChange: { session.dataDidChange() })
                     }
                     .accessibilityIdentifier("settings.cards")
                 }
@@ -129,6 +131,16 @@ struct SettingsPlaceholderView: View {
                     }
                     .accessibilityIdentifier("settings.automationGuide")
                     LastCaptureRow(setup: setup)
+                }
+                if let coordinator = dependencies.destructive, let cards = dependencies.cards {
+                    Section("settings.data.section") {
+                        NavigationLink("data.title") {
+                            DataManagementScreen(
+                                dependencies: dependencies, coordinator: coordinator, cards: cards,
+                                onChange: { session.dataDidChange() })
+                        }
+                        .accessibilityIdentifier("settings.data")
+                    }
                 }
                 SigningInfoRow(model: session.signing)
             }

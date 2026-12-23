@@ -56,6 +56,8 @@ actor FakeNotificationCenter: NotificationCentering {
         removedPending += identifiers
         for id in identifiers { pending[id] = nil }
     }
+    func pendingIdentifiers() async -> [String] { Array(pending.keys) }
+    func deliveredIdentifiers() async -> [String] { Array(delivered.keys) }
     func setBadgeCount(_ count: Int) async throws { badges.append(count) }
 
     /// The one notification currently delivered for `expenseID`, as the user would see it.
