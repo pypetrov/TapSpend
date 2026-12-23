@@ -31,6 +31,7 @@ Keep this file current. Update it at the end of every task and whenever an open 
    2. He recreates the automation with the new guide.
    3. A real payment must arrive with amount, merchant and card.
    4. A library-shortcut automation must trigger the empty-capture warning.
+   **Progress (owner, 2026-12-23):** on the older installed build, the recreated automation delivers card, merchant and amount. Still open: the new build on the phone, the library-shortcut empty-capture warning, and the exact amount text Wallet sends (for parser regression tests, 6.8).
    The new build also has Settings > Data > Data management, which can clear the old test data (it replaces deleting the app).
 2. Then the groups in the order they appear in `tasks.md`:
    - 15: tabs, Filter Row and smooth history
