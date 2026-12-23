@@ -125,8 +125,9 @@ struct DataManagementTests {
             let cards = try await f.repository.cards()
             #expect(expenses.isEmpty && cards.isEmpty)
             let categories = try await f.repository.categories()
-            #expect(categories.map(\.id).sorted { $0.uuidString < $1.uuidString }
-                == CategoryCatalog.builtIn.map(\.id).sorted { $0.uuidString < $1.uuidString })
+            let storedIDs = Set(categories.map(\.id))
+            let builtInIDs = Set(CategoryCatalog.builtIn.map(\.id))
+            #expect(storedIDs == builtInIDs && categories.count == builtInIDs.count)
             for original in CategoryCatalog.builtIn {
                 let restored = try #require(categories.first { $0.id == original.id })
                 #expect(restored.name == original.name && restored.symbolName == original.symbolName)
