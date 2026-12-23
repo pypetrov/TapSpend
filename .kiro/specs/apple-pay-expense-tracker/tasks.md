@@ -428,15 +428,15 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Add a `TabView` with Home, Activity, Insights and Settings, each with its own `NavigationStack`. Add `selectedTab` and tab routes to `AppRouter`, keep the picker as a full-screen cover over any tab, and open Add expense as a sheet.
     - _Requirements: 26.3, 27.1, 27.2, 27.18, 27.19_
 
-  - [ ] 15.2 Add Home and Insights projections and merchant search to ExpenseCore
+  - [x] 15.2 Add Home and Insights projections and merchant search to ExpenseCore
     Implement `MerchantSearch`, `PeriodResolver.preceding`, and `InsightsExtras` comparisons, top categories, top merchants and average per day, each with deterministic ordering.
     - _Requirements: 18.5, 27.3, 27.5, 27.9, 27.14, 27.15, 27.16_
 
-  - [ ] 15.3 Write property test for Property 27: Merchant search (PBT)
+  - [x] 15.3 Write property test for Property 27: Merchant search (PBT)
     Generate merchants, search texts and normalization variants for at least 100 iterations and verify order-preserving containment filtering.
     - _Requirements: 27.9_
 
-  - [ ] 15.4 Write property test for Property 28: Home and Insights projections (PBT)
+  - [x] 15.4 Write property test for Property 28: Home and Insights projections (PBT)
     Generate expenses, periods, clocks and calendars for at least 500 iterations and compare comparisons, rankings, averages and preceding intervals with a reference implementation.
     - _Requirements: 27.3, 27.5, 27.14, 27.15, 27.16, 32.4_
 

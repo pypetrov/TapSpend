@@ -9,11 +9,13 @@ Keep this file current. Update it at the end of every task and whenever an open 
 **Last updated:** 2026-12-22 (end of the group 14 wave). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner's 2017 Intel MacBook Air cannot run Xcode 27, so moving to it was dropped. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
 
 ## State
-- `tasks.md` has 98 of 163 tasks done (group 14 complete: 14.1 to 14.7). `main` is green on both workflows; last code commit `f1d2b37` (ios run 51294653411, green after one rerun of the `settings` shard for a "Timed out while evaluating UI query" flake).
+- `tasks.md` has 101 of 163 tasks done (group 14 complete; 15.2 to 15.4 done). `main` is green on both workflows; last code commit `959e416` (ios run 51322150887, core run 51322151042).
+- **Mutation check for 15.2 to 15.4:** eight ExpenseCore mutations were all caught (unnormalized search, all days counted, month period as week, oldest label, swapped comparison, limit plus one, tie order, custom range shifted one day). Two survived the first property tests (limit and tie-break), so I widened the merchant pool and added a tied-amounts test.
 - **Mutation check for group 14:** all six mutations were caught (period interval end, built-in restore, notification prefix filter, RESET case gating, card payments kept, category filter reset). No survivors; the branch is deleted.
 - **Done:**
   - Groups 1–8, 9.1–9.4, 9.7–9.8.
   - Group 13: 13.1–13.11 (Cards page built around payment-created cards, merge, raw amount text in the picker).
+  - Group 15 so far: 15.2 `MerchantSearch`, `PeriodResolver.preceding` and `InsightsExtras` (comparisons, top categories, top merchants, average per day) in ExpenseCore, with Properties 27 and 28. Nothing uses them in the app yet.
   - Group 14:
     - `DataManaging` commands on `CoreDataRepository` (`+DataManagement.swift`) and `DestructiveActionCoordinator` (notifications, then badge). Reset keeps preferences.
     - Data management page under Settings (`TapSpendApp/DataManagement/`): multi-select deletion, deletion by period with the count shown first, the Cards link, and Reset gated by typing `RESET`.
@@ -26,15 +28,14 @@ Keep this file current. Update it at the end of every task and whenever an open 
 - **13.12 is still open** (needs the owner on the iPhone), see below.
 
 ## Continue here
-1. **13.12 checkpoint**, which needs the owner:
-   1. He reinstalls from the Ubuntu laptop (`scripts/install-on-iphone.sh`).
-   2. He recreates the automation with the new guide.
-   3. A real payment must arrive with amount, merchant and card.
-   4. A library-shortcut automation must trigger the empty-capture warning.
-   **Progress (owner, 2026-12-23):** on the older installed build, the recreated automation delivers card, merchant and amount. Still open: the new build on the phone, the library-shortcut empty-capture warning, and the exact amount text Wallet sends (for parser regression tests, 6.8).
-   The new build also has Settings > Data > Data management, which can clear the old test data (it replaces deleting the app).
-2. Then the groups in the order they appear in `tasks.md`:
-   - 15: tabs, Filter Row and smooth history
+1. **Group 15, stage 2 (not started): the UI.** Do it in this order, one push per task, and read the existing UI tests first because most of them go through `shell.settings` and `shell.add`:
+   - 15.1: four tabs (`TabView`, a `NavigationStack` each) and `selectedTab` in `AppRouter`; the picker stays a full-screen cover; Add expense is a sheet.
+   - 15.5: the one-row Filter Row, replacing `OverviewFilterBar`.
+   - 15.6 Home, 15.7 Activity (native sectioned `List`, no material, `.searchable`, swipe actions), 15.8 Insights, 15.9 Settings tab with the ownership map.
+   - 15.10 UI tests, 15.11 the `longHistory` fixture and scroll test, 15.12 the iPhone checkpoint.
+   - Keep `Settings > Data management` and `Settings > Cards` working: their UI tests use `openSettingsRow` and `settings.data` identifiers.
+2. **13.12 checkpoint** is still open: the library-shortcut empty-capture warning and the exact amount text Wallet sends (owner, whenever he can).
+3. Then the groups in the order they appear in `tasks.md`:
    - 16: spending pace
    - 17: budgets
    - 18: merchant rules
