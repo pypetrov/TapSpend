@@ -1,16 +1,20 @@
 import ExpenseCore
 import SwiftUI
 
-/// The Overview's filters as three menus: period, card and category. Each shows what is selected, so
-/// the bar doubles as the summary of what the Overview below it shows (requirements 13.1 and 14.1).
-/// The model decides everything; this view only presents it.
-struct OverviewFilterBar: View {
+/// The filters as one row of three capsule menus: period, card and category (requirements 28.1 to 28.7).
+/// Each shows what is selected, so the row doubles as the summary of what the screen below it shows.
+/// One `OverviewFilterModel` decides everything and is shared by the screens that use the row; this view
+/// only presents it. Each menu holds an inline picker, so iOS puts a checkmark on the current choice.
+/// When the capsules do not fit side by side (large text), the same row scrolls sideways.
+struct FilterRow: View {
     @Bindable var model: OverviewFilterModel
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) { menus }
-            VStack(alignment: .leading, spacing: 8) { menus }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) { menus }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // A real container, so the menus' identifiers inside are kept.
@@ -148,7 +152,10 @@ private struct FilterChipLabel<Icon: View>: View {
         .font(.subheadline)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
+        // At least 44 points tall, the smallest comfortable tap target (requirement 28.4).
+        .frame(minHeight: 44)
         .background(.fill.tertiary, in: .capsule)
+        .contentShape(.capsule)
         .foregroundStyle(.primary)
     }
 }

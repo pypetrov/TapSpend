@@ -40,7 +40,7 @@ struct OverviewView: View {
                 case nil: EmptyView()
                 }
                 SigningExpiryBanner(model: session.signing)
-                OverviewFilterBar(model: filter)
+                FilterRow(model: filter)
                 if pending.count > 0 {
                     PendingBannerView(count: pending.count) { isInboxPresented = true }
                 }
