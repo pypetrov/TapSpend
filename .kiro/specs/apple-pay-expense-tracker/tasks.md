@@ -440,7 +440,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Generate expenses, periods, clocks and calendars for at least 500 iterations and compare comparisons, rankings, averages and preceding intervals with a reference implementation.
     - _Requirements: 27.3, 27.5, 27.14, 27.15, 27.16, 32.4_
 
-  - [ ] 15.5 Build the one-row Filter Row
+  - [x] 15.5 Build the one-row Filter Row
     Replace `OverviewFilterBar` with three capsule `Menu`s over one shared `OverviewFilterModel`: inline pickers with checkmarks, 44-point targets, a horizontal-scroll fallback, and the custom range sheet.
     - _Requirements: 13.9, 14.1, 14.13, 28.1, 28.2, 28.3, 28.4, 28.5, 28.6, 28.7_
 
