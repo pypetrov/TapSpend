@@ -24,7 +24,7 @@ struct ActivityModelTests {
         return calendar
     }()
     /// 2027-01-15 12:00 UTC, so the days around it are easy to place.
-    private static let noon = Date(timeIntervalSince1970: 1_800_000_000 - 1_800_000_000 % 86_400 + 12 * 3_600)
+    private static let noon = Date(timeIntervalSince1970: TimeInterval(1_800_000_000 - 1_800_000_000 % 86_400 + 12 * 3_600))
     private static var period: InsightsQuery {
         InsightsQuery(interval: DateInterval(start: noon.addingTimeInterval(-5 * 86_400), end: noon.addingTimeInterval(5 * 86_400)))
     }
