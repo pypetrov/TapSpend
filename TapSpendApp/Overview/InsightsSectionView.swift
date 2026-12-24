@@ -22,9 +22,13 @@ struct InsightsSectionView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(section.totalAccessibilityLabel)
             .accessibilityIdentifier("insights.total.\(section.id)")
+            if let extras = section.extras { InsightsExtrasSummaryView(sectionID: section.id, extras: extras) }
             InsightsChartView(chart: section.chart)
             InsightsBreakdownView(title: "insights.byCategory.title", rows: section.categoryRows)
             InsightsBreakdownView(title: "insights.byCard.title", rows: section.cardRows)
+            if let extras = section.extras, !extras.merchantRows.isEmpty {
+                InsightsBreakdownView(title: "insights.merchants.title", rows: extras.merchantRows)
+            }
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -101,6 +105,36 @@ private struct InsightsRowView: View {
             CategoryIconView(symbolName: symbolName, colorToken: colorToken)
         case .card(let colorToken):
             CategoryIconView(symbolName: CardStyle.symbolName, colorToken: colorToken)
+        case .merchant:
+            CategoryIconView(symbolName: "storefront", colorToken: "gray")
+        }
+    }
+}
+
+/// The average per day and the change from the preceding period, under the total.
+private struct InsightsExtrasSummaryView: View {
+    let sectionID: String
+    let extras: InsightsExtrasText
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            LabeledContent {
+                Text(verbatim: extras.averageText).font(.body.monospacedDigit())
+            } label: {
+                Text("insights.average.title")
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(extras.averageAccessibilityLabel)
+            .accessibilityIdentifier("insights.average.\(sectionID)")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: extras.changeText)
+                Text(verbatim: String(localized: "insights.previous \(extras.previousText)"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(extras.changeAccessibilityLabel)
+            .accessibilityIdentifier("insights.change.\(sectionID)")
         }
     }
 }

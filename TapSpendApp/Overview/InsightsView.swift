@@ -4,6 +4,8 @@ import SwiftUI
 /// The model decides everything; this view only lays it out. `onOpen` shows a route over the Overview.
 struct InsightsView: View {
     let model: InsightsModel
+    /// False on the Insights tab, which has no payment list: that is the Activity tab's job.
+    var showsHistory = true
     let onOpen: @MainActor (AppRoute) -> Void
     var body: some View {
         if model.isEmpty {
@@ -15,7 +17,7 @@ struct InsightsView: View {
                 ForEach(model.sections) { section in
                     InsightsSectionView(section: section)
                 }
-                InsightsHistoryView(days: model.days, onSelect: onOpen)
+                if showsHistory { InsightsHistoryView(days: model.days, onSelect: onOpen) }
             }
             .frame(maxWidth: .infinity)
             // A real container, so the sections' identifiers inside are kept.

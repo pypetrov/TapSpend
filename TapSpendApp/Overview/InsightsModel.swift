@@ -26,26 +26,36 @@ final class InsightsModel {
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let locale: Locale
     @ObservationIgnored private let aggregator = InsightsAggregator()
+    @ObservationIgnored private let now: () -> Date
 
-    init(store: any InsightsStoring, calendar: Calendar, locale: Locale = .current) {
+    init(store: any InsightsStoring, calendar: Calendar, locale: Locale = .current, now: @escaping () -> Date = { Date() }) {
         self.store = store
         self.calendar = calendar
         self.locale = locale
+        self.now = now
     }
 
     /// Loads the result for `query`, then recomputes it on every store change until the calling task is
     /// cancelled. A view that shows a different query cancels this and starts it again with the new one.
-    func observe(query: InsightsQuery) async {
-        await observeStoreChanges(subscribe: { store.changes() }, reload: { await reload(query: query) })
+    /// With `preceding`, each section also gets the Insights tab's extra lines: the average per day, the change
+    /// from that period and the top merchants.
+    func observe(query: InsightsQuery, preceding: DateInterval? = nil) async {
+        await observeStoreChanges(subscribe: { store.changes() }, reload: { await reload(query: query, preceding: preceding) })
     }
 
     /// Loads and computes once. A failed read keeps what is already shown; a read for a query that was
     /// replaced in the meantime is dropped, so an older period never overwrites a newer one.
-    func reload(query: InsightsQuery) async {
+    func reload(query: InsightsQuery, preceding: DateInterval? = nil) async {
         let stored = ExpenseQuery(interval: query.interval, cardID: query.cardID, categoryID: query.categoryID)
         guard let expenses = try? await store.query(stored) else { return }
         let categories = (try? await store.categories()) ?? []
         let cards = (try? await store.cards()) ?? []
+        var previousExpenses: [ExpenseSnapshot]?
+        if let preceding {
+            let before = ExpenseQuery(interval: preceding, cardID: query.cardID, categoryID: query.categoryID)
+            // The change needs both periods; without the older one the lines are left out rather than wrong.
+            previousExpenses = try? await store.query(before)
+        }
         guard !Task.isCancelled else { return }
         let result = aggregator.aggregate(expenses: expenses, query: query, calendar: calendar)
         let presenter = InsightsPresenter(
@@ -54,7 +64,23 @@ final class InsightsModel {
             cards: Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         )
         snapshot = result
-        sections = presenter.sections(for: result)
+        var built = presenter.sections(for: result)
+        if let previousExpenses {
+            let extras = InsightsExtras()
+            let comparisons = extras.comparisons(current: expenses, previous: previousExpenses)
+            let merchants = extras.topMerchants(expenses, query: query, limit: 5)
+            let today = now()
+            for index in built.indices {
+                let currency = built[index].currency
+                guard let insights = result.currencies.first(where: { $0.currency == currency }),
+                      let comparison = comparisons.first(where: { $0.currency == currency }) else { continue }
+                built[index].extras = presenter.extras(
+                    currency: currency, comparison: comparison,
+                    average: extras.averagePerDay(total: insights.total, interval: query.interval, now: today, calendar: calendar),
+                    merchants: merchants[currency] ?? [])
+            }
+        }
+        sections = built
         days = presenter.historyDays(for: result)
     }
 }

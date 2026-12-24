@@ -92,8 +92,12 @@ final class OverviewFilterModel {
         draftEnd = start
     }
 
-    // MARK: - Period
+    /// The period before the selected one (requirement 27.16), or nil when the calendar cannot produce it.
+    var precedingInterval: DateInterval? {
+        try? resolver.preceding(period, now: now(), calendar: calendar)
+    }
 
+    // MARK: - Period
     /// Selects a named period at once. The custom range opens its sheet instead, because it needs dates.
     func select(_ choice: PeriodChoice) {
         if let period = choice.period {

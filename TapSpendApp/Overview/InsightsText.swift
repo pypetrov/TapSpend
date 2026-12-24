@@ -8,6 +8,7 @@ enum InsightsText {
         "insights.count %lld", "insights.share.spoken %@",
         "insights.chart.title.day", "insights.chart.title.month", "insights.chart.peak %@ %@",
         "insights.chart.axis.date", "insights.chart.axis.amount",
-        "insights.history.title", "overview.empty.title", "overview.empty.description", "overview.empty.add",
+        "insights.history.title", "insights.title", "insights.average.title", "insights.merchants.title",
+        "insights.change.up %@", "insights.change.down %@", "insights.change.same", "insights.previous %@", "overview.empty.title", "overview.empty.description", "overview.empty.add",
     ]
 }

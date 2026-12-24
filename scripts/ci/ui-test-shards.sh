@@ -22,8 +22,9 @@ shard_table() {
   cat <<'TABLE'
 screenshots-light  ScreenshotTourLightUITests
 screenshots-dark   ScreenshotTourDarkUITests
-settings     CardSettingsUITests DataManagementUITests TabNavigationUITests ActivityUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests OverviewFilterUITests SigningExpiryUITests
+settings     CardSettingsUITests DataManagementUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests OverviewFilterUITests SigningExpiryUITests
 onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests ExpenseEditUITests EmptyCaptureWarningUITests
+tabs         TabNavigationUITests ActivityUITests InsightsTabUITests
 pending      PendingInboxUITests ExpenseFormUITests PickerRecoveryUITests InsightsUITests InsightsHistoryUITests
 TABLE
 }

@@ -37,11 +37,7 @@ struct ShellView: View {
                 ActivityScreen(session: session, dependencies: dependencies, filter: filter)
             }
             Tab("Insights", systemImage: "chart.pie", value: AppTab.insights) {
-                NavigationStack {
-                    ContentUnavailableView("Insights", systemImage: "chart.pie")
-                        .navigationTitle("Insights")
-                        .accessibilityIdentifier("insights.placeholder")
-                }
+                InsightsScreen(session: session, dependencies: dependencies, filter: filter)
             }
             Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
                 SettingsPlaceholderView(session: session, dependencies: dependencies)

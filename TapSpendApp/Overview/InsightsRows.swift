@@ -7,6 +7,8 @@ struct InsightsRow: Identifiable, Equatable {
     enum Icon: Equatable {
         case category(symbolName: String, colorToken: String)
         case card(colorToken: String)
+        /// A merchant: a shop symbol on the neutral color.
+        case merchant
     }
 
     /// Unique within its breakdown: a category's built-in key or id, `uncategorized`, a card's id or `unknown`.
@@ -23,6 +25,23 @@ struct InsightsRow: Identifiable, Equatable {
     let accessibilityLabel: String
 }
 
+/// The Insights tab's extra lines for one currency: the average per day, the change from the preceding
+/// period and the top merchants (requirements 27.14 to 27.16). Already written as text.
+struct InsightsExtrasText: Equatable {
+    /// The average spending per started day, such as "€4.20".
+    let averageText: String
+    /// "Average per day, €4.20" for VoiceOver.
+    let averageAccessibilityLabel: String
+    /// The preceding period's total, such as "€80.00".
+    let previousText: String
+    /// One sentence: "€12.00 more than the previous period", "€5.00 less than ..." or "Same as ...".
+    let changeText: String
+    /// The whole change line for VoiceOver.
+    let changeAccessibilityLabel: String
+    /// Up to five merchants by total, in order.
+    let merchantRows: [InsightsRow]
+}
+
 /// Everything the Overview shows for one currency. Sections of different currencies are never combined.
 struct InsightsSection: Identifiable, Equatable {
     let currency: CurrencyCode
@@ -34,6 +53,7 @@ struct InsightsSection: Identifiable, Equatable {
     let cardRows: [InsightsRow]
     /// The currency's spending over the period, one bar per day or month.
     let chart: InsightsChart
-
+    /// The Insights tab's extra lines. Nil where they are not shown (Home's old Overview).
+    var extras: InsightsExtrasText?
     var id: String { currency.rawValue }
 }

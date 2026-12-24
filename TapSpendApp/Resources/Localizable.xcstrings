@@ -2810,6 +2810,18 @@
         }
       }
     },
+    "insights.average.title": {
+      "comment": "Label of the average spending per day",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average per day"
+          }
+        }
+      }
+    },
     "insights.byCard.title": {
       "comment": "Heading of the card breakdown",
       "extractionState": "manual",
@@ -2866,6 +2878,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unknown category"
+          }
+        }
+      }
+    },
+    "insights.change.down %@": {
+      "comment": "Change from the preceding period when spending fell; %@ is the amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ less than the previous period"
+          }
+        }
+      }
+    },
+    "insights.change.same": {
+      "comment": "Change from the preceding period when nothing changed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same as the previous period"
+          }
+        }
+      }
+    },
+    "insights.change.up %@": {
+      "comment": "Change from the preceding period when spending rose; %@ is the amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ more than the previous period"
           }
         }
       }
@@ -2966,6 +3014,30 @@
         }
       }
     },
+    "insights.merchants.title": {
+      "comment": "Title of the top merchants list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top merchants"
+          }
+        }
+      }
+    },
+    "insights.previous %@": {
+      "comment": "The preceding period's total; %@ is the amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous period: %@"
+          }
+        }
+      }
+    },
     "insights.share.spoken %@": {
       "comment": "Spoken share of a currency total; %@ is the number, such as 33.3",
       "extractionState": "manual",
@@ -2974,6 +3046,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ percent"
+          }
+        }
+      }
+    },
+    "insights.title": {
+      "comment": "Title of the Insights tab",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insights"
           }
         }
       }
