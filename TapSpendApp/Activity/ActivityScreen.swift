@@ -37,7 +37,8 @@ struct ActivityScreen: View {
                         .accessibilityIdentifier("activity.add")
                 }
             }
-            .searchable(text: searchBinding, prompt: Text("activity.search.prompt"))
+            // Always shown under the title, so the search is visible without pulling the list down.
+            .searchable(text: searchBinding, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("activity.search.prompt"))
             .navigationDestination(isPresented: $isInboxPresented) {
                 PendingInboxScreen(model: pending) { route in Task { await session.router.open(route) } }
             }
