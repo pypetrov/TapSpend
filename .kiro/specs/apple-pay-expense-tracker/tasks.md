@@ -448,7 +448,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Show the reminders, the empty-capture warning, the reinstall reminder and the pending banner, then This month versus Last month, the top 3 categories and the 5 recent payments with "See all". Add the "+" action.
     - _Requirements: 11.1, 19.6, 27.3, 27.4, 27.5, 27.6, 27.18, 27.20_
 
-  - [ ] 15.7 Build the Activity tab with a native sectioned List
+  - [x] 15.7 Build the Activity tab with a native sectioned List
     Use a `List` with a day `Section` per day and one cell per payment, with no material. Add `.searchable` merchant search, swipe Change category and Delete, the Pending Inbox link, editor and picker routes, and identity-diffed live updates.
     - _Requirements: 14.9, 14.10, 14.12, 25.2, 27.8, 27.9, 27.10, 27.11, 27.12, 27.20, 29.1, 29.2, 29.3, 29.5, 29.6_
 
