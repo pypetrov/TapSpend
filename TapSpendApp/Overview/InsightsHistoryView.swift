@@ -41,7 +41,7 @@ private struct HistoryDayView: View {
     }
 }
 /// One expense: amount and time, merchant, category and card. A single accessibility element.
-private struct HistoryRowView: View {
+struct HistoryRowView: View {
     let row: HistoryRow
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {

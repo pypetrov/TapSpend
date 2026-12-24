@@ -6,6 +6,15 @@ struct ShellView: View {
     let session: AppSession
     let dependencies: AppDependencies
     @State private var fixtureReport = PickerFixture.Report()
+    /// The period, card and category filters shared by Activity and Insights (requirement 28.1).
+    @State private var filter: OverviewFilterModel
+
+    init(session: AppSession, dependencies: AppDependencies) {
+        self.session = session
+        self.dependencies = dependencies
+        _filter = State(initialValue: OverviewFilterModel(
+            store: CatalogFilterOptions(dependencies: dependencies), newRangeDates: UITestLaunch.newCustomRangeDates))
+    }
 
     var body: some View {
         @Bindable var router = session.router
@@ -25,11 +34,7 @@ struct ShellView: View {
                 }
             }
             Tab("Activity", systemImage: "list.bullet", value: AppTab.activity) {
-                NavigationStack {
-                    ContentUnavailableView("Activity", systemImage: "list.bullet")
-                        .navigationTitle("Activity")
-                        .accessibilityIdentifier("activity.placeholder")
-                }
+                ActivityScreen(session: session, dependencies: dependencies, filter: filter)
             }
             Tab("Insights", systemImage: "chart.pie", value: AppTab.insights) {
                 NavigationStack {
@@ -42,6 +47,10 @@ struct ShellView: View {
                 SettingsPlaceholderView(session: session, dependencies: dependencies)
             }
         }
+        // The shared filters follow the store, the clock and time away, whichever tab shows them.
+        .task { await filter.observe() }
+        .task { await filter.followClock(notificationSignals(named: UIApplication.significantTimeChangeNotification)) }
+        .task(id: session.activationCount) { filter.refreshPeriod() }
         .safeAreaInset(edge: .bottom, spacing: 0) { UndoBanner(center: session.undo) }
         .sheet(item: $router.sheetRoute) { route in
             destination(for: route)

@@ -14,6 +14,114 @@
       }
     },
     "TapSpend": {},
+    "activity.action.changeCategory": {
+      "comment": "Swipe action that changes a payment's category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change category"
+          }
+        }
+      }
+    },
+    "activity.action.delete": {
+      "comment": "Swipe action that deletes a payment",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "activity.add": {
+      "comment": "Toolbar button of the Activity tab that opens the expense form",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add expense"
+          }
+        }
+      }
+    },
+    "activity.changeCategory.title": {
+      "comment": "Title of the category choice sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change category"
+          }
+        }
+      }
+    },
+    "activity.empty.description": {
+      "comment": "Explains an empty Activity list",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing matches these filters. Pay with Apple Pay or add an expense."
+          }
+        }
+      }
+    },
+    "activity.empty.title": {
+      "comment": "Shown when the filters match no payment",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payments"
+          }
+        }
+      }
+    },
+    "activity.ok": {
+      "comment": "Dismisses the failure alert",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "activity.search.prompt": {
+      "comment": "Placeholder of the Activity search field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search merchants"
+          }
+        }
+      }
+    },
+    "activity.title": {
+      "comment": "Title of the Activity tab",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activity"
+          }
+        }
+      }
+    },
     "amount.issue.empty": {
       "comment": "Amount field error: nothing typed",
       "extractionState": "manual",

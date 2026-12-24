@@ -3,6 +3,8 @@ import SwiftUI
 /// opens the Pending Inbox. Home shows it only while at least one payment is pending.
 struct PendingBannerView: View {
     let count: Int
+    /// The accessibility identifier; the Activity tab uses its own.
+    var identifier = "overview.pending"
     let action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -24,6 +26,6 @@ struct PendingBannerView: View {
             .background(.tint.opacity(0.12), in: .rect(cornerRadius: 12))
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("overview.pending")
+        .accessibilityIdentifier(identifier)
     }
 }
