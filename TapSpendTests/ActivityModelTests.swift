@@ -161,7 +161,8 @@ struct ActivityModelTests {
             try await f.repository.archiveCategory(id: coffee.id)
             _ = try await pay(f, "Trigger a reload")
             #expect(await eventually { !model.activeCategories.contains { $0.id == coffee.id } && !model.activeCategories.isEmpty })
-            #expect(model.activeCategories.allSatisfy(\.isActive))
+            let allActive = model.activeCategories.allSatisfy { $0.isActive }
+            #expect(allActive)
         }
     }
 }
