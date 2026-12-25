@@ -46,9 +46,13 @@ enum DemoData {
                 UInt8(value >> 8 & 0xFF), UInt8(value & 0xFF))
     }
 
+    #endif
+
     /// Stores the requested demo data in one transaction. Failures go to the report the shell shows for UI tests.
+    /// Does nothing without the launch argument, and always in a Release build.
     @MainActor
     static func seedIfRequested(in dependencies: AppDependencies, report: PickerFixture.Report) async {
+        #if DEBUG
         guard let name = requestedName else { return }
         guard name == longHistoryName else {
             report.fail("Unknown demo data \(name)")
@@ -65,8 +69,8 @@ enum DemoData {
         } catch {
             report.fail("\(report.stage): \(error)")
         }
+        #endif
     }
-    #endif
 }
 
 #if DEBUG
