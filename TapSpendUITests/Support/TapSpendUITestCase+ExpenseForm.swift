@@ -14,7 +14,9 @@ extension TapSpendUITestCase {
     /// A short drag, not a swipe: a swipe can carry the row past the top, and a downward one pulls at the sheet.
     @MainActor
     func chooseExpenseCategory(_ key: String, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        let form = app.collectionViews.firstMatch
+        // Inside the form's own container, because a list behind the sheet (Activity) is a collection view too.
+        let scoped = element("expense.form", in: app).collectionViews.firstMatch
+        let form = scoped.exists ? scoped : app.collectionViews.firstMatch
         let start = form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         start.press(forDuration: 0.05, thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
         let row = app.buttons["expense.form.category.\(key)"]
