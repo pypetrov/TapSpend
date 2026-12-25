@@ -9,7 +9,8 @@ Keep this file current. Update it at the end of every task and whenever an open 
 **Last updated:** 2026-12-22 (end of the group 14 wave). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner's 2017 Intel MacBook Air cannot run Xcode 27, so moving to it was dropped. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
 
 ## State
-- `tasks.md` has 105 of 163 tasks done (group 14 complete; 15.1 to 15.5, 15.7 and 15.8 done). `main` is green on both workflows; last code commit is the Insights merchant identifier fix (ios run 51775269285 green). Earlier runs needed reruns for known flakes (onboarding shard "Failed to terminate", `ExpenseEditUITests` "form did not close").
+- `tasks.md` has 107 of 163 tasks done (group 14 complete; 15.1 to 15.9 done). `main` is green on both workflows; last code commit is task 15.9 (ios run 51790233756 green). Earlier runs needed reruns for known flakes (onboarding shard "Failed to terminate", `ExpenseEditUITests` "form did not close").
+- **Mutation check for 15.6 to 15.8:** eight app-code mutations were all caught (search not applied, delete not calling the store, change sign, average days, recent limit, top-categories limit, swapped comparison, recent sort). No survivors; the branch is deleted.
 - **Mutation check for 15.2 to 15.4:** eight ExpenseCore mutations were all caught (unnormalized search, all days counted, month period as week, oldest label, swapped comparison, limit plus one, tie order, custom range shifted one day). Two survived the first property tests (limit and tie-break), so I widened the merchant pool and added a tied-amounts test.
 - **Mutation check for group 14:** all six mutations were caught (period interval end, built-in restore, notification prefix filter, RESET case gating, card payments kept, category filter reset). No survivors; the branch is deleted.
 - **Done:**
@@ -18,6 +19,8 @@ Keep this file current. Update it at the end of every task and whenever an open 
   - Group 15 so far: 15.1 four tabs (Home, Activity, Insights, Settings) with `AppTab` and `.tab(_)` routes in `AppRouter`; 15.5 the `FilterRow` (renamed from `OverviewFilterBar`; sideways scroll at large text, 44-point capsules).
   - 15.7 Activity tab (`TapSpendApp/Activity/`): native sectioned `List`, `.searchable` (always shown), swipe Change category and Delete, Pending Inbox link, shared `FilterRow` model created in `ShellView`.
   - 15.8 Insights tab (`InsightsScreen`): totals, charts and breakdowns, average per day, change from the preceding period and top merchants. Home's old Overview still uses the same views without the extras.
+  - 15.6 Home tab (`TapSpendApp/Home/`): banners, This month versus Last month per currency, top 3 categories, 5 recent payments with See all, repository `recent(limit:)`. The old `OverviewView` is gone.
+  - 15.9 Settings tab grouped as Spending, Automation, Data and About (with the app version). Budgets, Merchant rules and App Lock join their groups in groups 17, 18 and 10.
   - Also in group 15: 15.2 `MerchantSearch`, `PeriodResolver.preceding` and `InsightsExtras` (comparisons, top categories, top merchants, average per day) in ExpenseCore, with Properties 27 and 28. Nothing uses them in the app yet.
   - Group 14:
     - `DataManaging` commands on `CoreDataRepository` (`+DataManagement.swift`) and `DestructiveActionCoordinator` (notifications, then badge). Reset keeps preferences.
@@ -31,11 +34,11 @@ Keep this file current. Update it at the end of every task and whenever an open 
 - **13.12 is still open** (needs the owner on the iPhone), see below.
 
 ## Continue here
-1. **Group 15, stage 2c.** Current state of the app: the **Home tab still shows the whole old Overview** (reminders, `FilterRow`, totals, charts and history together). Activity and Insights are done. The app is installable but Home is unfinished until 15.6 is done, so do not ask the owner to install before then. Do these in order, one push per task:
-   - 15.6 Home: reminders, the pending banner, This month versus Last month (fixed queries, ignores the filters), top 3 categories, 5 recent payments with "See all", and the "+" action. This may need a repository `recent(limit:)`. Use `InsightsExtras.comparisons` and `topCategories`.
-   - 15.9 Settings grouping and ownership map; 15.10 UI tests (move the Overview cases of superseded 9.5 here; `InsightsUITests` and `InsightsHistoryUITests` still test the old Overview on Home); 15.11 the `longHistory` fixture and scroll test; 15.12 the iPhone checkpoint.
-   - **Mutation check still owed for 15.7 and 15.8** (app code: one combined branch, unit tests only): for example search not applied, wrong day order, delete not calling the store, average days counted wrong, change sign swapped, merchants not limited to five.
-   - UI test helpers to know: `openTab("Settings", in: app)`, `revealFilterMenu` (scrolls the filter row sideways at large text), and the Home marker is `shell.add`. Result and count labels must be awaited with `waitForLabel`. `app.scrollViews.firstMatch` must stay the page scroll view, not the filter row. The Activity `List` is lazy: UI tests cannot count all rows, they scroll to specific ones. UI shard `tabs` holds `TabNavigationUITests`, `ActivityUITests` and `InsightsTabUITests`.
+1. **Group 15, stage 3.** All four tabs are real now, so the app can be installed and looked at (owner: install, then use Home, Activity, Insights and Settings). Remaining tasks:
+   - 15.10 UI tests: much of it exists (`TabNavigationUITests`, `HomeUITests`, `ActivityUITests`, `InsightsTabUITests`, `SettingsTabUITests`, and the old Overview cases now run on the Insights and Activity tabs). Still to add: filter menus and large-type scrolling on the Filter Row, scroll position after returning from the editor, and any 9.5 case not yet covered (boundary dates, grouping, multiple currencies, live updates).
+   - 15.11 the `-demoData longHistory` fixture (1,000 payments over 365 days) and the Activity drag test with the hitch metric.
+   - 15.12 the iPhone checkpoint: scroll Activity across many day sections.
+   - UI test helpers to know: `openTab("Settings", in: app)`, `revealFilterMenu` (scrolls the filter row sideways at large text), and the Home marker is `shell.add`. Result and count labels must be awaited with `waitForLabel`. `app.scrollViews.firstMatch` must stay the page scroll view, not the filter row. The Activity `List` is lazy: UI tests cannot count all rows, they scroll to specific ones. UI shard `tabs` holds the tab tests.
 2. **13.12 checkpoint** is still open: the library-shortcut empty-capture warning and the exact amount text Wallet sends (owner, whenever he can).
 3. Then the groups in the order they appear in `tasks.md`:
    - 16: spending pace

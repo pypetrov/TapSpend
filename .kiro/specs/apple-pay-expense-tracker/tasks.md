@@ -456,7 +456,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Move the per-currency totals, breakdowns and charts under the Filter Row, and add top merchants, average per day and the change from the preceding period.
     - _Requirements: 14.3, 14.4, 14.7, 14.8, 14.11, 27.13, 27.14, 27.15, 27.16_
 
-  - [ ] 15.9 Build the Settings tab and apply the ownership map
+  - [x] 15.9 Build the Settings tab and apply the ownership map
     Group the pages as in the design and show the last capture time and the expiry row. Make every non-owning screen read-only or a link, following the ownership map.
     - _Requirements: 5.5, 19.8, 26.1, 26.2, 26.4, 26.5, 27.17_
 
