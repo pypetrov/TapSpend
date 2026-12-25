@@ -460,7 +460,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Group the pages as in the design and show the last capture time and the expiry row. Make every non-owning screen read-only or a link, following the ownership map.
     - _Requirements: 5.5, 19.8, 26.1, 26.2, 26.4, 26.5, 27.17_
 
-  - [ ] 15.10 Add tab, Filter Row, Home, Activity and Insights UI tests
+  - [x] 15.10 Add tab, Filter Row, Home, Activity and Insights UI tests
     Cover tab order and launch, the shared filters, menus and large-type scrolling, search, swipes, scroll position and Home sections, plus every case of superseded 9.5 (filters, boundaries, grouping, currencies, charts, empty states, editing, live updates).
     - _Requirements: 13.9, 14.1, 14.2, 14.5, 14.6, 14.7, 14.8, 14.10, 14.11, 14.12, 14.13, 26.2, 27.1, 27.2, 27.9, 27.10, 28.3, 28.4, 28.5, 28.6, 29.5, 29.6_
 
