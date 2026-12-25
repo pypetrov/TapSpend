@@ -452,7 +452,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Use a `List` with a day `Section` per day and one cell per payment, with no material. Add `.searchable` merchant search, swipe Change category and Delete, the Pending Inbox link, editor and picker routes, and identity-diffed live updates.
     - _Requirements: 14.9, 14.10, 14.12, 25.2, 27.8, 27.9, 27.10, 27.11, 27.12, 27.20, 29.1, 29.2, 29.3, 29.5, 29.6_
 
-  - [ ] 15.8 Build the Insights tab from the existing sections
+  - [x] 15.8 Build the Insights tab from the existing sections
     Move the per-currency totals, breakdowns and charts under the Filter Row, and add top merchants, average per day and the change from the preceding period.
     - _Requirements: 14.3, 14.4, 14.7, 14.8, 14.11, 27.13, 27.14, 27.15, 27.16_
 
