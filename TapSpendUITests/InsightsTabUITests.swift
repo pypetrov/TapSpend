@@ -15,10 +15,10 @@ final class InsightsTabUITests: TapSpendUITestCase {
         XCTAssertTrue(average.label.contains("Average per day"), "The average reads \(average.label)")
         waitForLabel("insights.change.EUR", containing: ["€80.00 more than the previous period", "€0.00"], in: app)
         let scroll = app.scrollViews.firstMatch
-        let merchant = element("insights.merchant.insights-fixture", in: app)
+        let merchant = element("insights.merchant.EUR.insights-fixture", in: app)
         app.scrollToElement(merchant, in: scroll)
         XCTAssertTrue(merchant.label.contains("72.50") && merchant.label.contains("4 expenses"), "The merchant reads \(merchant.label)")
-        XCTAssertTrue(element("insights.merchant.insights-pending", in: app).exists, "The second merchant is missing")
+        XCTAssertTrue(element("insights.merchant.EUR.insights-pending", in: app).exists, "The second merchant is missing")
         XCTAssertFalse(
             app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'history.row.'")).firstMatch.exists,
             "The Insights tab lists payments")

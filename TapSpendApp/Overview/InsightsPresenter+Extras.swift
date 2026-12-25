@@ -32,7 +32,7 @@ extension InsightsPresenter {
         let amountText = formatter.string(for: Money(amount: row.total, currency: currency))
         let countText = Self.countText(row.count)
         return InsightsRow(
-            id: id, identifier: "insights.merchant.\(id)", title: row.label, icon: .merchant,
+            id: id, identifier: "insights.merchant.\(currency.rawValue).\(id)", title: row.label, icon: .merchant,
             amountText: amountText, shareText: nil, countText: countText,
             accessibilityLabel: Self.spoken([row.label, amountText, countText])
         )
