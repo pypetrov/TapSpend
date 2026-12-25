@@ -42,7 +42,8 @@ extension TapSpendUITestCase {
         app.scrollToElement(row, in: app.scrollViews.firstMatch, direction: .up, file: file, line: line)
         var swipes = 0
         while !(menu.exists && menu.isHittable) && swipes < 6 {
-            row.swipeLeft()
+            // A menu scrolled out on the left needs the row dragged right; one out on the right, left.
+            if menu.exists && menu.frame.minX < row.frame.minX { row.swipeRight() } else { row.swipeLeft() }
             swipes += 1
         }
     }
