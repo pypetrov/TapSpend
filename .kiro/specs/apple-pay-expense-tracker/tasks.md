@@ -444,7 +444,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Replace `OverviewFilterBar` with three capsule `Menu`s over one shared `OverviewFilterModel`: inline pickers with checkmarks, 44-point targets, a horizontal-scroll fallback, and the custom range sheet.
     - _Requirements: 13.9, 14.1, 14.13, 28.1, 28.2, 28.3, 28.4, 28.5, 28.6, 28.7_
 
-  - [ ] 15.6 Build the Home tab
+  - [x] 15.6 Build the Home tab
     Show the reminders, the empty-capture warning, the reinstall reminder and the pending banner, then This month versus Last month, the top 3 categories and the 5 recent payments with "See all". Add the "+" action.
     - _Requirements: 11.1, 19.6, 27.3, 27.4, 27.5, 27.6, 27.18, 27.20_
 
