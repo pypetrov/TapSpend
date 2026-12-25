@@ -11,6 +11,8 @@ protocol ExpenseRepository: Sendable {
     func query(_ query: ExpenseQuery) async throws -> [ExpenseSnapshot]
     /// Pending payments, oldest first (requirement 11.2).
     func pending() async throws -> [ExpenseSnapshot]
+    /// The newest payments by payment date, at most `limit` of them, for Home's recent list (requirement 27.6).
+    func recent(limit: Int) async throws -> [ExpenseSnapshot]
     func saveManual(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot
     func update(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot
     func assign(categoryID: UUID, to expenseID: UUID, at date: Date) async throws
@@ -21,6 +23,13 @@ protocol ExpenseRepository: Sendable {
     func discard(id: UUID) async throws -> ExpenseSnapshot
     /// Re-inserts a discarded payment with the same identifier and every original value.
     func restore(_ snapshot: ExpenseSnapshot) async throws
+}
+
+extension ExpenseRepository {
+    /// Reads everything and keeps the newest; the real repository overrides this with a limited fetch.
+    func recent(limit: Int) async throws -> [ExpenseSnapshot] {
+        Array(try await query(ExpenseQuery()).prefix(max(0, limit)))
+    }
 }
 
 final class CoreDataRepository: ExpenseRepository, @unchecked Sendable {
@@ -132,6 +141,19 @@ final class CoreDataRepository: ExpenseRepository, @unchecked Sendable {
             return try StoreFetch.all(Entity.expense, in: context, where: predicate,
                                       sortedBy: [NSSortDescriptor(key: "paymentDate", ascending: false)])
                 .compactMap(RecordMapping.expense(from:))
+        }
+    }
+
+    /// One fetch limited by the database, newest payment first, using the payment-date index.
+    func recent(limit: Int) async throws -> [ExpenseSnapshot] {
+        guard limit > 0 else { return [] }
+        return try await run { context in
+            let request = NSFetchRequest<NSManagedObject>(entityName: Entity.expense)
+            request.sortDescriptors = [
+                NSSortDescriptor(key: "paymentDate", ascending: false), NSSortDescriptor(key: "createdAt", ascending: false),
+            ]
+            request.fetchLimit = limit
+            return try context.fetch(request).compactMap(RecordMapping.expense(from:))
         }
     }
 

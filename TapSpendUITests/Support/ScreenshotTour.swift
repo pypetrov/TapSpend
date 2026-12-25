@@ -91,6 +91,11 @@ extension TapSpendUITestCase {
     @MainActor
     fileprivate func captureInsights(in configuration: ScreenshotConfiguration) {
         let app = launchInsights(extraArguments: configuration.launchArguments)
+        waitForLabel("home.summary.EUR", containing: ["80.00"], in: app)
+        captureScreen("home-summary", in: configuration)
+        app.scrollViews.firstMatch.swipeUp()
+        captureScreen("home-recent", in: configuration)
+        openTab("Insights", in: app)
         guard waitForPickerElement("insights.section.USD", in: app, "The insights did not appear") else { return }
         waitForLabel("insights.total.EUR", containing: ["80.00", "5 expenses"], in: app)
         captureScreen("insights", in: configuration)
@@ -109,10 +114,14 @@ extension TapSpendUITestCase {
         let scroll = app.scrollViews.firstMatch
         app.revealBelowNavigationBar(element("insights.chart.EUR", in: app), in: scroll)
         captureScreen("insights-chart", in: configuration)
-        // A row, not the day card: at accessibility sizes the card is taller than the screen and is never "hittable".
-        let firstRow = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'history.row.'")).firstMatch
-        app.scrollToElement(firstRow, in: scroll)
-        captureScreen("insights-history", in: configuration)
+        // The payment list is the Activity tab's: one screenshot of its top and one scrolled to the second day.
+        openTab("Activity", in: app)
+        XCTAssertTrue(element("activity.list", in: app).waitForExistence(timeout: 10), "The Activity list did not appear")
+        captureScreen("activity", in: configuration)
+        let transport = historyRow(containing: "Transport", in: app)
+        app.scrollToElement(transport, in: element("activity.list", in: app))
+        captureScreen("activity-second-day", in: configuration)
+        openTab("Insights", in: app)
         let category = overviewFilter("category", in: app)
         chooseFilterItem("Coffee", from: category, in: app)
         XCTAssertTrue(element("overview.empty", in: app).waitForExistence(timeout: 10), "The empty state did not show")
@@ -129,7 +138,9 @@ extension TapSpendUITestCase {
         let banner = app.buttons["overview.pending"]
         XCTAssertTrue(banner.waitForExistence(timeout: 10), "Home shows no pending banner")
         captureScreen("home-pending", in: configuration)
+        openTab("Activity", in: app)
         captureOverviewFilters(in: app, configuration)
+        openTab("Home", in: app)
         banner.tap()
         XCTAssertTrue(element("pending.list", in: app).waitForExistence(timeout: 10), "The Pending Inbox did not open")
         captureScreen("pending-inbox", in: configuration)
@@ -144,6 +155,7 @@ extension TapSpendUITestCase {
         for (name, selected, screen) in menus {
             let menu = app.descendants(matching: .any).matching(identifier: "overview.filter.\(name)").firstMatch
             XCTAssertTrue(menu.waitForExistence(timeout: 10), "The \(name) filter is not shown")
+            revealFilterMenu(menu, in: app)
             menu.tap()
             let item = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", selected)).firstMatch
             XCTAssertTrue(item.waitForExistence(timeout: 10), "The \(name) menu did not open")
@@ -151,6 +163,7 @@ extension TapSpendUITestCase {
             item.tap()
         }
         let period = app.descendants(matching: .any).matching(identifier: "overview.filter.period").firstMatch
+        revealFilterMenu(period, in: app)
         period.tap()
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Custom range")).firstMatch.tap()
         XCTAssertTrue(element("overview.filter.custom", in: app).waitForExistence(timeout: 10), "The custom range sheet did not open")

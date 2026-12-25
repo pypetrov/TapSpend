@@ -6,7 +6,7 @@ import XCTest
 final class InsightsUITests: TapSpendUITestCase {
     @MainActor
     func testEachCurrencyHasItsTotalAndBreakdowns() {
-        let app = launchInsights()
+        let app = launchInsightsTab()
         guard waitForPickerElement("insights.section.EUR", in: app, "The insights did not appear") else { return }
         XCTAssertTrue(element("insights.section.USD", in: app).waitForExistence(timeout: 10), "There is no USD section")
         // The seed stores its payments one by one, so each total is waited for. The payment without an amount is not counted.

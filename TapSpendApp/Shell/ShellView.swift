@@ -20,18 +20,7 @@ struct ShellView: View {
         @Bindable var router = session.router
         TabView(selection: $router.selectedTab) {
             Tab("Home", systemImage: "house", value: AppTab.home) {
-                NavigationStack {
-                    OverviewView(session: session, dependencies: dependencies)
-                        .navigationTitle("Overview")
-                        .toolbar {
-                            ToolbarItem(placement: .topBarTrailing) {
-                                Button("Add expense", systemImage: "plus") {
-                                    Task { await router.open(.addExpense) }
-                                }
-                                .accessibilityIdentifier("shell.add")
-                            }
-                        }
-                }
+                HomeScreen(session: session, dependencies: dependencies)
             }
             Tab("Activity", systemImage: "list.bullet", value: AppTab.activity) {
                 ActivityScreen(session: session, dependencies: dependencies, filter: filter)

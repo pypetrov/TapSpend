@@ -1,30 +1,29 @@
 import XCTest
-/// Requirements 14.8 to 14.10 and 14.12 on screen, over the `insights` seed (see `InsightsFixture`): the chart
-/// of each currency, the expenses grouped by day newest first, a tapped expense opening in the editor with
-/// the total following its change, and the empty state with its Add expense action.
+
+/// Requirements 14.8, 14.10 and 14.12 on screen, over the `insights` seed (see `InsightsFixture`): the chart of each
+/// currency on the Insights tab, a tapped payment on the Activity tab opening in the editor with the Insights total
+/// following its change, and the empty state with its Add expense action. The day grouping of the list is covered
+/// by `ActivityUITests`.
 final class InsightsHistoryUITests: TapSpendUITestCase {
     @MainActor
-    func testEachCurrencyHasAChartAndTheHistoryIsGroupedNewestDayFirst() {
-        let app = launchInsights()
+    func testEachCurrencyHasAChart() {
+        let app = launchInsightsTab()
         guard waitForPickerElement("insights.section.USD", in: app, "The insights did not appear") else { return }
         waitForLabel("insights.total.EUR", containing: ["80.00", "5 expenses"], in: app)
         XCTAssertTrue(element("insights.chart.EUR", in: app).exists, "There is no EUR chart")
         XCTAssertTrue(element("insights.chart.USD", in: app).exists, "There is no USD chart")
         XCTAssertFalse(element("overview.empty", in: app).exists, "The empty state shows with data")
-        // The seed dates one expense on another day of the month, so there are two day groups.
-        app.scrollToElement(historyRow(containing: "10.00", in: app), in: app.scrollViews.firstMatch)
-        let days = historyDayIdentifiers(in: app)
-        XCTAssertEqual(days.count, 2, "The history has the day groups \(days)")
-        XCTAssertEqual(days, days.sorted(by: >), "The days are not newest first: \(days)")
-        attachScreenshot(named: "insights-history")
+        attachScreenshot(named: "insights-charts")
     }
+
     @MainActor
-    func testOpeningAFiledExpenseEditsItAndTheTotalFollowsTheChange() {
+    func testOpeningAFiledPaymentEditsItAndTheInsightsTotalFollowsTheChange() {
         let app = launchInsights()
-        guard waitForPickerElement("insights.section.EUR", in: app, "The insights did not appear") else { return }
-        waitForLabel("insights.total.EUR", containing: ["80.00", "5 expenses"], in: app)
+        openTab("Activity", in: app)
+        let list = element("activity.list", in: app)
+        XCTAssertTrue(list.waitForExistence(timeout: 15), "The Activity list did not appear")
         let row = historyRow(containing: "30.00", in: app)
-        app.scrollToElement(row, in: app.scrollViews.firstMatch)
+        app.scrollToElement(row, in: list)
         row.tap()
         guard waitForPickerElement("expense.form", in: app, "The edit form did not open") else { return }
         let amount = app.textFields["expense.form.amount"]
@@ -34,11 +33,13 @@ final class InsightsHistoryUITests: TapSpendUITestCase {
         enterText("40", replacing: shown, into: amount)
         app.buttons["expense.form.save"].tap()
         waitForFormToClose(in: app)
+        openTab("Insights", in: app)
         waitForLabel("insights.total.EUR", containing: ["90.00", "5 expenses"], in: app)
     }
+
     @MainActor
     func testAFilterWithNoMatchShowsTheEmptyStateWhoseButtonOpensTheForm() {
-        let app = launchInsights()
+        let app = launchInsightsTab()
         guard waitForPickerElement("insights.section.EUR", in: app, "The insights did not appear") else { return }
         waitForLabel("insights.total.EUR", containing: ["80.00", "5 expenses"], in: app)
         // The seed stores no Coffee expense, and Coffee is near the top of the menu at any text size.

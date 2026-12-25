@@ -7,6 +7,14 @@ extension TapSpendUITestCase {
         launchApp(completedOnboardingSteps: 5, extraArguments: ["-tapspend.uiTest.seed", "insights"] + extraArguments)
     }
 
+    /// The same seed, with the Insights tab selected.
+    @MainActor
+    func launchInsightsTab(extraArguments: [String] = []) -> XCUIApplication {
+        let app = launchInsights(extraArguments: extraArguments)
+        openTab("Insights", in: app)
+        return app
+    }
+
     /// Waits until the element has every part in its label, and fails with what it says instead.
     @MainActor
     func waitForLabel(

@@ -17,6 +17,7 @@ struct NotifyingRepository: ExpenseRepository {
     func expense(id: UUID) async throws -> ExpenseSnapshot? { try await base.expense(id: id) }
     func query(_ query: ExpenseQuery) async throws -> [ExpenseSnapshot] { try await base.query(query) }
     func pending() async throws -> [ExpenseSnapshot] { try await base.pending() }
+    func recent(limit: Int) async throws -> [ExpenseSnapshot] { try await base.recent(limit: limit) }
 
     func saveManual(_ draft: ExpenseDraft, at date: Date) async throws -> ExpenseSnapshot {
         // A manual expense always has a category, so it is never pending.

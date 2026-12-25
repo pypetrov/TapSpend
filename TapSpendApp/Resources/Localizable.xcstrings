@@ -2810,6 +2810,138 @@
         }
       }
     },
+    "home.categories.title": {
+      "comment": "Title of the top categories list on Home",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top categories this month"
+          }
+        }
+      }
+    },
+    "home.change.down %@": {
+      "comment": "Change from last month when spending fell; %@ is the amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ less than last month"
+          }
+        }
+      }
+    },
+    "home.change.same": {
+      "comment": "Change from last month when nothing changed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same as last month"
+          }
+        }
+      }
+    },
+    "home.change.up %@": {
+      "comment": "Change from last month when spending rose; %@ is the amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ more than last month"
+          }
+        }
+      }
+    },
+    "home.empty.description": {
+      "comment": "Explains the empty Home",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay with Apple Pay and it appears here, or add an expense with the plus button."
+          }
+        }
+      }
+    },
+    "home.empty.title": {
+      "comment": "Title of Home before any payment",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payments yet"
+          }
+        }
+      }
+    },
+    "home.lastMonth %@": {
+      "comment": "Last month's total on Home; %@ is the amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last month: %@"
+          }
+        }
+      }
+    },
+    "home.recent.title": {
+      "comment": "Title of the recent payments list on Home",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent payments"
+          }
+        }
+      }
+    },
+    "home.seeAll": {
+      "comment": "Opens the Activity tab",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See all"
+          }
+        }
+      }
+    },
+    "home.thisMonth.title": {
+      "comment": "Label above this month's total on Home",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month"
+          }
+        }
+      }
+    },
+    "home.title": {
+      "comment": "Title of the Home tab",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        }
+      }
+    },
     "insights.average.title": {
       "comment": "Label of the average spending per day",
       "extractionState": "manual",

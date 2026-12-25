@@ -33,14 +33,15 @@ final class OverviewFilterUITests: TapSpendUITestCase {
         XCTAssertEqual(period.value as? String, "Last month", "Choosing a card changed the period")
     }
 
-    /// The Overview over the fixture's stored payments, with its picker closed.
+    /// The Insights tab over the fixture's stored payments, with its picker closed.
     @MainActor
     private func launchOverview() -> XCUIApplication {
         let app = launchPicker("severalPending", extraArguments: ["-tapspend.uiTest.customRange", "reversed"])
         guard waitForPickerElement("destination.categoryPicker", in: app) else { return app }
         app.buttons["picker.skip"].tap()
         waitForPickerToClose(in: app)
-        XCTAssertTrue(overviewFilter("period", in: app).waitForExistence(timeout: 10), "The Overview shows no filters")
+        openTab("Insights", in: app)
+        XCTAssertTrue(overviewFilter("period", in: app).waitForExistence(timeout: 10), "The Insights tab shows no filters")
         return app
     }
 

@@ -1,0 +1,188 @@
+import ExpenseCore
+import SwiftUI
+
+/// The Home tab: what needs attention first (the setup reminder or empty-capture warning, the reinstall
+/// reminder, the pending banner), then This month against Last month, the top categories and the newest
+/// payments (requirements 27.3 to 27.6). It is a short `ScrollView`; the full list is the Activity tab.
+struct HomeScreen: View {
+    let session: AppSession
+    let dependencies: AppDependencies
+    @State private var model: HomeModel
+    @State private var pending: PendingOverviewModel
+    /// The automation state behind the one banner about the automation (reminder or empty-capture warning).
+    @State private var automation: AutomationSetupModel
+    @State private var guide: AutomationGuideModel
+    @State private var isInboxPresented = false
+
+    init(session: AppSession, dependencies: AppDependencies) {
+        self.session = session
+        self.dependencies = dependencies
+        _model = State(initialValue: HomeModel(store: LiveHomeStore(dependencies: dependencies)))
+        _pending = State(initialValue: PendingOverviewModel(store: LivePendingStore(dependencies: dependencies)))
+        _automation = State(initialValue: AutomationSetupModel(preferences: dependencies.preferences))
+        _guide = State(initialValue: AutomationGuideModel(launcher: dependencies.shortcuts))
+    }
+
+    var body: some View {
+        NavigationStack {
+            // Scrolls from the top, so the reminder sits under the title and large text cannot push content over it.
+            ScrollView {
+                VStack(spacing: 16) {
+                    banners
+                    content
+                }
+                .padding()
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .navigationTitle("home.title")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Add expense", systemImage: "plus") { Task { await session.router.open(.addExpense) } }
+                        .accessibilityIdentifier("shell.add")
+                }
+            }
+            // A real container, so the reminder and pending identifiers inside are kept.
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("overview")
+            // The count follows the store itself, so a payment captured while Home is open shows at once.
+            .task { await pending.observe() }
+            // The figures follow the store, and start again when the app returns, so a new month is picked up.
+            .task(id: session.activationCount) { await model.observe() }
+            // A capture through the App Intent updates the automation banner at once.
+            .task { await automation.observe() }
+            // Pushed from a flag, not from the banner, so the Inbox stays open (showing its empty state)
+            // when the last payment is filed and the banner goes away.
+            .navigationDestination(isPresented: $isInboxPresented) {
+                PendingInboxScreen(model: pending) { route in Task { await session.router.open(route) } }
+            }
+            .sheet(isPresented: $automation.isGuidePresented) {
+                NavigationStack {
+                    AutomationGuideScreen(model: guide)
+                        .toolbar { Button("Close") { automation.isGuidePresented = false } }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var banners: some View {
+        switch automation.banner {
+        case .setupReminder: SetupReminderBanner(onOpen: automation.openGuide)
+        case .emptyCaptureWarning: EmptyCaptureWarningBanner(onFix: automation.openGuide)
+        case nil: EmptyView()
+        }
+        SigningExpiryBanner(model: session.signing)
+        if pending.count > 0 {
+            PendingBannerView(count: pending.count) { isInboxPresented = true }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if model.hasLoaded && model.summaries.isEmpty && model.recent.isEmpty {
+            ContentUnavailableView {
+                Label("home.empty.title", systemImage: "creditcard")
+            } description: {
+                Text("home.empty.description")
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("home.empty")
+        } else {
+            ForEach(model.summaries) { SummaryCard(summary: $0) }
+            if !model.recent.isEmpty { recentPayments }
+        }
+    }
+
+    /// The newest payments and the link to the whole list (requirement 27.6).
+    private var recentPayments: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("home.recent.title")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(model.recent) { row in
+                if row.id != model.recent.first?.id { Divider() }
+                Button { Task { await session.router.open(row.route) } } label: { HistoryRowView(row: row) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("home.recent.\(row.id.uuidString)")
+            }
+            Button("home.seeAll") { Task { await session.router.open(.tab(.activity)) } }
+                .font(.body.weight(.semibold))
+                .padding(.top, 4)
+                .accessibilityIdentifier("home.seeAll")
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.regularMaterial, in: .rect(cornerRadius: 16))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.recent")
+    }
+}
+
+/// One currency: this month's total, the change from last month and the top categories.
+private struct SummaryCard: View {
+    let summary: HomeSummary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: summary.currency.rawValue)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text("home.thisMonth.title")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text(verbatim: summary.thisMonthText)
+                    .font(.largeTitle.bold())
+                    .minimumScaleFactor(0.6)
+                Text(verbatim: summary.changeText)
+                Text(verbatim: String(localized: "home.lastMonth \(summary.lastMonthText)"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(summary.accessibilityLabel)
+            .accessibilityIdentifier("home.summary.\(summary.id)")
+            if !summary.categoryRows.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("home.categories.title")
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(summary.categoryRows) { row in
+                        HomeCategoryRow(row: row, identifier: "home.category.\(summary.id).\(row.id)")
+                    }
+                }
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.regularMaterial, in: .rect(cornerRadius: 16))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.section.\(summary.id)")
+    }
+}
+
+/// A top-category line: icon, name and amount, one accessibility element.
+private struct HomeCategoryRow: View {
+    let row: InsightsRow
+    let identifier: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            HStack(spacing: 12) {
+                if case .category(let symbolName, let colorToken) = row.icon {
+                    CategoryIconView(symbolName: symbolName, colorToken: colorToken)
+                }
+                Text(verbatim: row.title)
+            }
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+            Text(verbatim: row.amountText).font(.body.monospacedDigit())
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(row.accessibilityLabel)
+        .accessibilityIdentifier(identifier)
+    }
+}
