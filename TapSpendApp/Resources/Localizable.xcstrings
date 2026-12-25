@@ -4298,6 +4298,18 @@
         }
       }
     },
+    "settings.about.section": {
+      "comment": "Settings section for the signing expiry and the version",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        }
+      }
+    },
     "settings.data.section": {
       "comment": "Settings section title for data management",
       "extractionState": "manual",
@@ -4306,6 +4318,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Data"
+          }
+        }
+      }
+    },
+    "settings.spending.section": {
+      "comment": "Settings section for categories, quick categories, cards and currency",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spending"
+          }
+        }
+      }
+    },
+    "settings.version": {
+      "comment": "Label of the app version row in Settings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
           }
         }
       }

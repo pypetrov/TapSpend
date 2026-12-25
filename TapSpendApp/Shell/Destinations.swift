@@ -19,30 +19,32 @@ struct SettingsPlaceholderView: View {
     var body: some View {
         NavigationStack {
             List {
-                if let categories = dependencies.categories {
-                    NavigationLink("category.list.title") {
-                        CategoryListScreen(store: categories)
+                Section("settings.spending.section") {
+                    if let categories = dependencies.categories {
+                        NavigationLink("category.list.title") {
+                            CategoryListScreen(store: categories)
+                        }
+                        .accessibilityIdentifier("settings.categories")
                     }
-                    .accessibilityIdentifier("settings.categories")
-                }
-                if let quickSets = dependencies.quickSets {
-                    NavigationLink("quickSet.overview.title") {
-                        QuickSetOverviewScreen(store: quickSets)
+                    if let quickSets = dependencies.quickSets {
+                        NavigationLink("quickSet.overview.title") {
+                            QuickSetOverviewScreen(store: quickSets)
+                        }
+                        .accessibilityIdentifier("settings.quickCategories")
                     }
-                    .accessibilityIdentifier("settings.quickCategories")
-                }
-                if let cards = dependencies.cards {
-                    NavigationLink("card.list.title") {
-                        CardListScreen(
-                            store: cards, quickSets: dependencies.quickSets,
-                            coordinator: dependencies.destructive, onChange: { session.dataDidChange() })
+                    if let cards = dependencies.cards {
+                        NavigationLink("card.list.title") {
+                            CardListScreen(
+                                store: cards, quickSets: dependencies.quickSets,
+                                coordinator: dependencies.destructive, onChange: { session.dataDidChange() })
+                        }
+                        .accessibilityIdentifier("settings.cards")
                     }
-                    .accessibilityIdentifier("settings.cards")
+                    NavigationLink("currency.title") {
+                        CurrencySettingsScreen(preferences: dependencies.preferences)
+                    }
+                    .accessibilityIdentifier("settings.currency")
                 }
-                NavigationLink("currency.title") {
-                    CurrencySettingsScreen(preferences: dependencies.preferences)
-                }
-                .accessibilityIdentifier("settings.currency")
                 Section("automation.settings.section") {
                     NavigationLink("automation.guide.title") {
                         AutomationGuideScreen(model: guide)
@@ -60,7 +62,12 @@ struct SettingsPlaceholderView: View {
                         .accessibilityIdentifier("settings.data")
                     }
                 }
-                SigningInfoRow(model: session.signing)
+                Section("settings.about.section") {
+                    SigningInfoRow(model: session.signing)
+                    LabeledContent("settings.version", value: Self.versionText)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("settings.version")
+                }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -68,5 +75,13 @@ struct SettingsPlaceholderView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("destination.settings")
+    }
+
+    /// The app's version and build, such as "1.0 (12)".
+    private static var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(version) (\(build))"
     }
 }
