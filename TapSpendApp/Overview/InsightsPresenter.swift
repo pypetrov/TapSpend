@@ -48,12 +48,15 @@ struct InsightsPresenter {
         let id: String
         let title: String
         let icon: InsightsRow.Icon
+        let focus: ActivityFocus
         switch row.key {
         case .uncategorized:
             id = "uncategorized"
             title = String(localized: "insights.category.uncategorized")
             icon = .category(symbolName: "tray", colorToken: "gray")
+            focus = ActivityFocus(opensPendingInbox: true)
         case .category(let categoryID):
+            focus = ActivityFocus(category: .only(categoryID))
             let category = categories[categoryID]
             id = category?.builtInKey ?? categoryID.uuidString
             title = category?.name ?? String(localized: "insights.category.unknown")
@@ -65,7 +68,7 @@ struct InsightsPresenter {
             id: id, identifier: "insights.category.\(id)", title: title, icon: icon,
             amountText: amountText, shareText: shareText(row.share), countText: countText,
             accessibilityLabel: Self.spoken([title, amountText, spokenShareText(row.share), countText]),
-            plotValue: Self.plotValue(row.total)
+            plotValue: Self.plotValue(row.total), focus: focus
         )
     }
 
@@ -73,12 +76,14 @@ struct InsightsPresenter {
         let id: String
         let title: String
         let colorToken: String
+        var focus: ActivityFocus?
         switch row.key {
         case .unknown:
             id = "unknown"
             title = String(localized: "insights.card.unknown")
             colorToken = "gray"
         case .card(let cardID):
+            focus = ActivityFocus(card: .only(cardID))
             let card = cards[cardID]
             id = cardID.uuidString
             title = card?.displayName ?? String(localized: "insights.card.unknown")
@@ -89,7 +94,7 @@ struct InsightsPresenter {
         return InsightsRow(
             id: id, identifier: "insights.card.\(id)", title: title, icon: .card(colorToken: colorToken),
             amountText: amountText, shareText: nil, countText: countText,
-            accessibilityLabel: Self.spoken([title, amountText, countText])
+            accessibilityLabel: Self.spoken([title, amountText, countText]), focus: focus
         )
     }
 

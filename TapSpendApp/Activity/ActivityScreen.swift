@@ -13,6 +13,11 @@ struct ActivityScreen: View {
     @State private var isInboxPresented = false
     @State private var deleting: HistoryRow?
     @State private var changing: HistoryRow?
+    /// The router's drill-down count this screen has applied, so each drill-down is applied once (requirement 34).
+    @State private var appliedFocusCount = 0
+    /// Changes for every applied drill-down; the list scrolls to its top then (34.8).
+    @State private var scrollToTopCount = 0
+    private static let topID = "activity.top"
 
     init(session: AppSession, dependencies: AppDependencies, filter: OverviewFilterModel) {
         self.session = session
@@ -46,6 +51,8 @@ struct ActivityScreen: View {
             }
             .task { await pending.observe() }
             .task(id: filter.query) { await model.observe(query: filter.query) }
+            // `task`, not `onChange`: the tab's content is built the first time it is shown, which a drill-down can be.
+            .task(id: session.router.activityFocusCount) { applyFocus() }
             .sheet(item: $changing) { row in
                 CategoryChoiceSheet(categories: model.activeCategories) { category in
                     Task {
@@ -98,12 +105,19 @@ struct ActivityScreen: View {
     }
 
     private var list: some View {
+        ScrollViewReader { proxy in
+            sections
+                .onChange(of: scrollToTopCount) { proxy.scrollTo(Self.topID, anchor: .top) }
+        }
+    }
+    private var sections: some View {
         List {
+            // The first row carries the top id, so a drill-down can show the list from the top.
             if pending.count > 0 {
-                Section { pendingLink.listRowInsets(.init()).listRowBackground(Color.clear) }
+                Section { pendingLink.listRowInsets(.init()).listRowBackground(Color.clear).id(Self.topID) }
             }
             if model.chart != nil {
-                Section { ActivityChartRow(model: model) }
+                Section { ActivityChartRow(model: model).id(pending.count > 0 ? "activity.chart.row" : Self.topID) }
             }
             if model.days.isEmpty {
                 // Only with a selection: the chart and its chip must stay, so the selection can be cleared.
@@ -151,6 +165,21 @@ struct ActivityScreen: View {
         }
     }
 
+    /// Applies the router's newest drill-down: the filters to the shared Filter_State, the search and selection to the
+    /// list, then the Pending Inbox or the top of the list (requirements 34.1 to 34.9).
+    private func applyFocus() {
+        let count = session.router.activityFocusCount
+        guard count > appliedFocusCount, let focus = session.router.activityFocus else { return }
+        appliedFocusCount = count
+        filter.apply(focus)
+        model.focus(focus, query: filter.query)
+        if focus.opensPendingInbox {
+            isInboxPresented = true
+        } else {
+            isInboxPresented = false
+            scrollToTopCount += 1
+        }
+    }
     // MARK: - Bindings
 
     private var searchBinding: Binding<String> {

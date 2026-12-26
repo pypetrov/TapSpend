@@ -25,6 +25,9 @@ struct InsightsRow: Identifiable, Equatable {
     let accessibilityLabel: String
     /// The total as a `Double`, only to size the category's donut sector. Nil for card and merchant rows.
     var plotValue: Double? = nil
+    /// The payments behind the row on the Activity tab (requirement 34). Nil for the Unknown card, which the
+    /// Filter_State cannot express (34.4).
+    var focus: ActivityFocus? = nil
 }
 
 /// The Insights tab's extra lines for one currency: the average per day, the change from the preceding

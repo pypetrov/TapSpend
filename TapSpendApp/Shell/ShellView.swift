@@ -83,7 +83,7 @@ struct ShellView: View {
                 onDataChanged: { session.dataDidChange() }, onClose: { session.router.dismiss() },
                 onDiscarded: { session.offerUndoOfDiscard(of: $0, using: dependencies.repository) }
             )
-        case .overview, .tab:
+        case .overview, .tab, .activity:
             EmptyView()
         }
     }

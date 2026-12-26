@@ -3,8 +3,9 @@ import SwiftUI
 /// One currency: its total and expense count, then the category and card breakdowns.
 struct InsightsSectionView: View {
     let section: InsightsSection
-    /// Shows the payments of a donut sector's category. Nil until drill-down is wired (task 21.6).
-    var onShowCategoryPayments: ((InsightsRow) -> Void)?
+    /// Opens the payments behind a row, a sector or bars on the Activity tab (requirements 33.10 and 34). Nil makes
+    /// the section read-only.
+    var onFocus: ((ActivityFocus) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -25,12 +26,17 @@ struct InsightsSectionView: View {
             .accessibilityLabel(section.totalAccessibilityLabel)
             .accessibilityIdentifier("insights.total.\(section.id)")
             if let extras = section.extras { InsightsExtrasSummaryView(sectionID: section.id, extras: extras) }
-            BucketChartView(chart: section.chart)
-            CategoryDonutView(sectionID: section.id, rows: section.categoryRows, onShowPayments: onShowCategoryPayments)
-            InsightsBreakdownView(title: "insights.byCategory.title", rows: section.categoryRows)
-            InsightsBreakdownView(title: "insights.byCard.title", rows: section.cardRows)
+            // A tapped bar opens Activity with that bar selected, where a second tap extends it to a range (33.10).
+            BucketChartView(chart: section.chart, onSelect: onFocus.map { open -> (ChartSelection?) -> Void in
+                { selection in if let selection { open(ActivityFocus(selection: selection)) } }
+            })
+            CategoryDonutView(sectionID: section.id, rows: section.categoryRows, onShowPayments: onFocus.map { open -> (InsightsRow) -> Void in
+                { row in if let focus = row.focus { open(focus) } }
+            })
+            InsightsBreakdownView(title: "insights.byCategory.title", rows: section.categoryRows, onFocus: onFocus)
+            InsightsBreakdownView(title: "insights.byCard.title", rows: section.cardRows, onFocus: onFocus)
             if let extras = section.extras, !extras.merchantRows.isEmpty {
-                InsightsBreakdownView(title: "insights.merchants.title", rows: extras.merchantRows)
+                InsightsBreakdownView(title: "insights.merchants.title", rows: extras.merchantRows, onFocus: onFocus)
             }
         }
         .padding()
@@ -46,6 +52,7 @@ struct InsightsSectionView: View {
 private struct InsightsBreakdownView: View {
     let title: LocalizedStringKey
     let rows: [InsightsRow]
+    var onFocus: ((ActivityFocus) -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -56,7 +63,14 @@ private struct InsightsBreakdownView: View {
             ForEach(rows) { row in
                 // Stacked rows run together at accessibility text sizes, so a thin line separates them.
                 if typeSize.isAccessibilitySize, row.id != rows.first?.id { Divider() }
-                InsightsRowView(row: row)
+                // A row with payments to show opens them (requirement 34); the Unknown card has none to offer (34.4).
+                if let focus = row.focus, let onFocus {
+                    Button { onFocus(focus) } label: { InsightsRowView(row: row).contentShape(.rect) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(row.identifier)
+                } else {
+                    InsightsRowView(row: row)
+                }
             }
         }
     }

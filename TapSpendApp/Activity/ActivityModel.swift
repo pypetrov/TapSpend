@@ -38,6 +38,8 @@ final class ActivityModel {
     /// The currency the user picked from the chart's menu, until the filters change.
     @ObservationIgnored private var chosenCurrency: CurrencyCode?
     @ObservationIgnored private var chartSnapshot: InsightsSnapshot?
+    /// A drill-down's selection, waiting for the load of the query it was made for.
+    @ObservationIgnored private var pendingFocus: (query: InsightsQuery, selection: ChartSelection?)?
     @ObservationIgnored private let aggregator = InsightsAggregator()
     @ObservationIgnored private var loaded: [ExpenseSnapshot] = []
     @ObservationIgnored private var query: InsightsQuery?
@@ -67,6 +69,10 @@ final class ActivityModel {
             chartSelection = nil
             chosenCurrency = nil
         }
+        if let pending = pendingFocus, pending.query == query {
+            chartSelection = pending.selection
+            pendingFocus = nil
+        }
         loaded = expenses
         self.query = query
         presenter = InsightsPresenter(
@@ -80,6 +86,22 @@ final class ActivityModel {
         chartSnapshot = aggregator.aggregate(expenses: expenses, query: query, calendar: calendar)
         rebuildChart()
         rebuild()
+    }
+
+    /// Applies a drill-down's search and Chart_Selection, clearing what it does not set (requirement 34.8). `query`
+    /// is the Filter_State after the drill-down: when it differs from what is loaded, the selection waits for its load,
+    /// which would otherwise clear it as a filter change.
+    func focus(_ focus: ActivityFocus, query: InsightsQuery) {
+        searchText = focus.search ?? ""
+        if query == self.query {
+            pendingFocus = nil
+            chartSelection = focus.selection
+            rebuild()
+        } else {
+            pendingFocus = (query, focus.selection)
+            chartSelection = nil
+            rebuild()
+        }
     }
 
     /// Selects bars, or clears the selection with nil (requirements 33.5, 33.6 and 33.8).

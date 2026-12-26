@@ -166,6 +166,12 @@ final class OverviewFilterModel {
 
     /// Nil selects all categories.
     func selectCategory(_ id: UUID?) { query.categoryID = id }
+    /// Applies a drill-down's period, card and category (requirement 34); what it keeps stays as it is.
+    func apply(_ focus: ActivityFocus) {
+        if let period = focus.period { apply(period) }
+        query.cardID = focus.card.applied(to: query.cardID)
+        query.categoryID = focus.category.applied(to: query.categoryID)
+    }
 
     // MARK: - Options
 

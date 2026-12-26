@@ -34,7 +34,8 @@ extension InsightsPresenter {
         return InsightsRow(
             id: id, identifier: "insights.merchant.\(currency.rawValue).\(id)", title: row.label, icon: .merchant,
             amountText: amountText, shareText: nil, countText: countText,
-            accessibilityLabel: Self.spoken([row.label, amountText, countText])
+            accessibilityLabel: Self.spoken([row.label, amountText, countText]),
+            focus: ActivityFocus(search: row.label)
         )
     }
 }

@@ -88,7 +88,9 @@ struct HomeScreen: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("home.empty")
         } else {
-            ForEach(model.summaries) { SummaryCard(summary: $0) }
+            ForEach(model.summaries) { summary in
+                SummaryCard(summary: summary) { focus in Task { await session.router.open(.activity(focus)) } }
+            }
             if !model.recent.isEmpty { recentPayments }
         }
     }
@@ -121,34 +123,26 @@ struct HomeScreen: View {
 /// One currency: this month's total, the change from last month and the top categories.
 private struct SummaryCard: View {
     let summary: HomeSummary
+    /// Opens the payments behind the summary or a top category on the Activity tab (requirements 34.6 and 34.7).
+    let onFocus: (ActivityFocus) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: summary.currency.rawValue)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                Text("home.thisMonth.title")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Text(verbatim: summary.thisMonthText)
-                    .font(.largeTitle.bold())
-                    .minimumScaleFactor(0.6)
-                Text(verbatim: summary.changeText)
-                Text(verbatim: String(localized: "home.lastMonth \(summary.lastMonthText)"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(summary.accessibilityLabel)
-            .accessibilityIdentifier("home.summary.\(summary.id)")
+            Button { onFocus(.homeMonth()) } label: { totals }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.summary.\(summary.id)")
             if !summary.categoryRows.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("home.categories.title")
                         .font(.headline)
                         .accessibilityAddTraits(.isHeader)
                     ForEach(summary.categoryRows) { row in
-                        HomeCategoryRow(row: row, identifier: "home.category.\(summary.id).\(row.id)")
+                        let identifier = "home.category.\(summary.id).\(row.id)"
+                        Button { onFocus(row.focus?.onHome ?? .homeMonth()) } label: {
+                            HomeCategoryRow(row: row, identifier: identifier).contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(identifier)
                     }
                 }
             }
@@ -159,8 +153,30 @@ private struct SummaryCard: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.section.\(summary.id)")
     }
-}
 
+    /// This month's total, the change and last month's total, read as one element.
+    private var totals: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: summary.currency.rawValue)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text("home.thisMonth.title")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text(verbatim: summary.thisMonthText)
+                .font(.largeTitle.bold())
+                .minimumScaleFactor(0.6)
+            Text(verbatim: summary.changeText)
+            Text(verbatim: String(localized: "home.lastMonth \(summary.lastMonthText)"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(summary.accessibilityLabel)
+    }
+}
 /// A top-category line: icon, name and amount, one accessibility element.
 private struct HomeCategoryRow: View {
     let row: InsightsRow

@@ -14,6 +14,10 @@ final class AppRouter {
     private(set) var presented: AppRoute?
     /// The selected tab. The app opens on Home (requirement 27.2).
     var selectedTab: AppTab = .home
+    /// The latest drill-down for the Activity tab (requirement 34), and a counter that changes with every one, so
+    /// the same focus twice in a row is still applied again.
+    private(set) var activityFocus: ActivityFocus?
+    private(set) var activityFocusCount = 0
     /// A route received before the scene was ready (or before it could be checked).
     private(set) var bufferedRoute: AppRoute?
     private(set) var isSceneReady = false
@@ -82,6 +86,11 @@ final class AppRouter {
         case .tab(let tab):
             selectedTab = tab
             presented = nil
+        case .activity(let focus):
+            activityFocus = focus
+            activityFocusCount += 1
+            selectedTab = .activity
+            presented = nil
         default:
             presented = resolved
         }
@@ -93,7 +102,7 @@ final class AppRouter {
         case .categoryPicker(let id), .editExpense(let id):
             guard let expenseExists, await expenseExists(id) else { return .overview }
             return route
-        case .overview, .tab, .addExpense:
+        case .overview, .tab, .addExpense, .activity:
             return route
         }
     }

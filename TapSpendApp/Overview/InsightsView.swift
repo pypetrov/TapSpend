@@ -15,7 +15,7 @@ struct InsightsView: View {
         } else {
             VStack(spacing: 16) {
                 ForEach(model.sections) { section in
-                    InsightsSectionView(section: section)
+                    InsightsSectionView(section: section) { onOpen(.activity($0)) }
                 }
                 if showsHistory { InsightsHistoryView(days: model.days, onSelect: onOpen) }
             }

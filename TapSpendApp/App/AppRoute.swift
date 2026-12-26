@@ -18,6 +18,8 @@ enum AppRoute: Hashable, Sendable {
     case editExpense(UUID)
     /// The one-tap category picker for a captured payment (requirement 9).
     case categoryPicker(UUID)
+    /// The Activity tab narrowed to the payments behind a figure (requirement 34).
+    case activity(ActivityFocus)
 
     /// How the destination is shown on top of the Overview.
     enum Presentation: Equatable, Sendable {
@@ -29,7 +31,7 @@ enum AppRoute: Hashable, Sendable {
 
     var presentation: Presentation {
         switch self {
-        case .overview, .tab: return .root
+        case .overview, .tab, .activity: return .root
         case .addExpense, .editExpense: return .sheet
         case .categoryPicker: return .fullScreen
         }
