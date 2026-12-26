@@ -10,7 +10,9 @@ struct ActivityScreen: View {
     let filter: OverviewFilterModel
     @State private var model: ActivityModel
     @State private var pending: PendingOverviewModel
-    @State private var isInboxPresented = false
+    /// The pages pushed over the list. A path, not an `isPresented` flag: a drill-down must pop the Pending Inbox while
+    /// it switches tabs, and setting the flag to false then did not pop it on iOS 26 (CI run 52011852855).
+    @State private var path: [ActivityPage] = []
     @State private var deleting: HistoryRow?
     @State private var changing: HistoryRow?
     /// The router's drill-down count this screen has applied, so each drill-down is applied once (requirement 34).
@@ -30,7 +32,7 @@ struct ActivityScreen: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             VStack(spacing: 0) {
                 FilterRow(model: filter)
                     .padding(.horizontal)
@@ -46,7 +48,7 @@ struct ActivityScreen: View {
             }
             // Always shown under the title, so the search is visible without pulling the list down.
             .searchable(text: searchBinding, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("activity.search.prompt"))
-            .navigationDestination(isPresented: $isInboxPresented) {
+            .navigationDestination(for: ActivityPage.self) { _ in
                 PendingInboxScreen(model: pending) { route in Task { await session.router.open(route) } }
             }
             .task { await pending.observe() }
@@ -160,7 +162,7 @@ struct ActivityScreen: View {
     @ViewBuilder
     private var pendingLink: some View {
         if pending.count > 0 {
-            PendingBannerView(count: pending.count, identifier: "activity.pending") { isInboxPresented = true }
+            PendingBannerView(count: pending.count, identifier: "activity.pending") { path = [.pendingInbox] }
                 .padding(.horizontal)
         }
     }
@@ -173,12 +175,8 @@ struct ActivityScreen: View {
         appliedFocusCount = count
         filter.apply(focus)
         model.focus(focus, query: filter.query)
-        if focus.opensPendingInbox {
-            isInboxPresented = true
-        } else {
-            isInboxPresented = false
-            scrollToTopCount += 1
-        }
+        path = focus.opensPendingInbox ? [.pendingInbox] : []
+        if !focus.opensPendingInbox { scrollToTopCount += 1 }
     }
     // MARK: - Bindings
 
@@ -227,4 +225,9 @@ private struct CategoryChoiceSheet: View {
         }
         .presentationDetents([.medium, .large])
     }
+}
+
+/// A page pushed over the Activity list.
+enum ActivityPage: Hashable {
+    case pendingInbox
 }
