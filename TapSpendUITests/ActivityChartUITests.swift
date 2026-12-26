@@ -51,7 +51,8 @@ final class ActivityChartUITests: TapSpendUITestCase {
         // A vertical swipe that starts on the chart scrolls the list, not the chart.
         let top = plot.frame.minY
         plot.swipeUp()
-        XCTAssertLessThan(plot.frame.minY, top - 20, "A vertical swipe on the chart did not scroll the list")
+        // The lazy list may drop the chart row once it is off screen, which also shows the list scrolled.
+        XCTAssertTrue(!plot.exists || plot.frame.minY < top - 20, "A vertical swipe on the chart did not scroll the list")
     }
 
     /// The point of the bar `back` bars before the last one shown, in the plot's own coordinates.
