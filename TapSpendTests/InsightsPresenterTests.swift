@@ -86,6 +86,12 @@ struct InsightsPresenterTests {
         #expect(section.cardRows.allSatisfy { $0.shareText == nil })
     }
 
+    @Test func categoryRowsCarryTheDonutSizeAndCardRowsDoNot() throws {
+        let presenter = InsightsPresenter(locale: Self.locale, categories: [groceries.id: groceries], cards: [revolut.id: revolut])
+        let result = try #require(sections([expense("12.50", category: groceries.id, card: revolut.id), expense("7.25")], presenter: presenter).first)
+        #expect(result.categoryRows.map(\.plotValue) == [12.5, 7.25])
+        #expect(result.cardRows.allSatisfy { $0.plotValue == nil })
+    }
     @Test func totalsAreExactDecimals() throws {
         let presenter = InsightsPresenter(locale: Self.locale)
         // 0.10 + 0.20 is not 0.30 in binary floating point.

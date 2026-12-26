@@ -64,7 +64,8 @@ struct InsightsPresenter {
         return InsightsRow(
             id: id, identifier: "insights.category.\(id)", title: title, icon: icon,
             amountText: amountText, shareText: shareText(row.share), countText: countText,
-            accessibilityLabel: Self.spoken([title, amountText, spokenShareText(row.share), countText])
+            accessibilityLabel: Self.spoken([title, amountText, spokenShareText(row.share), countText]),
+            plotValue: Self.plotValue(row.total)
         )
     }
 

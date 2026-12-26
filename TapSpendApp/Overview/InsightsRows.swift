@@ -23,6 +23,8 @@ struct InsightsRow: Identifiable, Equatable {
     let countText: String
     /// The whole row for VoiceOver, such as "Groceries, €42.50, 35 percent, 4 expenses".
     let accessibilityLabel: String
+    /// The total as a `Double`, only to size the category's donut sector. Nil for card and merchant rows.
+    var plotValue: Double? = nil
 }
 
 /// The Insights tab's extra lines for one currency: the average per day, the change from the preceding

@@ -3,6 +3,8 @@ import SwiftUI
 /// One currency: its total and expense count, then the category and card breakdowns.
 struct InsightsSectionView: View {
     let section: InsightsSection
+    /// Shows the payments of a donut sector's category. Nil until drill-down is wired (task 21.6).
+    var onShowCategoryPayments: ((InsightsRow) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -24,6 +26,7 @@ struct InsightsSectionView: View {
             .accessibilityIdentifier("insights.total.\(section.id)")
             if let extras = section.extras { InsightsExtrasSummaryView(sectionID: section.id, extras: extras) }
             BucketChartView(chart: section.chart)
+            CategoryDonutView(sectionID: section.id, rows: section.categoryRows, onShowPayments: onShowCategoryPayments)
             InsightsBreakdownView(title: "insights.byCategory.title", rows: section.categoryRows)
             InsightsBreakdownView(title: "insights.byCard.title", rows: section.cardRows)
             if let extras = section.extras, !extras.merchantRows.isEmpty {

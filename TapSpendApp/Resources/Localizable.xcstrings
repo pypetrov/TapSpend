@@ -3230,6 +3230,30 @@
         }
       }
     },
+    "insights.donut.action.next": {
+      "comment": "VoiceOver action of the category donut: select the next sector",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select next category"
+          }
+        }
+      }
+    },
+    "insights.donut.axis.amount": {
+      "comment": "Name of the donut chart's value, for VoiceOver's audio graph",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount"
+          }
+        }
+      }
+    },
     "insights.history.title": {
       "comment": "Heading of the Overview list of expenses grouped by day",
       "extractionState": "manual",

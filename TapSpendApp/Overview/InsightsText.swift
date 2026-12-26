@@ -13,5 +13,6 @@ enum InsightsText {
         "chart.action.show", "chart.action.extend", "chart.action.clear",
         "activity.chart.currency", "activity.chart.clear", "activity.chart.hint",
         "activity.chart.selection.empty", "activity.chart.selection.noMatches",
+        "insights.donut.axis.amount", "insights.donut.action.next",
     ]
 }
