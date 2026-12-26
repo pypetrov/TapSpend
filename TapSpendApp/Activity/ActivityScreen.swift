@@ -53,8 +53,6 @@ struct ActivityScreen: View {
             }
             .task { await pending.observe() }
             .task(id: filter.query) { await model.observe(query: filter.query) }
-            // `task`, not `onChange`: the tab's content is built the first time it is shown, which a drill-down can be.
-            .task(id: session.router.activityFocusCount) { applyFocus() }
             .sheet(item: $changing) { row in
                 CategoryChoiceSheet(categories: model.activeCategories) { category in
                     Task {
@@ -78,6 +76,9 @@ struct ActivityScreen: View {
                 Button("activity.ok") { model.dismissFailure() }
             }
         }
+        // `task`, not `onChange`: the tab's content is built the first time it is shown, which a drill-down can be.
+        // On the stack, not its root page: the root is hidden under a pushed Pending Inbox and was not updated there.
+        .task(id: session.router.activityFocusCount) { applyFocus() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("activity")
     }
