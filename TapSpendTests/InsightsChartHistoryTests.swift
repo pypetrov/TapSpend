@@ -56,6 +56,17 @@ struct InsightsChartHistoryTests {
         #expect(chart.peakText == "Highest €30.10, January 15")
         #expect(chart.accessibilityLabel == "Daily spending, EUR, Highest €30.10, January 15")
     }
+    @Test func aScrollingChartStartsAtTheBarHoldingNowOrTheLastBarOfAnotherPeriod() throws {
+        let chart = try #require(presenter.sections(for: snapshot([expense("1.00")])).first).chart
+        let first = try #require(chart.points.first).start
+        #expect(chart.focusIndex(now: Self.day) == 14)
+        #expect(chart.focusIndex(now: first) == 0)
+        // After the period (a past period) and before it (one that has not started): the last bar.
+        #expect(chart.focusIndex(now: first.addingTimeInterval(40 * 86_400)) == 30)
+        #expect(chart.focusIndex(now: first.addingTimeInterval(-86_400)) == 30)
+        let empty = InsightsChart(currency: .eur, granularity: .day, titleText: "", points: [], peakText: nil, accessibilityLabel: "")
+        #expect(empty.focusIndex(now: Self.day) == nil)
+    }
     @Test func aLongerPeriodGetsOneMonthlyBarPerMonth() throws {
         let threeMonths = DateInterval(start: Self.january.start, end: Self.january.start.addingTimeInterval(90 * 86_400))
         let february = Self.day.addingTimeInterval(31 * 86_400)

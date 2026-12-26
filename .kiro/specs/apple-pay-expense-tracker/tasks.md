@@ -420,7 +420,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Run all suites in CI and resolve failures. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 25.8, 25.14, 25.15_
 
-- [ ] 15. Introduce tab navigation, the one-row Filter Row and smooth history
+- [x] 15. Introduce tab navigation, the one-row Filter Row and smooth history
   Replace the single Overview with Home, Activity, Insights and Settings tabs that reuse the 9.1–9.4 pieces, and make history scrolling native and jump-free.
   - _Requirements: 26.1, 27.1, 28.1, 29.1_
 
@@ -468,7 +468,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Add a deterministic 1,000-payment, 365-day `-demoData longHistory` fixture. Drag the Activity list at a fixed velocity, assert monotonic tracked-row positions with no reverse or extra movement, and export the hitch-ratio metric as an artifact.
     - _Requirements: 26.8, 29.3, 29.4_
 
-  - [ ] 15.12 Checkpoint: validate navigation and smoothness in CI and on the iPhone
+  - [x] 15.12 Checkpoint: validate navigation and smoothness in CI and on the iPhone
     Run all suites in CI. On the iPhone with the long-history Debug fixture, scroll Activity across many day sections and confirm there are no jumps or visible hitches at 60/120 Hz. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 26.8, 26.9, 29.3, 29.4_
 

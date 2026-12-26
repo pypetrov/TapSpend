@@ -26,4 +26,11 @@ struct InsightsChart: Equatable {
     let accessibilityLabel: String
     /// The unit one bar spans, for the plot's x axis.
     var unit: Calendar.Component { granularity == .day ? .day : .month }
+    /// The bar a scrolling chart shows last: the one whose day or month holds `now`. A past period has no bar
+    /// that starts after `now`, so its last bar is chosen too, and so is a period that has not started.
+    /// Nil for a chart with no bars.
+    func focusIndex(now: Date) -> Int? {
+        guard !points.isEmpty else { return nil }
+        return points.lastIndex { $0.start <= now } ?? points.count - 1
+    }
 }

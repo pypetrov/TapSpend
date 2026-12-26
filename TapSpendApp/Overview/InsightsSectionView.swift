@@ -23,7 +23,7 @@ struct InsightsSectionView: View {
             .accessibilityLabel(section.totalAccessibilityLabel)
             .accessibilityIdentifier("insights.total.\(section.id)")
             if let extras = section.extras { InsightsExtrasSummaryView(sectionID: section.id, extras: extras) }
-            InsightsChartView(chart: section.chart)
+            BucketChartView(chart: section.chart)
             InsightsBreakdownView(title: "insights.byCategory.title", rows: section.categoryRows)
             InsightsBreakdownView(title: "insights.byCard.title", rows: section.cardRows)
             if let extras = section.extras, !extras.merchantRows.isEmpty {
