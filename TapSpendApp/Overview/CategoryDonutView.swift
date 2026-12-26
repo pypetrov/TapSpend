@@ -12,7 +12,6 @@ struct CategoryDonutView: View {
     /// Opens the payments of a category. Nil hides Show payments.
     var onShowPayments: ((InsightsRow) -> Void)?
     @State private var selectedID: String?
-    @State private var angle: Double?
     @ScaledMetric(relativeTo: .body) private var height: CGFloat = 200
 
     var body: some View {
@@ -30,10 +29,15 @@ struct CategoryDonutView: View {
                 .accessibilityLabel(Text(verbatim: row.accessibilityLabel))
             }
             .chartLegend(.hidden)
-            .chartAngleSelection(value: $angle)
-            // Taps only, as on the bar chart: the default selection gesture does not take a quick tap inside a scroll view.
-            .chartGesture { proxy in
-                SpatialTapGesture().onEnded { proxy.selectAngleValue(at: $0.location) }
+            // Taps only, as on the bar chart: Swift Charts' angle selection does not take a quick tap inside a scroll view.
+            .chartOverlay { _ in
+                GeometryReader { geometry in
+                    Color.clear.contentShape(.rect).onTapGesture { location in
+                        guard let value = Self.donutValue(at: location, in: geometry.size, total: total) else { return }
+                        let tapped = row(at: value)?.id
+                        selectedID = tapped == selectedID ? nil : tapped
+                    }
+                }
             }
             .chartBackground { proxy in
                 GeometryReader { geometry in
@@ -43,12 +47,6 @@ struct CategoryDonutView: View {
                 }
             }
             .frame(height: height)
-            .onChange(of: angle) { _, value in
-                guard let value else { return }
-                angle = nil
-                let tapped = row(at: value)?.id
-                selectedID = tapped == selectedID ? nil : tapped
-            }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("insights.donut.\(sectionID)")
             // Selecting without a gesture (requirement 33.13): step through the categories, or clear.
@@ -69,6 +67,7 @@ struct CategoryDonutView: View {
 
     /// The rows with spending: a zero-total category would be a sector of no size.
     private var plotted: [InsightsRow] { rows.filter { ($0.plotValue ?? 0) > 0 } }
+    private var total: Double { plotted.reduce(0) { $0 + ($1.plotValue ?? 0) } }
     private var selected: InsightsRow? { selectedID.flatMap { id in plotted.first { $0.id == id } } }
 
     /// The selected category's name, total and share, or nothing while no sector is selected.
@@ -88,6 +87,19 @@ struct CategoryDonutView: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("insights.donut.\(sectionID).centre")
         }
+    }
+
+    /// The value along the donut, from 0 at 12 o'clock clockwise to `total`, at a tap in a plot of `size`. Nil for a
+    /// tap in the hole or outside the ring. The donut is the largest circle centred in the plot.
+    nonisolated static func donutValue(at location: CGPoint, in size: CGSize, total: Double, innerRatio: Double = 0.62) -> Double? {
+        let radius = min(size.width, size.height) / 2
+        let dx = location.x - size.width / 2, dy = location.y - size.height / 2
+        let distance = (dx * dx + dy * dy).squareRoot()
+        guard total > 0, radius > 0, distance >= radius * innerRatio * 0.9, distance <= radius else { return nil }
+        // atan2(dx, -dy) is 0 at 12 o'clock and grows clockwise on screen, where y points down.
+        var angle = atan2(dx, -dy)
+        if angle < 0 { angle += 2 * .pi }
+        return angle / (2 * .pi) * total
     }
 
     /// The row whose sector holds `value`, counted along the plotted values in order.
