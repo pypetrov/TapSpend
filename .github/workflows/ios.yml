@@ -31,7 +31,10 @@ on:
         type: choice
         options: [all, unit]
         default: all
-
+      debugDeviceBuild:
+        description: "Also publish a Debug device build (tapspend-debug-unsigned-ipa) that accepts -demoData longHistory, for the smooth-scrolling check on the iPhone"
+        type: boolean
+        default: false
 permissions:
   contents: read
 
@@ -295,3 +298,34 @@ jobs:
             build/artifacts/build-info.txt
           if-no-files-found: error
           retention-days: 30
+      - name: Build the unsigned Debug device app (manual starts only)
+        if: ${{ inputs.debugDeviceBuild }}
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project TapSpend.xcodeproj \
+            -scheme TapSpend \
+            -configuration Debug \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedDeviceDebug \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" | tail -n 40
+      - name: Package the Debug TapSpend-unsigned.ipa
+        if: ${{ inputs.debugDeviceBuild }}
+        run: |
+          scripts/ci/package-ipa.sh \
+            build/DerivedDeviceDebug/Build/Products/Debug-iphoneos/TapSpend.app \
+            build/artifacts-debug
+      # actions/upload-artifact v7.0.2
+      - name: Upload the unsigned Debug device build
+        if: ${{ inputs.debugDeviceBuild }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tapspend-debug-unsigned-ipa
+          path: |
+            build/artifacts-debug/TapSpend-unsigned.ipa
+            build/artifacts-debug/TapSpend-unsigned.ipa.sha256
+            build/artifacts-debug/build-info.txt
+          if-no-files-found: error
+          retention-days: 7

@@ -15,8 +15,9 @@ With the iPhone connected over USB, unlocked and trusted, and xtool logged in (`
 scripts/install-on-iphone.sh                # latest CI build (needs the GitHub CLI)
 scripts/install-on-iphone.sh --ipa FILE     # local IPA with its FILE.sha256 beside it
 scripts/install-on-iphone.sh --dry-run      # run every check, install nothing
+scripts/install-on-iphone.sh --debug --run-id ID   # Debug build of a manual CI run (see below)
 ```
-
+The Debug build is for the smooth-scrolling check: start `ios.yml` by hand with "debugDeviceBuild" ticked, then install the run's `tapspend-debug-unsigned-ipa` with `--debug --run-id ID`. Launched with `-demoData longHistory` it stores 1,000 demo payments; without that argument it behaves like the normal build. Remove the demo payments afterwards with Settings > Data management. Release builds ignore the argument.
 The script never accepts an Apple ID or password as an argument. Its checks and tests: `scripts/tests/install-on-iphone.test.sh`.
 
 xtool is identified by the SHA-256 of its file, using the allow-list `XTOOL_ALLOWLIST` in the script (`--help` prints it). The script uses the first listed file present in `install-kit/`. The preferred file is `xtool-1.26.0-x86_64.AppImage`, the official 1.26.0 release (SHA-256 `1db531d3…0f26d`, checked against the release page). It contains upstream commit b0b9e66 (PR #539), which replaces the broken built-in anisette server with https://ani.sidestore.io. The self-built `xtool-1.25.1-b0b9e66-x86_64.AppImage` stays allow-listed as a fallback. The official 1.25.1 and 1.24.0 AppImages still use the old server. An `xtool` on PATH, or a file named by `TAPSPEND_XTOOL`, is accepted only if its checksum is allow-listed. Before installing, the script runs `xtool ds anisette` once with a 30-second timeout. If the anisette server is down, it stops with `error[anisette-unavailable]` before anything reaches your Apple ID; try again later. To use another server, set `XTL_OMNISETTE_URL`.

@@ -5,6 +5,8 @@
 #   scripts/install-on-iphone.sh                   download the latest CI build with gh
 #   scripts/install-on-iphone.sh --run-id 123      download the build of one CI run
 #   scripts/install-on-iphone.sh --ipa FILE        use a local IPA (FILE.sha256 must sit beside it)
+#   scripts/install-on-iphone.sh --debug --run-id 123   install the Debug build of a manual CI run that was started with
+#                                                  "debugDeviceBuild" (it accepts the -demoData launch argument)
 #   scripts/install-on-iphone.sh --dry-run         run every check, install nothing
 #
 # Before installing it verifies, in order: the IPA exists, its SHA-256 matches the
@@ -51,7 +53,7 @@ set -euo pipefail
 
 readonly ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 readonly MIN_IOS_MAJOR=26
-readonly ARTIFACT_NAME="tapspend-unsigned-ipa"
+ARTIFACT_NAME="tapspend-unsigned-ipa"
 readonly IPA_NAME="TapSpend-unsigned.ipa"
 readonly KIT_DIR="${TAPSPEND_XTOOL_KIT_DIR:-$ROOT/install-kit}"
 readonly ANISETTE_TIMEOUT="${TAPSPEND_ANISETTE_TIMEOUT:-30}"
@@ -114,6 +116,7 @@ message_text() { # key [args...]
     credential-argument) printf 'Arguments that look like Apple ID credentials are refused.\nNever type a password or Apple ID here. Run `<xtool> auth login` and enter them at xtool'"'"'s own prompt.' ;;
     unexpected-argument) printf 'Unexpected argument. Use --help to see the options.' ;;
     unknown-option) printf 'Unknown option: %s. Use --help to see the options.' "$1" ;;
+    debug-needs-run-id) printf '--debug installs the Debug build of one manual CI run, so it needs --run-id ID.\nStart ios.yml by hand with "debugDeviceBuild" ticked and pass that run'"'"'s id.' ;;
     conflicting-sources) printf 'Use either --ipa FILE or --run-id ID, not both.' ;;
     missing-value) printf 'Option %s needs a value.' "$1" ;;
     invalid-run-id) printf 'The run id must be a number.' ;;
@@ -141,7 +144,7 @@ message_text() { # key [args...]
 
 exit_code_for() {
   case "$1" in
-    credential-argument | unexpected-argument | unknown-option | conflicting-sources | missing-value | invalid-run-id) echo 64 ;;
+    credential-argument | unexpected-argument | unknown-option | conflicting-sources | missing-value | invalid-run-id | debug-needs-run-id) echo 64 ;;
     ipa-missing | checksum-missing) echo 66 ;;
     anisette-unavailable) echo 69 ;;
     *) echo 1 ;;
@@ -165,7 +168,7 @@ print_help() { # the header comment, then the allow-list it refers to
 IPA=""
 RUN_ID=""
 DRY_RUN=false
-
+DEBUG_BUILD=false
 looks_like_credential() {
   case "$1" in
     *@* | *[Pp]ass* | *[Pp]wd* | *[Ss]ecret* | *[Tt]oken* | *[Aa]pple*[Ii][Dd]* | *[Uu]ser* | *[Ee]mail* | *[Cc]redential* | *[Ll]ogin*) return 0 ;;
@@ -182,6 +185,7 @@ parse_args() {
     case "$1" in
       -h | --help) print_help; exit 0 ;;
       --dry-run) DRY_RUN=true ;;
+      --debug) DEBUG_BUILD=true ;;
       --ipa) option_value "$1" "${2:-}"; IPA="$2"; shift ;;
       --run-id) option_value "$1" "${2:-}"; RUN_ID="$2"; shift ;;
       -*) if looks_like_credential "$1"; then fail credential-argument; fi; fail unknown-option "${1%%=*}" ;;
@@ -190,6 +194,11 @@ parse_args() {
     shift
   done
   if [ -n "$IPA" ] && [ -n "$RUN_ID" ]; then fail conflicting-sources; fi
+  if [ "$DEBUG_BUILD" = true ]; then
+    # The Debug build exists only for manual runs, so "the latest run on main" would not have it.
+    [ -n "$RUN_ID" ] || fail debug-needs-run-id
+    ARTIFACT_NAME="tapspend-debug-unsigned-ipa"
+  fi
   if [ -n "$RUN_ID" ]; then
     case "$RUN_ID" in *[!0-9]*) fail invalid-run-id ;; esac
   fi

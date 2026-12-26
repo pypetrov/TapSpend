@@ -165,6 +165,9 @@ expect_success "GitHub mode downloads the latest run" "CI run 4242" --
 check "latest artifact is downloaded by name and installed" \
   eval 'grep -q -F "run download 4242 --name tapspend-unsigned-ipa" "$workdir/gh.log" && installed'
 expect_success "GitHub mode honours --run-id" "CI run 777" -- --run-id 777
+expect_success "--debug downloads the Debug artifact of the given run" "tapspend-debug-unsigned-ipa" -- --debug --run-id 888
+check "the Debug artifact is requested by name from that run" \
+  grep -q -F "run download 888 --name tapspend-debug-unsigned-ipa" "$workdir/gh.log"
 run_installer -- --dry-run --ipa "$ipa"
 check "dry run passes every check, including anisette, and installs nothing" \
   eval '[ "$status" -eq 0 ] && output_has "Dry run: not installing" && ! installed && [ "$(anisette_calls)" = 1 ]'
@@ -273,7 +276,7 @@ expect_failure "unknown option rejected" unknown-option 64 -- --frobnicate
 expect_failure "--ipa and --run-id conflict" conflicting-sources 64 -- --ipa "$ipa" --run-id 5
 expect_failure "--ipa needs a value" missing-value 64 -- --ipa
 expect_failure "non-numeric run id" invalid-run-id 64 -- --run-id abc
-
+expect_failure "--debug without a run id is refused" debug-needs-run-id 64 -- --debug
 # --- The real bundle ID reader (default probe) on a genuine zip with a binary plist ------------
 if command -v python3 >/dev/null 2>&1 && command -v unzip >/dev/null 2>&1; then
   make_real_ipa() { # dir bundle-id
