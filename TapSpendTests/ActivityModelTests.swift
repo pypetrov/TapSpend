@@ -80,6 +80,46 @@ struct ActivityModelTests {
         }
     }
 
+    @Test func selectingBarsNarrowsTheListAndTheSearchAppliesWithinTheSelection() async throws {
+        try await withModel { model, f in
+            let today = try await pay(f, "Lidl")
+            let yesterday = try await pay(f, "Billa", daysAgo: 1)
+            let older = try await pay(f, "Lidl", daysAgo: 3)
+            #expect(await eventually { model.matchingCount == 3 && model.chart != nil })
+            #expect(model.chart?.points.count == 10 && model.chartSelection == nil && model.selectionChip == nil)
+            // The period's bars run from five days before noon; today's is the sixth.
+            model.select(ChartSelection(bucket: 5))
+            #expect(model.days.flatMap(\.rows).map(\.id) == [today.id])
+            let chip = try #require(model.selectionChip).text
+            #expect(chip.contains("1 expense") && chip.contains("€5.00"), "\(chip)")
+            model.select(ChartSelection(from: 4, to: 5))
+            #expect(model.days.flatMap(\.rows).map(\.id) == [today.id, yesterday.id])
+            #expect(try #require(model.selectionChip).text.contains("2 expenses"))
+            model.updateSearch("lidl")
+            #expect(model.days.flatMap(\.rows).map(\.id) == [today.id])
+            model.select(nil)
+            #expect(model.days.flatMap(\.rows).map(\.id) == [today.id, older.id])
+            model.updateSearch("")
+            #expect(model.chartSelection == nil && model.selectionChip == nil && model.matchingCount == 3)
+            // A bar with no payments lists nothing, and the selection stays so it can be cleared.
+            model.select(ChartSelection(bucket: 0))
+            #expect(model.days.isEmpty && model.chartSelection != nil && model.periodCount == 3)
+        }
+    }
+    @Test func aNewFilterQueryClearsTheSelectionButAStoreChangeDoesNot() async throws {
+        try await withModel { model, f in
+            _ = try await pay(f, "Lidl")
+            #expect(await eventually { model.chart != nil })
+            model.select(ChartSelection(bucket: 5))
+            _ = try await pay(f, "Billa", daysAgo: 0.1)
+            #expect(await eventually { model.matchingCount == 2 })
+            #expect(model.chartSelection == ChartSelection(bucket: 5))
+            var narrower = Self.period
+            narrower.categoryID = f.builtIn("food").id
+            await model.reload(query: narrower)
+            #expect(model.chartSelection == nil && model.selectionChip == nil)
+        }
+    }
     @Test func aPaymentWithoutAMerchantMatchesOnlyAnEmptySearch() async throws {
         try await withModel { model, f in
             _ = try await pay(f, nil)

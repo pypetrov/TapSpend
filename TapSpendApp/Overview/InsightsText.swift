@@ -10,5 +10,8 @@ enum InsightsText {
         "insights.chart.axis.date", "insights.chart.axis.amount",
         "insights.history.title", "insights.title", "insights.average.title", "insights.merchants.title",
         "insights.change.up %@", "insights.change.down %@", "insights.change.same", "insights.previous %@", "overview.empty.title", "overview.empty.description", "overview.empty.add",
+        "chart.action.show", "chart.action.extend", "chart.action.clear",
+        "activity.chart.currency", "activity.chart.clear", "activity.chart.hint",
+        "activity.chart.selection.empty", "activity.chart.selection.noMatches",
     ]
 }

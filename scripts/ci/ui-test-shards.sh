@@ -25,7 +25,7 @@ screenshots-dark   ScreenshotTourDarkUITests
 settings     CardSettingsUITests DataManagementUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests OverviewFilterUITests SigningExpiryUITests
 onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests ExpenseEditUITests EmptyCaptureWarningUITests
 scroll       ActivityScrollUITests
-tabs         TabNavigationUITests FilterRowAndScrollUITests SettingsTabUITests HomeUITests ActivityUITests InsightsTabUITests
+tabs         TabNavigationUITests FilterRowAndScrollUITests SettingsTabUITests HomeUITests ActivityUITests InsightsTabUITests ActivityChartUITests
 pending      PendingInboxUITests ExpenseFormUITests PickerRecoveryUITests InsightsUITests InsightsHistoryUITests
 TABLE
 }

@@ -62,6 +62,66 @@
         }
       }
     },
+    "activity.chart.clear": {
+      "comment": "Button that clears the selected chart bars",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear selection"
+          }
+        }
+      }
+    },
+    "activity.chart.currency": {
+      "comment": "Name of the menu that chooses which currency the Activity chart plots",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency"
+          }
+        }
+      }
+    },
+    "activity.chart.hint": {
+      "comment": "Hint under the Activity chart while no bar is selected",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a bar, or hold and drag across bars, to list their payments"
+          }
+        }
+      }
+    },
+    "activity.chart.selection.empty": {
+      "comment": "Shown in the Activity list when the selected bars have no payments",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payments in the selected days"
+          }
+        }
+      }
+    },
+    "activity.chart.selection.noMatches": {
+      "comment": "Shown in the Activity list when the search finds nothing in the selected bars",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payment in the selected days matches the search"
+          }
+        }
+      }
+    },
     "activity.empty.description": {
       "comment": "Explains an empty Activity list",
       "extractionState": "manual",
@@ -2026,6 +2086,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wrench and screwdriver"
+          }
+        }
+      }
+    },
+    "chart.action.clear": {
+      "comment": "VoiceOver action of a chart: clear the selected bars",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear selection"
+          }
+        }
+      }
+    },
+    "chart.action.extend": {
+      "comment": "VoiceOver action of a chart: add the next bar to the selection",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extend selection to next"
+          }
+        }
+      }
+    },
+    "chart.action.show": {
+      "comment": "VoiceOver action of a chart: select the bar of today, or the last bar, and list its payments",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show payments"
           }
         }
       }

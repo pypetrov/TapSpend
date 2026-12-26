@@ -18,7 +18,9 @@ struct ActivityScreen: View {
         self.session = session
         self.dependencies = dependencies
         self.filter = filter
-        _model = State(initialValue: ActivityModel(store: LiveActivityStore(dependencies: dependencies), calendar: filter.calendar))
+        _model = State(initialValue: ActivityModel(
+            store: LiveActivityStore(dependencies: dependencies), calendar: filter.calendar,
+            defaultCurrency: dependencies.preferences.defaultCurrency))
         _pending = State(initialValue: PendingOverviewModel(store: LivePendingStore(dependencies: dependencies)))
     }
 
@@ -86,7 +88,7 @@ struct ActivityScreen: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("activity.empty")
             .overlay(alignment: .top) { pendingLink }
-        } else if model.days.isEmpty {
+        } else if model.days.isEmpty && model.chartSelection == nil {
             ContentUnavailableView.search(text: model.searchText)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("activity.noMatches")
@@ -99,6 +101,17 @@ struct ActivityScreen: View {
         List {
             if pending.count > 0 {
                 Section { pendingLink.listRowInsets(.init()).listRowBackground(Color.clear) }
+            }
+            if model.chart != nil {
+                Section { ActivityChartRow(model: model) }
+            }
+            if model.days.isEmpty {
+                // Only with a selection: the chart and its chip must stay, so the selection can be cleared.
+                Section {
+                    Text(model.isSearching ? LocalizedStringKey("activity.chart.selection.noMatches") : LocalizedStringKey("activity.chart.selection.empty"))
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("activity.chart.selection.empty")
+                }
             }
             ForEach(model.days) { day in
                 Section {
