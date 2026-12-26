@@ -18,7 +18,8 @@ final class DiscardUndoUITests: TapSpendUITestCase {
 
     @MainActor
     func testDiscardAsksThenDeletesAndUndoBringsThePaymentBack() {
-        let app = launchPicker("fourTiles")
+        // A slow runner can take longer than the real 5-second window between two steps.
+        let app = launchPicker("fourTiles", extraArguments: ["-tapspend.uiTest.undoSeconds", "120"])
         guard waitForPickerElement("destination.categoryPicker", in: app) else { return }
         let discard = app.buttons["picker.discard"]
         XCTAssertTrue(discard.waitForExistence(timeout: 10), "Discard is not shown")

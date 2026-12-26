@@ -22,7 +22,7 @@ struct SystemUndoClock: UndoClock {
 @Observable
 final class UndoCenter {
     /// How long an Undo stays available (requirement 10.13).
-    static let window: Duration = .seconds(5)
+    static var window: Duration { UITestLaunch.undoWindow ?? .seconds(5) }
 
     /// What is on offer. `message` tells the user what Undo would reverse.
     struct Offer: Identifiable {

@@ -27,6 +27,9 @@ enum UITestLaunch {
     /// details, so Home shows the empty-capture warning. The standard launch arguments force a first-install
     /// state (`-tapspend.lastAutomatedCapture ""`), which this one replaces; see `TapSpendUITestCase.launchApp`.
     static let lastCaptureKey = "tapspend.uiTest.lastCapture"
+    /// Pass `-tapspend.uiTest.undoSeconds <n>` to keep Undo on offer for n seconds. On a slow CI runner one UI
+    /// test step can take longer than the real 5-second window, and the Undo button vanished before it was tapped.
+    static let undoSecondsKey = "tapspend.uiTest.undoSeconds"
     // `-tapspend.uiTest.pickerFixture <scenario>` stores a pending payment after launch and opens its
     // category picker; the scenarios are in `PickerFixture`, which reads the argument.
 
@@ -59,6 +62,15 @@ enum UITestLaunch {
     static var signingProfile: (any ProvisioningProfileReading)? {
         #if DEBUG
         UserDefaults.standard.string(forKey: signingProfileKey).flatMap { SyntheticProvisioningProfile(argument: $0) }
+        #else
+        nil
+        #endif
+    }
+    /// The Undo window the UI test asked for, or nil for the real one. Always nil outside Debug builds.
+    static var undoWindow: Duration? {
+        #if DEBUG
+        UserDefaults.standard.object(forKey: undoSecondsKey) != nil
+            ? .seconds(UserDefaults.standard.integer(forKey: undoSecondsKey)) : nil
         #else
         nil
         #endif
