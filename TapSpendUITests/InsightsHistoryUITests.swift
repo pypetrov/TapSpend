@@ -14,12 +14,12 @@ final class InsightsHistoryUITests: TapSpendUITestCase {
         XCTAssertTrue(element("insights.chart.USD", in: app).exists, "There is no USD chart")
         XCTAssertFalse(element("overview.empty", in: app).exists, "The empty state shows with data")
         attachScreenshot(named: "insights-charts")
-        // Requirement 33.12: a tap on the largest sector (Groceries, 53 %, from 12 o'clock past 6 o'clock)
-        // names it in the centre; a second tap clears it.
+        // Requirement 33.12: a tap on the largest sector (Groceries, 53 %, from 12 o'clock past 6 o'clock), near its
+        // top where the tab bar never covers it, names it in the centre; a second tap clears it.
         let donut = element("insights.donut.EUR", in: app)
         app.revealBelowNavigationBar(donut, in: app.scrollViews.firstMatch)
         let ring = donut.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .withOffset(CGVector(dx: donut.frame.height * 0.4, dy: 0))
+            .withOffset(CGVector(dx: donut.frame.height * 0.14, dy: -donut.frame.height * 0.375))
         ring.tap()
         waitForLabel("insights.donut.EUR.centre", containing: ["Groceries", "€42.50", "53.1%"], in: app)
         attachScreenshot(named: "insights-donut-selected")

@@ -31,6 +31,10 @@ struct CategoryDonutView: View {
             }
             .chartLegend(.hidden)
             .chartAngleSelection(value: $angle)
+            // Taps only, as on the bar chart: the default selection gesture does not take a quick tap inside a scroll view.
+            .chartGesture { proxy in
+                SpatialTapGesture().onEnded { proxy.selectAngleValue(at: $0.location) }
+            }
             .chartBackground { proxy in
                 GeometryReader { geometry in
                     if let frame = proxy.plotFrame.map({ geometry[$0] }) {
