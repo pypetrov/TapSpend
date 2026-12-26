@@ -97,6 +97,18 @@ struct ChartSelectionPropertyTests {
         #expect(second.map(\.id) == [midnight.id])
     }
 
+    @Test func aTapSelectsABarASecondTapExtendsToARangeAndATapOnASelectedBarClears() {
+        #expect(ChartSelection.afterTap(on: 4, current: nil) == ChartSelection(bucket: 4))
+        #expect(ChartSelection.afterTap(on: 4, current: ChartSelection(bucket: 4)) == nil)
+        #expect(ChartSelection.afterTap(on: 9, current: ChartSelection(bucket: 4)) == ChartSelection(from: 4, to: 9))
+        #expect(ChartSelection.afterTap(on: 1, current: ChartSelection(bucket: 4)) == ChartSelection(from: 1, to: 4))
+        // A range: inside clears, at either end too; outside starts over with one bar.
+        let range = ChartSelection(from: 2, to: 6)
+        for inside in 2...6 { #expect(ChartSelection.afterTap(on: inside, current: range) == nil) }
+        #expect(ChartSelection.afterTap(on: 7, current: range) == ChartSelection(bucket: 7))
+        #expect(ChartSelection.afterTap(on: 0, current: range) == ChartSelection(bucket: 0))
+    }
+
     @Test func aSelectionPastTheLastBarIsClampedAndOrderedWhateverTheDragDirection() {
         let calendar = CalendarFixtures.calendar("UTC")
         let start = calendar.startOfDay(for: InsightsGen.base)

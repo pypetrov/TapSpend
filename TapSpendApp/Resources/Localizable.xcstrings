@@ -93,7 +93,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap a bar, or hold and drag across bars, to list their payments"
+            "value": "Tap a bar to list its payments, then tap another bar to add the days between"
           }
         }
       }

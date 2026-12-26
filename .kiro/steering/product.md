@@ -38,7 +38,7 @@ The setup verified on the owner's iPhone (iOS 26.5.2), now in the in-app Automat
 - **Data management** is an admin page with delete, bulk delete, merge and "Reset all data". It is meant for testing and later use.
 - **Charts (2026-12-26):**
   - Every chart labels every day, for example 23, 24, 25, never every other day. A chart scrolls sideways when the labels don't fit.
-  - The Activity chart selects one bar, or a range by holding and dragging, and narrows the list to those payments.
+  - The Activity chart selects one bar with a tap, or a range by tapping a first and then a last bar, and narrows the list to those payments. A tap on a selected bar clears it. Hold-and-drag was dropped (2026-12-26): on the Simulator it scrolled the chart instead of selecting.
   - Every Home and Insights figure opens the payments behind it (drill-down).
 - **Spending pace (2026-12-26)** is a section of Insights with a cumulative chart, not a separate page, so no figure is shown twice.
 - **Notification category buttons (2026-12-26):** the fallback notification gets category buttons, so a payment can be filed without opening the app.

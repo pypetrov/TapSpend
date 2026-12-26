@@ -40,7 +40,7 @@ Assumptions recorded with the amendment:
 ### Amendment 2026-12-26: interactive charts, notification actions and backups
 After using the four-tab build, the user asked for charts that lead to their payments, a label for every day on the charts, categories on the payment notification and a way to back up the data. This amendment adds Requirements 33 to 36 and changes Requirements 14, 27 and 32:
 - Every chart labels every day or month on its axis. A chart whose labels do not fit scrolls sideways instead of skipping labels (Requirement 33).
-- The Activity_Screen gets a chart whose bars select payments: one bar, or a range by holding and dragging (Requirement 33). Every total and ranking on Home and Insights opens the payments behind it (Requirement 34).
+- The Activity_Screen gets a chart whose bars select payments: one bar, or a range by tapping a first and a last bar (Requirement 33; originally holding and dragging). Every total and ranking on Home and Insights opens the payments behind it (Requirement 34).
 - Spending pace becomes a section of the Insights_Screen with a cumulative chart. It replaces the separate page, so no figure is shown twice (Requirement 32, amended).
 - The fallback notification offers category buttons, so a payment can be filed without opening the app (Requirement 35).
 - The user can save a backup file, restore it and export payments as CSV, because the data lives only on this iPhone and the app is reinstalled every week (Requirement 36).
@@ -668,9 +668,9 @@ Assumptions recorded with this amendment:
 3. THE Activity_Screen SHALL display, above its list, a Bucket_Chart of the Expenses that match the Filter_State.
 4. WHILE the matching Expenses use more than one currency, THE Activity_Screen SHALL plot the Default_Currency when it is among them and otherwise the currency with the most matching Expenses, and SHALL offer a menu to plot another of those currencies.
 5. WHEN the user taps a bar of the Activity Bucket_Chart, THE Activity_Screen SHALL highlight that bar and list only the matching Expenses whose payment date lies in that bar's day or month.
-6. WHEN the user touches and holds a bar and then drags across further bars, THE Activity_Screen SHALL select the contiguous range of bars from the first to the last touched bar and list only the matching Expenses whose payment date lies in that range.
+6. WHEN one bar is selected and the user taps another bar, THE Activity_Screen SHALL select the contiguous range of bars from the selected bar to the tapped bar and list only the matching Expenses whose payment date lies in that range; WHEN a range is selected and the user taps a bar outside it, THE Activity_Screen SHALL select only the tapped bar (amended 2026-12-26: originally touch, hold and drag, which could not share the scrolling chart inside the list).
 7. WHILE a Chart_Selection is active, THE Activity_Screen SHALL display a Selection_Chip with the selected day, month or range, the number of listed Expenses, their total in each currency and a control that clears the Chart_Selection.
-8. WHEN the user clears the Chart_Selection, taps the only selected bar again or changes the Filter_State, THE Activity_Screen SHALL clear the Chart_Selection and list every Expense that matches the Filter_State.
+8. WHEN the user clears the Chart_Selection, taps a selected bar or changes the Filter_State, THE Activity_Screen SHALL clear the Chart_Selection and list every Expense that matches the Filter_State.
 9. WHILE a Chart_Selection is active, THE Activity_Screen SHALL apply the merchant search of criterion 27.9 to the Expenses of the Chart_Selection.
 10. WHEN the user taps a bar or selects a range of bars on the Insights_Screen Bucket_Chart, THE TapSpend_App SHALL open the Activity_Screen with the same Chart_Selection.
 11. THE Insights_Screen SHALL display, for each currency, a donut chart of the per-category breakdown of criterion 14.4.

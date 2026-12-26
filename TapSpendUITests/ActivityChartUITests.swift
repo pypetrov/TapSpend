@@ -5,9 +5,9 @@ import XCTest
 /// accessibility elements a test can tap, so the tests touch the plot at the bar's x position: the last bar is
 /// today, the one before it yesterday, and each bar is about a plot width over the number of bars that fit.
 final class ActivityChartUITests: TapSpendUITestCase {
-    /// The first check of task 21.4: a tap, a hold-and-drag and a swipe can all work on the chart inside the list.
+    /// Taps select one bar or a range (tap, then tap) and a swipe still scrolls the chart and the list (task 21.4).
     @MainActor
-    func testTapHoldAndDragAndSwipeShareTheChartInsideTheList() {
+    func testTapsSelectABarOrARangeAndSwipesStillScroll() {
         let app = launchInsights()
         openTab("Activity", in: app)
         let plot = element("activity.chart.plot", in: app)
@@ -24,10 +24,17 @@ final class ActivityChartUITests: TapSpendUITestCase {
         barPoint(0, in: plot).tap()
         waitForAbsence(of: chip, "Tapping the selected bar again did not clear the selection")
 
-        // Holding on yesterday's bar and dragging to today's selects both.
-        barPoint(1, in: plot).press(forDuration: 0.6, thenDragTo: barPoint(0, in: plot))
+        // Yesterday's bar, then today's, selects both days. A tap inside the range clears it.
+        barPoint(1, in: plot).tap()
+        waitForLabel("activity.chart.chip", containing: ["1 expense"], in: app)
+        barPoint(0, in: plot).tap()
         waitForLabel("activity.chart.chip", containing: ["7 expenses"], in: app)
         attachScreenshot(named: "activity-chart-range")
+        barPoint(1, in: plot).tap()
+        waitForAbsence(of: chip, "A tap inside the range did not clear it")
+        // The clear button clears too.
+        barPoint(0, in: plot).tap()
+        waitForLabel("activity.chart.chip", containing: ["6 expenses"], in: app)
         app.buttons["activity.chart.clear"].tap()
         waitForAbsence(of: chip, "The clear button did not clear the selection")
 

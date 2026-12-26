@@ -7,16 +7,18 @@ import SwiftUI
 /// the width at the current text size, the chart scrolls sideways instead of skipping labels, and it starts at the
 /// bar that holds `now`, or at the last bar of a past period.
 ///
-/// With `onSelect` the chart is also a control (requirements 33.5, 33.6, 33.13): a tap selects one bar, a touch held
-/// for 0.3 s and then dragged selects the range of bars it crosses, and a plain swipe still scrolls the chart. The
-/// chart does not keep the selection: the owner passes it back as `selection`, which only highlights the bars.
+/// With `onSelect` the chart is also a control (requirements 33.5, 33.6, 33.13): a tap selects one bar, a tap on a
+/// second bar selects the range between them, and a tap on a selected bar clears the selection
+/// (`ChartSelection.afterTap`). Only taps are taken, so a swipe still scrolls the chart and the list. The owner chose
+/// this over hold-and-drag on 2026-12-26, after the Simulator showed a held drag scrolling the chart instead.
+/// The chart does not keep the selection: the owner passes it back as `selection`, which only highlights the bars.
 struct BucketChartView<Accessory: View>: View {
     let chart: InsightsChart
     /// The moment whose bar is shown first. Injected so the choice is testable.
     let now: Date
     /// The selected bars, highlighted while the others dim. Nil highlights nothing.
     let selection: ChartSelection?
-    /// Called with a tapped bar, a held-and-dragged range, or nil when the selection is cleared. Nil makes the chart read-only.
+    /// Called with the selection after a tap: one bar, a range, or nil when it is cleared. Nil makes the chart read-only.
     let onSelect: ((ChartSelection?) -> Void)?
     /// Show "Highest €70.00, 4 May" under the chart. The Activity chart leaves it out, so the chart's height never depends on the data.
     let showsPeak: Bool
@@ -29,9 +31,6 @@ struct BucketChartView<Accessory: View>: View {
     @ScaledMetric(relativeTo: .caption) private var dayLabelWidth: CGFloat = 28
     @ScaledMetric(relativeTo: .caption) private var monthLabelWidth: CGFloat = 40
     @State private var tappedDate: Date?
-    @State private var draggedRange: ClosedRange<Date>?
-    /// True from the moment a hold is recognized until the finger lifts. The chart does not scroll meanwhile, so the drag selects.
-    @State private var isHolding = false
 
     init(
         chart: InsightsChart, now: Date = .now, selection: ChartSelection? = nil,
@@ -99,38 +98,21 @@ struct BucketChartView<Accessory: View>: View {
                 AxisValueLabel(format: axisLabelStyle, centered: true)
             }
         }
-        .chartScrollableAxes(scrolls && !isHolding ? .horizontal : [])
+        .chartScrollableAxes(scrolls ? .horizontal : [])
         // The visible length is in seconds on a date axis; a month is taken at its average length.
         .chartXVisibleDomain(length: Double(max(fitting, 1)) * secondsPerBar)
         .chartScrollPosition(initialX: initialScrollStart(fitting: fitting))
         if let onSelect {
             base
                 .chartXSelection(value: $tappedDate)
-                .chartXSelection(range: $draggedRange)
                 .chartGesture { proxy in
-                    // A tap is one bar. A touch held for 0.3 s and then dragged is a range, so a plain swipe is left to scroll.
-                    SpatialTapGesture()
-                        .onEnded { proxy.selectXValue(at: $0.location.x) }
-                        .exclusively(before: LongPressGesture(minimumDuration: 0.3)
-                            .sequenced(before: DragGesture(minimumDistance: 0))
-                            .onChanged { state in
-                                guard case .second(true, let drag) = state else { return }
-                                isHolding = true
-                                if let drag { proxy.selectXRange(from: drag.startLocation.x, to: drag.location.x) }
-                            }
-                            .onEnded { _ in isHolding = false })
+                    // Taps only: a drag is left to the chart's and the list's scrolling.
+                    SpatialTapGesture().onEnded { proxy.selectXValue(at: $0.location.x) }
                 }
                 .onChange(of: tappedDate) { _, date in
                     guard let date, let bar = barIndex(at: date) else { return }
                     tappedDate = nil
-                    // Tapping the only selected bar again clears the selection (requirement 33.8).
-                    let tapped = ChartSelection(bucket: bar)
-                    onSelect(tapped == selection ? nil : tapped)
-                }
-                .onChange(of: draggedRange) { _, range in
-                    guard let range, let first = barIndex(at: range.lowerBound), let last = barIndex(at: range.upperBound) else { return }
-                    draggedRange = nil
-                    onSelect(ChartSelection(from: first, to: last))
+                    onSelect(ChartSelection.afterTap(on: bar, current: selection))
                 }
                 // The same choices for assistive technologies, without a gesture (requirement 33.13).
                 .accessibilityAction(named: Text("chart.action.show")) {
