@@ -475,13 +475,13 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
 - [ ] 21. Make the charts interactive and label every day
   Label every bar, add the Activity chart with one-bar and range selection, add the Insights donut, and open the payments behind every Home and Insights figure.
   - _Requirements: 33.1, 34.1_
-  - [ ] 21.1 Label every bar and scroll the chart when the labels do not fit
+  - [x] 21.1 Label every bar and scroll the chart when the labels do not fit
     Replace `InsightsChartView` with a reusable `BucketChartView`: `AxisMarks(values: .stride(by: .day))` (or `.month`), a `@ScaledMetric` minimum label width, horizontal scrolling with a visible domain of the bars that fit, and an initial position that shows the current or last bar. Check light default and dark accessibility XL screenshots for a 31-day month.
     - _Requirements: 14.8, 33.1, 33.2_
-  - [ ] 21.2 Implement `ChartSelection` in ExpenseCore
+  - [x] 21.2 Implement `ChartSelection` in ExpenseCore
     Map a contiguous bucket range to its half-open interval, its member expenses in original order and its per-currency totals, reusing the aggregator's buckets.
     - _Requirements: 18.5, 33.5, 33.6, 33.7, 33.15_
-  - [ ] 21.3 Write property test for Property 29: Chart_Selection membership (PBT)
+  - [x] 21.3 Write property test for Property 29: Chart_Selection membership (PBT)
     Generate expenses, filter queries, calendars, daylight-saving time zones and bucket ranges for at least 500 iterations and compare with a reference; check the partition, membership, totals and the all-buckets case.
     - _Requirements: 33.5, 33.6, 33.7, 33.15_
   - [ ] 21.4 Add the Activity chart with one-bar and range selection
