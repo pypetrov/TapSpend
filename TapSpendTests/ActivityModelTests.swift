@@ -86,8 +86,8 @@ struct ActivityModelTests {
             let yesterday = try await pay(f, "Billa", daysAgo: 1)
             let older = try await pay(f, "Lidl", daysAgo: 3)
             #expect(await eventually { model.matchingCount == 3 && model.chart != nil })
-            #expect(model.chart?.points.count == 10 && model.chartSelection == nil && model.selectionChip == nil)
-            // The period's bars run from five days before noon; today's is the sixth.
+            #expect(model.chart?.points.count == 11 && model.chartSelection == nil && model.selectionChip == nil)
+            // The period spans eleven days, from five days before noon; today's bar is the sixth.
             model.select(ChartSelection(bucket: 5))
             #expect(model.days.flatMap(\.rows).map(\.id) == [today.id])
             let chip = try #require(model.selectionChip).text

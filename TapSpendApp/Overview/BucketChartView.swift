@@ -30,6 +30,8 @@ struct BucketChartView<Accessory: View>: View {
     @ScaledMetric(relativeTo: .caption) private var monthLabelWidth: CGFloat = 40
     @State private var tappedDate: Date?
     @State private var draggedRange: ClosedRange<Date>?
+    /// True from the moment a hold is recognized until the finger lifts. The chart does not scroll meanwhile, so the drag selects.
+    @State private var isHolding = false
 
     init(
         chart: InsightsChart, now: Date = .now, selection: ChartSelection? = nil,
@@ -97,7 +99,7 @@ struct BucketChartView<Accessory: View>: View {
                 AxisValueLabel(format: axisLabelStyle, centered: true)
             }
         }
-        .chartScrollableAxes(scrolls ? .horizontal : [])
+        .chartScrollableAxes(scrolls && !isHolding ? .horizontal : [])
         // The visible length is in seconds on a date axis; a month is taken at its average length.
         .chartXVisibleDomain(length: Double(max(fitting, 1)) * secondsPerBar)
         .chartScrollPosition(initialX: initialScrollStart(fitting: fitting))
@@ -112,10 +114,11 @@ struct BucketChartView<Accessory: View>: View {
                         .exclusively(before: LongPressGesture(minimumDuration: 0.3)
                             .sequenced(before: DragGesture(minimumDistance: 0))
                             .onChanged { state in
-                                if case .second(true, let drag?) = state {
-                                    proxy.selectXRange(from: drag.startLocation.x, to: drag.location.x)
-                                }
-                            })
+                                guard case .second(true, let drag) = state else { return }
+                                isHolding = true
+                                if let drag { proxy.selectXRange(from: drag.startLocation.x, to: drag.location.x) }
+                            }
+                            .onEnded { _ in isHolding = false })
                 }
                 .onChange(of: tappedDate) { _, date in
                     guard let date, let bar = barIndex(at: date) else { return }

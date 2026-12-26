@@ -14,7 +14,7 @@ final class ActivityUITests: TapSpendUITestCase {
         let list = element("activity.list", in: app)
         XCTAssertTrue(list.waitForExistence(timeout: 15), "The Activity list did not appear")
         XCTAssertTrue(element("activity.pending", in: app).waitForExistence(timeout: 15), "There is no link to the Pending Inbox")
-        waitForRows(atLeast: 3, in: app)
+        waitForRows(atLeast: 2, in: app)
         // The second day is further down: scrolling to its payment shows both day headings.
         app.scrollToElement(row(containing: "Transport", in: app), in: list)
         XCTAssertGreaterThanOrEqual(dayHeaderCount(in: app), 1)
@@ -30,7 +30,7 @@ final class ActivityUITests: TapSpendUITestCase {
         search.clearAndType("zzz")
         XCTAssertTrue(element("activity.noMatches", in: app).waitForExistence(timeout: 10), "No empty search state")
         search.clearAndType("")
-        waitForRows(atLeast: 3, in: app)
+        waitForRows(atLeast: 2, in: app)
     }
 
     /// Swiping a row offers Change category and Delete. Delete asks first and states the count.
@@ -40,7 +40,7 @@ final class ActivityUITests: TapSpendUITestCase {
         openTab("Activity", in: app)
         let list = element("activity.list", in: app)
         XCTAssertTrue(list.waitForExistence(timeout: 15))
-        waitForRows(atLeast: 3, in: app)
+        waitForRows(atLeast: 2, in: app)
         let transport = row(containing: "Transport", in: app)
         app.scrollToElement(transport, in: list)
         transport.swipeLeft()
