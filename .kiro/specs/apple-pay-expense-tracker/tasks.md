@@ -464,7 +464,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Cover tab order and launch, the shared filters, menus and large-type scrolling, search, swipes, scroll position and Home sections, plus every case of superseded 9.5 (filters, boundaries, grouping, currencies, charts, empty states, editing, live updates).
     - _Requirements: 13.9, 14.1, 14.2, 14.5, 14.6, 14.7, 14.8, 14.10, 14.11, 14.12, 14.13, 26.2, 27.1, 27.2, 27.9, 27.10, 28.3, 28.4, 28.5, 28.6, 29.5, 29.6_
 
-  - [ ] 15.11 Add the long-history smooth-scrolling UI test
+  - [x] 15.11 Add the long-history smooth-scrolling UI test
     Add a deterministic 1,000-payment, 365-day `-demoData longHistory` fixture. Drag the Activity list at a fixed velocity, assert monotonic tracked-row positions with no reverse or extra movement, and export the hitch-ratio metric as an artifact.
     - _Requirements: 26.8, 29.3, 29.4_
 
