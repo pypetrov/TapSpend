@@ -8,7 +8,9 @@ struct SettingsPlaceholderView: View {
     let dependencies: AppDependencies
     @State private var guide: AutomationGuideModel
     @State private var setup: AutomationSetupState
-
+    #if DEBUG
+    @State private var isStoringDemoData = false
+    #endif
     init(session: AppSession, dependencies: AppDependencies) {
         self.session = session
         self.dependencies = dependencies
@@ -62,6 +64,22 @@ struct SettingsPlaceholderView: View {
                         .accessibilityIdentifier("settings.data")
                     }
                 }
+                #if DEBUG
+                // Debug builds only: a phone cannot pass launch arguments, so this stores the demo data for the
+                // smooth-scrolling check. Settings > Data management removes it again.
+                Section("Developer") {
+                    Button(isStoringDemoData ? "Storing…" : "Store 1,000 demo payments") {
+                        isStoringDemoData = true
+                        Task {
+                            try? await DemoData.storeLongHistory(in: dependencies)
+                            session.dataDidChange()
+                            isStoringDemoData = false
+                        }
+                    }
+                    .disabled(isStoringDemoData)
+                    .accessibilityIdentifier("settings.demoData")
+                }
+                #endif
                 Section("settings.about.section") {
                     SigningInfoRow(model: session.signing)
                     LabeledContent("settings.version", value: Self.versionText)

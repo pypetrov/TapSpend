@@ -39,6 +39,14 @@ enum DemoData {
         }
     }
 
+    /// Stores the long history in the open store, in one transaction. Throws when the app has no store.
+    @MainActor
+    static func storeLongHistory(in dependencies: AppDependencies, now: Date = Date()) async throws {
+        guard let controller = dependencies.controller else { throw PickerFixture.FixtureError.noStore }
+        let repository = CoreDataRepository(controller: controller, preferences: dependencies.preferences)
+        try await repository.insertAll(longHistory(now: now))
+    }
+
     /// A stable id per index, so the payments have the same identity in every launch.
     private static func uuid(for index: Int) -> uuid_t {
         let value = UInt32(truncatingIfNeeded: index)
@@ -58,14 +66,9 @@ enum DemoData {
             report.fail("Unknown demo data \(name)")
             return
         }
-        guard let controller = dependencies.controller else {
-            report.fail("Demo data needs the store")
-            return
-        }
         do {
             report.stage = "storing the long history"
-            let repository = CoreDataRepository(controller: controller, preferences: dependencies.preferences)
-            try await repository.insertAll(longHistory(now: Date()))
+            try await storeLongHistory(in: dependencies)
         } catch {
             report.fail("\(report.stage): \(error)")
         }
