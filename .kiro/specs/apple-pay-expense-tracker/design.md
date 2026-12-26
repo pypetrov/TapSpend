@@ -34,6 +34,14 @@ Real iPhone testing led to Requirements 22 to 32. The design changes are:
 - **Smooth history.** The Activity history is a native sectioned `List`, so each row is a lazy, reusable cell and no day card is built or blurred as one unit.
 - **Planning features.** Optional merchant rules, optional recurring budgets and a spending pace page are added. Each is a pure ExpenseCore component with a property test.
 
+### Amendment 2026-12-26: interactive charts, notification actions and backups
+Requirements 33 to 36 and the amended Requirements 14.8, 27.16 and 32 change the design as follows:
+- **One chart component.** `BucketChartView` replaces `InsightsChartView`. It labels every bar and scrolls sideways when the labels do not fit, and it reports a tapped bar or a held-and-dragged range. Activity, Insights and the pace section use it.
+- **Charts lead to payments.** A Chart_Selection narrows the Activity list. Every Home and Insights figure opens Activity through one `AppRoute.activity(ActivityFocus)` route.
+- **Pace lives on Insights.** The separate page is dropped. For a Current_Period the currency section shows the pace figures and a cumulative chart, and the whole-period comparison is shown only for other periods, so no figure appears twice.
+- **Notification category buttons.** The pending notification gets a category with up to three category actions and Choose. A response is handled in the background through the same `assign` command.
+- **Backup, restore and CSV.** A versioned JSON Backup_File and a CSV export are built and validated in ExpenseCore. The repository restores a file in one transaction, through the destructive-action coordinator.
+- **Deferred.** Recurring-payment detection has no requirements yet.
 The Overview pieces built in tasks 9.1 to 9.4 are reused: the filter model drives the Filter Row, the insights sections and charts move to the Insights tab, and the history presenter feeds the Activity list.
 
 The App Intents runtime behavior follows [Apple's foreground/background guidance](https://developer.apple.com/documentation/appintents/configuring-the-runtime-behavior-of-your-app-intents). The capture workflow follows the Wallet Transaction automation shape demonstrated in the [MoneyCoach setup guide](https://moneycoach.ai/guides/how-to-import-apple-pay-wallet-transactions-to-moneycoach). External documentation is summarized and rephrased for licensing compliance.
@@ -420,6 +428,7 @@ The intent delegates all mutation to `CaptureCoordinator`:
 
 `NotificationClient` wraps `UNUserNotificationCenter`. Each request identifier is `pending.<expense UUID>` and `userInfo` contains only that UUID. Notification title/body include localized amount, merchant and card placeholders as required. A notification response resolves the UUID through the repository; a stale ID routes to Home. Categorization or discard removes the delivered and pending request. Local notifications need no push capability, so they work with a free Apple ID.
 
+Amended 2026-12-26: a pending notification also carries a notification category with up to three category actions and Choose (see "Notification category actions"). Its identifier and payload stay UUID-only.
 `PendingBadgeCoordinator` derives the badge from the repository's pending count after capture, categorize, discard, restore and app activation. If authorization is denied, mutations still succeed and the Home pending banner remains the recovery path.
 
 ### SwiftUI application and visual system
@@ -674,7 +683,108 @@ public struct SpendingPaceCalculator: Sendable {
 - `periodDays` is the number of local calendar days in the interval, and `elapsedDays` is the number of local days from its start through the day containing `now`, inclusive. Both are counted by walking day boundaries with the injected calendar, so a daylight-saving day counts as one day.
 - The method is a linear daily average: `projected = spent × periodDays ÷ elapsedDays`. The multiplication comes first, in `Decimal`, and the result is rounded half-up (`.plain`) to the currency's fraction digits only for display. Counting today as a full day keeps morning projections from exploding. For a day period `elapsedDays = periodDays = 1`, so the projection equals the amount spent.
 - `remainingPerDay = max(limit − spent, 0) ÷ (periodDays − elapsedDays + 1)`, displayed rounded down (`.down`), so the daily allowance shown never adds up to more than the remaining budget.
-- The page shows, per currency, spent, projected, the previous period's total, the projection minus that total, and the budget remaining per day. Budget remaining per day appears only when the card filter is all cards and a Budget matches the period kind, currency and category filter (overall for all categories). For a period that is not a Current_Period, the page shows the total and a short note.
+- Amended 2026-12-26: there is no separate page. Inside each currency section of the Insights tab, a Current_Period shows the pace section: spent so far, the projection and the previous period's total, the same-point comparison, the budget remaining per day, and the cumulative chart. Budget remaining per day appears only when the card filter is all cards and a Budget matches the period kind, currency and category filter (overall for all categories). For a period that is not a Current_Period, the section is hidden and the whole-period comparison of 27.16 is shown instead, so each comparison appears once.
+```swift
+public struct CumulativePoint: Hashable, Sendable {
+    public let dayIndex: Int                 // 1 = the period's first local day
+    public let runningTotal: Decimal
+}
+extension SpendingPaceCalculator {
+    /// Running totals per local day: the selected period through the current day, the preceding period
+    /// through its last day, and the same-point difference (selected through today minus preceding
+    /// through the same day index, capped at its last day).
+    public func cumulative(expenses: [ExpenseSnapshot], currency: CurrencyCode, interval: DateInterval,
+                           preceding: DateInterval, now: Date, calendar: Calendar)
+        -> (current: [CumulativePoint], previous: [CumulativePoint], samePointDifference: Decimal)
+}
+```
+- The cumulative chart is a `LineMark` per series with the preceding period dashed. The projection is a dotted `LineMark` from the current running total to `projected` at the last day. A `RuleMark` follows the touched day (`chartXSelection(value:)`) and shows both running totals in an annotation. Its x axis follows the Bucket_Chart labeling rule: every day for periods up to 31 days and every month for This year. For This year the points stay daily and the labels are months.
+
+### Bucket charts, Chart_Selection and drill-down (Requirements 33 and 34)
+```swift
+/// ExpenseCore: which payments a selected range of chart bars stands for.
+public struct ChartSelection: Hashable, Sendable {
+    public let firstBucket: Int              // indexes into InsightsSnapshot chart buckets
+    public let lastBucket: Int               // firstBucket...lastBucket, contiguous
+    public func interval(in buckets: [ChartBucket], period: DateInterval, granularity: ChartGranularity,
+                         calendar: Calendar) -> DateInterval
+    public func members(_ expenses: [ExpenseSnapshot], buckets: [ChartBucket], period: DateInterval,
+                        granularity: ChartGranularity, calendar: Calendar) -> [ExpenseSnapshot]
+    public func totals(_ members: [ExpenseSnapshot]) -> [CurrencyCode: Decimal]
+}
+```
+- **Interval:** from the start of the first selected bucket to the start of the bucket after the last, or the period end for the last bucket, half-open. The members are the matching expenses whose payment date lies inside it. With the same filters the plotted currency's member total equals the sum of the selected bar heights (Property 29).
+- **Axis labels (14.8, 33.1, 33.2):** `AxisMarks(values: .stride(by: .day))` for day buckets and `.stride(by: .month)` for month buckets, so every bar has a label (`.dateTime.day()` or `.dateTime.month(.abbreviated)`). A `@ScaledMetric` minimum label width (about 28 points at the default size) gives the number of bars that fit. When the period has more bars than fit, the chart uses `.chartScrollableAxes(.horizontal)` with `.chartXVisibleDomain(length:)` set to that many buckets. `.chartScrollPosition(initialX:)` starts so that the bar containing now, or the last bar of a past period, is the rightmost visible bar.
+- **Gestures (33.5, 33.6):** a custom `.chartGesture` turns a tap (`SpatialTapGesture`) into a one-bar selection, and a touch held for 0.3 s followed by a drag (`LongPressGesture.sequenced(before: DragGesture)`) into a range. Both map locations to buckets with `ChartProxy.value(atX:)`. A plain horizontal swipe still scrolls the chart and a vertical one still scrolls the list. The first task verifies this on the Simulator before building on it. Selected bars use the tint and the others use 30 % opacity.
+- **Activity placement (33.3, 33.4, 33.14):** the chart is the first row of the Activity `List`, above the day sections and below the Pending Inbox link. Its row has a fixed height that reserves the Selection_Chip line and a compact currency menu when more than one currency matches. Selecting, clearing or changing the plotted currency therefore never changes the row height or moves the rows below.
+- **State:** `ActivityModel` owns `chartSelection: ChartSelection?` and `chartCurrency`. A new Filter_State query clears the selection (33.8). Rows are built from `MerchantSearch` applied to the members (33.9). The chip reads "Mon 14 Dec · 6 payments · €42.50 · $9.00", or "14–20 Dec" for a range, with an ✕ button.
+- **Accessibility (33.13):** each bar is an accessibility element ("Monday 14 December, €42.50") with the actions Show payments, Extend selection to next and Clear selection, so a range can be built without dragging. Sectors and cumulative days get the same labels. Swift Charts' audio graph stays available.
+- **Insights donut (33.11, 33.12):** a `SectorMark` donut per currency over the category rows, using the category colors, with `.chartAngleSelection(value:)`. The centre shows the selected category's name, total and share and a Show payments button. The rows below stay, because they carry the exact amounts and counts.
+- **Drill-down route (Requirement 34):**
+```swift
+struct ActivityFocus: Hashable, Sendable {
+    var period: ExpensePeriod?               // nil keeps the current period
+    var cardID: FilterChoice<UUID> = .keep   // .keep, .all or .only(id)
+    var categoryID: FilterChoice<UUID> = .keep
+    var search: String? = nil
+    var selection: ChartSelection? = nil
+    var opensPendingInbox = false
+}
+// AppRoute gains .activity(ActivityFocus); the router selects the Activity tab and hands the focus to
+// the shell, which applies it to the shared Filter_State and to ActivityModel, then scrolls to the top.
+```
+  Insights category rows and sectors, card rows (not Unknown card), merchant rows and bars, plus Home top categories and summaries, all build a focus. Uncategorized sets `opensPendingInbox`. Applying a focus clears the search and selection it does not set (34.8).
+
+### Notification category actions (Requirement 35)
+```swift
+/// ExpenseCore: which categories a pending notification offers.
+public struct CategoryActionPlanner: Sendable {
+    public static let maximumActions = 3
+    public func actions(for expense: ExpenseSnapshot, suggestion: UUID?, quickSet: [UUID],
+                        activeCategoryIDs: Set<UUID>) -> [UUID]   // empty for amountless or duplicate
+}
+```
+- **Planning:** the result is `[suggestion] + quickSet` with archived categories dropped and duplicates removed, cut to 3 entries (Property 31). An expense without `money`, or with `isPossibleDuplicate`, gets no category actions.
+- **Registration:** `NotificationClient` builds one `UNNotificationCategory` per distinct action list. The identifier is `pending.actions.` plus the category UUIDs joined by `.`, and the actions are `assign.<categoryUUID>` buttons titled with the category name, then `choose` with `.foreground`. The client merges the new category into the registered set with bounded `getNotificationCategories`/`setNotificationCategories` calls, keeping the 24 most recent. With App Lock on, the assign actions carry `.authenticationRequired`. `NotificationCentering` gains `registeredCategories()` and `setCategories(_:)`, and the fake center records both.
+- **Handling:** the notification delegate receives `assign.<uuid>` in the background. It opens the store through `AppSession.shared`, checks that the expense still exists and is pending and that the category is active, and calls the notifying repository's `assign`, which removes the notification and syncs the badge. It calls the completion handler within the existing `answer(within:)` bounds. If the expense is gone or already filed, it does nothing. If the category became inactive, it posts the notification again with fresh actions. `choose` and the default tap open the picker as before (9.4).
+- **Privacy:** identifiers and `userInfo` hold UUIDs only. Button titles are category names chosen by the user, and they are shown only on this device.
+
+### Backup, restore and CSV export (Requirement 36)
+```swift
+/// ExpenseCore: the file format. Version 1 has expenses, categories, cards and quick sets;
+/// budgets (17.5) and merchant rules (18.4) raise the version and older files restore with those empty.
+public struct BackupDocument: Codable, Equatable, Sendable {
+    public static let currentVersion = 1
+    public var formatVersion: Int
+    public var createdAt: Date
+    public var appVersion: String
+    public var categories: [CategorySnapshot]
+    public var cards: [CardSnapshot]                 // with every alias
+    public var quickSets: QuickSetState
+    public var expenses: [ExpenseSnapshot]           // amounts as canonical text through DecimalCodec
+}
+public enum BackupIssue: Error, Equatable, Sendable {
+    case unreadable, newerVersion(Int), duplicateID(UUID), invalidAmount(UUID), missingCategory(UUID),
+         missingCard(UUID), missingBuiltIn(String), duplicateAlias(String), invalidQuickSet
+}
+public struct BackupCodec: Sendable {
+    public func encode(_ document: BackupDocument) throws -> Data          // sorted keys, ISO 8601 dates
+    public func decodeAndValidate(_ data: Data) -> Result<BackupDocument, BackupIssue>
+}
+public struct CSVExporter: Sendable {
+    public func csv(expenses: [ExpenseSnapshot], categories: [UUID: String], cards: [UUID: String],
+                    timeZone: TimeZone) -> String                           // RFC 4180, formula-safe
+}
+```
+- **Validation** runs entirely in ExpenseCore before the store is touched. The checks: the version is supported (otherwise `.newerVersion`); IDs are unique; amounts are positive and canonical; every referenced category and card exists; every built-in key is present; `CardRegistry(cards:).hasUniqueAliases` holds; and `QuickSetPolicy().isValid` passes.
+- **Dates:** written with `.iso8601` plus fractional seconds, so they keep millisecond precision. `ExpenseSnapshot` dates are stored at that precision already through Core Data. The round-trip test (Property 32) compares stored snapshots, not in-memory `Date` values.
+- **Restore:** `DataManaging` gains `snapshotAll() -> BackupDocument` and `restore(_ document: BackupDocument, at:) -> DestructiveReceipt`. Restore runs in one `run` transaction: it deletes like `resetAllData`, then inserts the file's records. `DestructiveActionCoordinator.restore(_:)` then applies the reset side effects: pending and budget notifications are removed, the badge is recomputed and the filters follow. Preferences are not in the file and are kept.
+- **UI (Data management, section "Backup"):**
+  - Create backup uses `.fileExporter` with a `FileDocument` wrapper and a default name `TapSpend-backup-2026-12-26.json`. A successful save records `lastBackupAt` in `AppPreferences`.
+  - Restore uses `.fileImporter` for `.json`, validates, then shows a confirmation dialog with the counts.
+  - Export payments uses `.fileExporter` for a `.commaSeparatedText` document named `TapSpend-payments-2026-12-26.csv`.
+  - Nothing is uploaded and no temporary file is kept after the exporter closes.
+- **CSV columns:** `date,amount,currency,merchant,category,card,note,source,pending`. The date is ISO 8601 with the UTC offset of the device time zone. The amount is canonical (`12.50`), and `pending` is `yes` or `no`. A cell starting with `=`, `+`, `-` or `@` gets a leading apostrophe, and fields with commas, quotes or line breaks are quoted with doubled quotes.
 
 ### Budgets (Requirement 31)
 
@@ -772,7 +882,8 @@ flowchart TB
     Inbox --> Picker[Category Picker full-screen cover]
     Home --> Editor[Expense editor sheet]
     Activity --> Editor
-    Insights --> Pace[Spending pace]
+    Insights -. drill-down .-> Activity
+    Home -. drill-down .-> Activity
     Settings --> Categories
     Settings --> Quick[Quick categories]
     Settings --> Cards
@@ -792,8 +903,8 @@ flowchart TB
 ### Tabs
 
 - **Home:** setup reminder, empty-capture warning, reinstall reminder and pending banner when their conditions hold. Below them come the This month total per currency with the difference from Last month, the top 3 categories, budget progress (read-only, linking to Budgets), and the 5 most recent payments with "See all" switching to Activity. The toolbar has "+" for Add expense.
-- **Activity:** Filter Row, a sectioned history `List` by day, merchant search, swipe actions (Change category, Delete), and a Pending Inbox link when payments are pending. The toolbar has "+". Selecting a row opens the expense editor, and selecting a pending row opens the picker.
-- **Insights:** Filter Row, then per-currency totals, charts and category and card breakdowns (reused from tasks 9.2 and 9.3), top merchants, average per day, the change from the preceding period, budget progress (read-only) and a link to Spending pace.
+- **Activity:** Filter Row, a sectioned history `List` by day, merchant search, swipe actions (Change category, Delete), and a Pending Inbox link when payments are pending. Above the day sections, a Bucket_Chart whose bars select payments (one bar, or a held-and-dragged range) with the Selection_Chip. The toolbar has "+". Selecting a row opens the expense editor, and selecting a pending row opens the picker.
+- **Insights:** Filter Row, then per-currency totals, charts and category and card breakdowns (reused from tasks 9.2 and 9.3), top merchants, average per day, budget progress (read-only), and per currency either the pace section with its cumulative chart (Current_Period) or the change from the preceding period (other periods). A category donut and the Bucket_Chart drill down to Activity.
 - **Settings:** groups for Spending (Categories, Quick categories, Cards, Currency), Planning (Budgets, Merchant rules), Capture (Automation guide with the last capture time), Privacy (App Lock), Data (Data management) and About (Signing_Expiry and version).
 
 `AppRouter` gains a `selectedTab`. `.settings` routes select the Settings tab instead of presenting a sheet, and `.budget(id)` and `.merchantRules` routes select Settings and push the page. The picker remains a full-screen cover over the `TabView`, so it appears over whichever tab is selected and returns there on close. On launch after onboarding, Home is selected. Each tab owns its `NavigationStack` path, so switching tabs keeps each tab's position.
@@ -804,7 +915,7 @@ flowchart TB
 |---|---|
 | `OverviewFilterModel`, `PeriodChoice`, `CustomRangeSheet` (9.1) | Shared Filter_State behind the Filter Row on Activity and Insights |
 | `InsightsSectionView`, `InsightsRows` (9.2) | Insights tab |
-| `InsightsChartView` (9.3) | Insights tab |
+| `InsightsChartView` (9.3) | Replaced by `BucketChartView` on Insights and Activity (2026-12-26) |
 | `InsightsPresenter+History`, `HistoryRowView` (9.3) | Activity `List` sections and rows |
 | `InsightsEmptyView` (9.3) | Activity and Insights empty states |
 | Live observation and launch defaults (9.4) | Unchanged; owned by the shell's shared Filter_State |
@@ -823,7 +934,7 @@ flowchart TB
 | Cards (display name, color, merge, delete) | Settings › Cards | Picker capsule, filter menu, card breakdown, Data management link |
 | Card aliases | Created by payments; changed only by merge on Settings › Cards | Card list and detail |
 | Default currency | Settings › Currency | Manual form default, new-budget default |
-| Budgets (limit, notification, delete) | Settings › Budgets | Home and Insights progress, Spending pace |
+| Budgets (limit, notification, delete) | Settings › Budgets | Home and Insights progress, Insights pace section |
 | Merchant rules | Settings › Merchant rules | Picker "Rule: ‹category›" with a link |
 | Automation (external, in Shortcuts) | Settings › Automation guide (same component in onboarding) | Home setup reminder and empty-capture warning link to it |
 | Last capture time and Empty_Capture status | Derived from captures; shown in Settings › Automation guide | Home warning |
@@ -831,6 +942,8 @@ flowchart TB
 | Signing_Expiry | Derived from the profile; shown in Settings › About | Home reinstall reminder |
 | Filter_State (period, card, category) | One shared model, edited through the Filter Row on Activity and Insights | Capsule labels |
 | Bulk deletion and Reset all data | Settings › Data management | none |
+| Backups, restore and CSV export | Settings › Data management | none |
+| Chart_Selection | Activity Bucket_Chart (temporary) | Selection_Chip |
 
 The expense category appears three times because assigning a category is a quick action on one field, not a configuration. All three paths call the same `assign` command, and none of them edits categories themselves.
 
@@ -908,7 +1021,12 @@ iCloud sync is out of scope for v1. When it is added, it will need the paid Appl
 | Budget limit not greater than zero | Keep the form open with a validation message. |
 | Merchant rule whose category is archived | Treat the rule as inactive: captures stay pending, and Settings marks the rule with fix actions. |
 | Budget notification permission denied | Keep showing progress; skip the notification without prompting. |
-| Spending pace for a past or custom period | Show the total and a note that pace applies only to the current period. |
+| Spending pace for a past or custom period | Hide the pace section and show the whole-period comparison (27.16). |
+| Category_Action for a filed or deleted payment | Change nothing. |
+| Category_Action for an archived category | Keep the payment pending and post its notification again with current actions. |
+| Backup file that fails validation | Change nothing and show the `BackupIssue` as a message; a newer format version says to update the app. |
+| Restore save failure | Roll back, run no side effect and show an alert with Retry. |
+| Chart gesture inside the scrolling list | A tap selects, hold-and-drag selects a range, a swipe scrolls; VoiceOver uses the bar actions. |
 | Merchant search with no match | Show `ContentUnavailableView.search` for the search text. |
 
 Errors shown to users are localized and actionable. Logs use category names and error codes only; amounts, merchants, notes, card names and category names are private.
@@ -1199,8 +1317,37 @@ For every generated expense collection, period, current instant and calendar, ea
 
 **Validates: Requirements 27.3, 27.5, 27.14, 27.15, 27.16, 32.4**
 
+### Property 29: Chart_Selection membership
+For every generated expense collection, filter query, calendar, time zone and contiguous range of chart buckets:
+- the selection's interval runs from the first selected bucket's start to the next bucket's start, or the period end, and the intervals of all single buckets partition the period;
+- the members are exactly the matching expenses whose payment date lies in that interval, in their original order;
+- for each currency, the members' total equals the sum of the selected buckets' totals of that currency;
+- a selection of all buckets has exactly the matching expenses.
+**Validates: Requirements 33.5, 33.6, 33.7, 33.15**
+### Property 30: Cumulative pace series
+For every Current_Period kind, current instant, calendar and time zone, and generated expenses in the period and the preceding period:
+- the running totals are non-decreasing, start with the first day's total, and the current series ends at the current day with the spent amount;
+- the preceding series ends with the preceding period's total;
+- the same-point difference equals the current running total minus the preceding running total at the same day index, capped at the preceding period's last day;
+- every value equals a reference that sums integer minor units per local day.
+**Validates: Requirements 32.10, 32.11, 32.12**
+### Property 31: Notification category actions
+For every generated expense, suggestion, quick set and set of active categories:
+- the actions are the first three distinct active categories of the suggestion followed by the quick set, in that order;
+- an expense without an amount, or a possible duplicate, gets no actions;
+- applying an action to an expense that is not pending, or with an inactive category, changes no stored value.
+**Validates: Requirements 35.1, 35.2, 35.3, 35.6, 35.7**
+### Property 32: Backup round trip and validation
+For every generated store content (Unicode merchants and notes, every currency, boundary amounts and dates, cards with several aliases, card quick sets, archived categories):
+- restoring an encoded backup gives the same records as the original;
+- a single corruption (a duplicate ID, a dangling category or card reference, a non-canonical or zero amount, a missing built-in category, an alias shared by two cards, an invalid quick set, a newer version) is rejected with its `BackupIssue`, and the store is unchanged.
+**Validates: Requirements 36.2, 36.3, 36.4, 36.5, 36.6, 36.8, 36.11, 36.12**
+### Property 33: CSV export
+For every generated expense collection with names that contain commas, quotes, line breaks, emoji and leading `=`, `+`, `-` or `@`:
+- an RFC 4180 reader in the test gets back one row per expense, newest first, with the header first;
+- each field equals the expense's value after the apostrophe prefix rule, and amounts are canonical decimal text.
+**Validates: Requirements 36.13, 36.14**
 ## Testing Strategy
-
 ### Cross-platform tests on Ubuntu and macOS
 
 `ExpenseCoreTests` cover parsers, normalization, quick-set policies, duplicate detection, suggestions, periods, insights and provisioning-profile expiry logic. `DevEnvironmentCoreTests` cover manifest parsing and cleanup planning. In addition to the 28 property tests above (Properties 18 to 25, 27 and 28 also run here; Property 26 runs against an in-memory Core Data store on macOS), example tests cover the fixed symbol mapping, required amount strings, built-in category catalog, named period list, malformed or missing provisioning profiles and incomplete Install Kits. `swift test` is the primary Ubuntu validation command and also runs in the Ubuntu CI job.
@@ -1243,8 +1390,22 @@ A real iPhone is required to validate the Wallet Transaction automation, card fi
 - **UI tests:** tab order and launch selection; the Filter Row shared between Activity and Insights, the menu checkmarks, 44-point frames and horizontal scrolling at accessibility sizes; Activity search, swipe actions and scroll position after the editor; Home sections; Settings ownership (no editor outside the owning page); the Data management confirmations and `RESET` gating; the Budgets and Merchant rules pages; and the picker rule switch and read-only rule. These tests also cover the Overview cases of superseded task 9.5: filters, boundary dates, amountless pending exclusion, grouping, multi-currency, chart granularity, empty states, the editing route and live updates.
 - **Smooth-scrolling UI test:** the app launches with a deterministic `-demoData longHistory` fixture of 1,000 payments over 365 days and swipes through the Activity list with fixed-velocity drags. After each drag it records the `minY` of several tracked row identifiers. While a row stays visible, its successive positions must change monotonically in the drag direction and by no more than the drag distance plus deceleration, so a reverse or extra movement fails as a Content_Offset_Jump. Returning to the top must restore the first row's original position. The test also runs `measure(metrics: [XCTOSSignpostMetric.scrollingAndDecelerationMetric])` and exports the hitch ratio as an artifact. Simulator timing is not representative, so only the jump assertion gates CI, and the 5 ms/s hitch target is checked on the device.
 
+### Tests added by the 2026-12-26 amendment
+- **Property tests:** Properties 29 to 33 run in ExpenseCore on Ubuntu and macOS. Properties 29, 30 and 32 run at least 500 cases, because they cover calendars, Unicode and boundary values; 31 and 33 run at least 200.
+- **Integration tests:**
+  - Chart_Selection through `ActivityModel` and the shared Filter_State, including clearing on filter change.
+  - Every drill-down focus.
+  - Notification category registration, background assign, and stale or inactive actions, through the fake notification center.
+  - Restore through the coordinator: notifications, badge and filters, with rollback on a failed save.
+  - The CSV and backup files written by the app.
+- **UI tests:**
+  - Every axis label exists for a 31-day month at the default size, and the chart scrolls at accessibility sizes.
+  - Tap and hold-and-drag selection, the chip and clear on the Activity chart.
+  - The donut's Show payments and the Insights bar opening Activity.
+  - Home drill-downs.
+  - The Backup section's confirmation counts and the invalid-file message, using bundled Debug fixture files, because the system file picker cannot be driven reliably.
+- **Device checks:** the owner checks the chart gestures with a finger, a Category_Action from a real notification on the Lock Screen, and a backup saved to Files and restored after a reinstall.
 ### Development environment
-
 - **Ubuntu 24.04 (current):** Swift 6.4.3 and swiftly 1.2.0 were installed for this project and are recorded as project-added; `usbmuxd` was already present and is recorded as pre-existing. The listed Swift APT libraries, GitHub CLI and `libimobiledevice-utils` are still absent until `dev-setup.sh` guides their installation.
 - **GitHub:** the public `pypetrov/TapSpend` repository already exists, `main` tracks `origin/main`, and the approved spec will be committed. The GitHub CLI authenticates only for Actions monitoring and artifact download; Git push already works and global Git configuration is not changed.
 - **iPhone tooling on Ubuntu:** pinned xtool (official-commit build with the anisette fix, replacing 1.24.0), pre-existing `usbmuxd` and project-added `libimobiledevice-utils` sign, install and inspect the device. xtool credentials stay under `~/.config/xtool` and are preserved after cleanup.
@@ -1287,4 +1448,8 @@ A real iPhone is required to validate the Wallet Transaction automation, card fi
 | 29 | Sectioned `List` with row-level cells and swipe actions | Smooth-scrolling UI test and device check |
 | 30 | `MerchantRule`, `MerchantRuleMatcher`, capture-time filing, Merchant rules page | Properties 9 and 20, capture integration |
 | 31 | `Budget`, limit revisions, `BudgetEvaluator`, `BudgetAlertCoordinator`, Budgets page | Properties 21–24 and notification tests |
-| 32 | `SpendingPaceCalculator`, Spending pace page | Property 25 and pace UI tests |
+| 32 | `SpendingPaceCalculator` with the cumulative series, pace section on Insights (amended 2026-12-26) | Properties 25 and 30 and pace UI tests |
+| 33 | `BucketChartView` axis rule and gestures, `ChartSelection`, Activity chart, Insights donut | Property 29 and chart UI tests |
+| 34 | `AppRoute.activity(ActivityFocus)` and the shell's focus handling | Drill-down integration and UI tests |
+| 35 | `CategoryActionPlanner`, notification categories, background assign | Property 31 and notification integration, device check |
+| 36 | `BackupDocument`, `BackupCodec`, `CSVExporter`, `restore` command, Backup section | Properties 32–33, restore integration, device check |

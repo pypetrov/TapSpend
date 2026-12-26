@@ -16,7 +16,7 @@ Decisions: the app is named TapSpend and is for the developer's personal use; no
 
 Build and installation: the code lives in the public GitHub repository pypetrov/TapSpend. GitHub's macOS machines build and test the app, and the developer installs it from the Ubuntu laptop over the USB cable with a free Apple ID, so the app uses no capability that requires the paid Apple Developer Program. Free signing lasts 7 days, so the app reminds the user to reinstall. When development ends, the development tools are removed from the laptop except a small install kit for the weekly reinstall.
 
-Out of scope for this version: iCloud sync (planned for a later version), FinanceKit, bank APIs (PSD2 aggregators), capturing bank-app notifications, currency conversion, data export, iPad, Apple Watch, App Store submission and on-device re-signing tools such as SideStore. A Home Screen widget is to be discussed; it has no requirements yet and is the last task group.
+Out of scope for this version: iCloud sync (planned for a later version), FinanceKit, bank APIs (PSD2 aggregators), capturing bank-app notifications, currency conversion, cloud backup, iPad, Apple Watch, App Store submission and on-device re-signing tools such as SideStore. A Home Screen widget is to be discussed; it has no requirements yet and is the last task group.
 
 ### Amendment 2026-12-20: findings from iPhone testing
 
@@ -37,7 +37,19 @@ Assumptions recorded with the amendment:
 - A Budget's scope, period kind and currency are fixed after creation; only its limit and its notification setting can be edited.
 - A Merchant_Rule files a capture automatically only when the capture has a valid amount and is not a possible duplicate; otherwise the payment stays pending with the rule's category suggested.
 - Reset all data keeps the preferences (Default_Currency, App_Lock, onboarding completion) and the automation status (most recent Automated_Capture time and its Empty_Capture status).
-
+### Amendment 2026-12-26: interactive charts, notification actions and backups
+After using the four-tab build, the user asked for charts that lead to their payments, a label for every day on the charts, categories on the payment notification and a way to back up the data. This amendment adds Requirements 33 to 36 and changes Requirements 14, 27 and 32:
+- Every chart labels every day or month on its axis. A chart whose labels do not fit scrolls sideways instead of skipping labels (Requirement 33).
+- The Activity_Screen gets a chart whose bars select payments: one bar, or a range by holding and dragging (Requirement 33). Every total and ranking on Home and Insights opens the payments behind it (Requirement 34).
+- Spending pace becomes a section of the Insights_Screen with a cumulative chart. It replaces the separate page, so no figure is shown twice (Requirement 32, amended).
+- The fallback notification offers category buttons, so a payment can be filed without opening the app (Requirement 35).
+- The user can save a backup file, restore it and export payments as CSV, because the data lives only on this iPhone and the app is reinstalled every week (Requirement 36).
+- Recurring-payment detection was discussed and deferred; it has no requirements yet.
+Assumptions recorded with this amendment:
+- The Activity chart plots one currency at a time. Selecting bars narrows the list by date, across all currencies.
+- A Chart_Selection is temporary. It is not saved, and it is cleared when the Filter_State changes.
+- Category_Actions are offered only for a Pending_Payment with a valid amount that is not a possible duplicate, because the picker's amount entry and duplicate warning must not be skipped.
+- A restore replaces the data and keeps the preferences, like Reset all data. Backup files leave the iPhone only through the system file exporter.
 ## Glossary
 
 - **TapSpend_App**: The iPhone application specified in this document, running on iOS 26 or later.
@@ -69,7 +81,7 @@ Assumptions recorded with the amendment:
 - **Home_Screen**: The Home tab of the TapSpend_App, showing reminders and warnings, the pending banner, the This month spending summary, top categories, recent Expenses and budget progress (amended 2026-12-20; originally the single Overview screen that also contained the Insights_View).
 - **Tab_Bar**: The native iOS tab bar of the TapSpend_App with the tabs Home, Activity, Insights and Settings.
 - **Activity_Screen**: The Activity tab, which lists the Expenses matching the Filter_State grouped by day, with merchant search, swipe actions and a link to the Pending_Inbox.
-- **Insights_Screen**: The Insights tab, which shows totals, breakdowns, charts, top merchants, averages, trends, budget progress and the Spending_Pace_Page for the Filter_State.
+- **Insights_Screen**: The Insights tab, which shows totals, breakdowns, charts, top merchants, averages, trends, budget progress and the Spending_Pace_Section for the Filter_State (amended 2026-12-26; originally linked to a Spending_Pace_Page).
 - **Filter_State**: The one shared model that holds the selected period, card filter and category filter of the Activity_Screen and the Insights_Screen.
 - **Filter_Row**: One horizontal row of compact capsule buttons for the period, card and category filters, each opening a native menu.
 - **Current_Period**: A selected period that contains the current time: Today, This week, This month or This year.
@@ -90,8 +102,15 @@ Assumptions recorded with the amendment:
 - **Budget_Period**: One occurrence of a Budget's period kind, as resolved by the Period_Resolver.
 - **Budget_Evaluator**: The ExpenseCore component that computes, for each Budget_Period of a Budget, the limit in force and the amount spent.
 - **Budgets_Screen**: The page of the Settings_Screen that is the Owning_Screen for Budgets.
-- **Spending_Pace_Page**: The page of the Insights_Screen that shows the amount spent so far, the projection to the end of the period, the comparison with the previous period and the budget remaining per day.
-- **Spending_Pace_Calculator**: The ExpenseCore component that computes the values of the Spending_Pace_Page.
+- **Spending_Pace_Page**: Superseded by Spending_Pace_Section (2026-12-26).
+- **Spending_Pace_Section**: The section of the Insights_Screen, for each currency, that shows the amount spent so far, the projection to the end of the period, the comparison with the same point of the preceding period, a cumulative chart and the budget remaining per day.
+- **Spending_Pace_Calculator**: The ExpenseCore component that computes the values and the cumulative series of the Spending_Pace_Section.
+- **Bucket_Chart**: A bar chart with one bar per day of the selected period, or one bar per month for periods longer than 31 days, plotting the total of one currency per bar.
+- **Chart_Selection**: One bar or a contiguous range of bars of the Activity_Screen's Bucket_Chart that narrows the Activity list to the Expenses paid in those bars' days or months.
+- **Selection_Chip**: The compact label under the Activity Bucket_Chart that names the Chart_Selection, states its number of Expenses and totals, and clears it.
+- **Drill_Down**: Opening the Activity_Screen with the filters, search text or Chart_Selection that show exactly the Expenses behind a figure the user chose on the Home_Screen or the Insights_Screen.
+- **Category_Action**: A button on the Fallback_Notifier's notification that assigns one category to its Pending_Payment without opening the TapSpend_App.
+- **Backup_File**: A JSON file created by the TapSpend_App on request that holds every Expense, category, card, Card_Alias, quick set, Budget and Merchant_Rule, and that the TapSpend_App can restore.
 - **SF_Symbol**: An icon from Apple's built-in SF Symbols set.
 - **String_Catalog**: Xcode's localization file format (.xcstrings) that holds every user-facing text and its translations.
 - **App_Lock**: The optional protection that requires Face ID, Touch ID or the device passcode to view the TapSpend_App.
@@ -313,7 +332,7 @@ Assumptions recorded with the amendment:
 5. THE Insights_View SHALL group Pending_Payments that have an amount into an Uncategorized entry of the per-category breakdown.
 6. THE Insights_View SHALL exclude Pending_Payments without an amount from totals and breakdowns.
 7. THE Insights_View SHALL display a per-card breakdown that shows each card's total ordered by descending total, with Expenses without a card grouped into an Unknown card entry.
-8. THE Insights_View SHALL display a chart of daily totals for periods of up to 31 days and of monthly totals for longer periods.
+8. THE Insights_View SHALL display a chart of daily totals for periods of up to 31 days and of monthly totals for longer periods (amended 2026-12-26: every day or month is labeled, see criteria 33.1 and 33.2).
 9. THE Insights_View SHALL list the matching Expenses grouped by day, newest first.
 10. WHEN the user selects an Expense in the list, THE TapSpend_App SHALL open that Expense for editing.
 11. IF the matching Expenses use more than one currency, THEN THE Insights_View SHALL show totals and breakdowns separately for each currency without converting between currencies.
@@ -372,7 +391,7 @@ Assumptions recorded with the amendment:
 2. THE ExpenseCore package SHALL build and pass its full test suite with Swift 6.4 on Ubuntu 24.04.
 3. THE ExpenseCore package SHALL build and pass its full test suite with Xcode 27 on macOS.
 4. THE ExpenseCore package SHALL contain the Amount_Parser, the Period_Resolver, the Insights_View aggregation, the Quick_Categories validation, the Wallet_Card_Name matching, the duplicate detection, the category suggestion logic, and the Signing_Expiry reading and reminder timing.
-5. THE ExpenseCore package SHALL contain the Empty_Capture classification, the Card_Alias matching and Card_Merge planning, the merchant search, the Home_Screen and Insights_Screen projections, the Merchant_Rule matching, the Budget_Evaluator and the Spending_Pace_Calculator.
+5. THE ExpenseCore package SHALL contain the Empty_Capture classification, the Card_Alias matching and Card_Merge planning, the merchant search, the Home_Screen and Insights_Screen projections, the Merchant_Rule matching, the Budget_Evaluator and the Spending_Pace_Calculator, and (amended 2026-12-26) the Chart_Selection membership, the cumulative pace series, the Category_Action planning, the Backup_File encoding and validation, and the CSV export.
 
 ### Requirement 19: Personal installation on the iPhone
 
@@ -533,7 +552,7 @@ Assumptions recorded with the amendment:
 13. THE Insights_Screen SHALL display the per-currency totals, breakdowns and charts of Requirement 14 for the Filter_State.
 14. THE Insights_Screen SHALL display, for each currency, up to 5 Normalized_Merchants with the highest totals for the Filter_State, each with its total and number of Expenses.
 15. THE Insights_Screen SHALL display, for each currency, the average spending per day, equal to the total divided by the number of local days of the selected period that have started at the current time.
-16. THE Insights_Screen SHALL display, for each currency, the difference between the total of the selected period and the total of the preceding period, which is the previous period of the same kind or, for a Custom range, the range of the same number of days that ends at its start.
+16. WHILE the selected period is not a Current_Period, THE Insights_Screen SHALL display, for each currency, the difference between the total of the selected period and the total of the preceding period, which is the previous period of the same kind or, for a Custom range, the range of the same number of days that ends at its start (amended 2026-12-26: for a Current_Period the Spending_Pace_Section shows the comparison of criterion 32.12 instead).
 17. THE Settings_Screen SHALL list categories, quick categories, cards, currency, budgets, merchant rules, the Automation_Guide with the most recent Automated_Capture time, App_Lock, the Data_Management_Screen and the signing information with the Signing_Expiry date.
 18. THE Home_Screen and the Activity_Screen SHALL offer an Add expense action that opens the manual expense form.
 19. WHEN the TapSpend_App routes to the Category_Picker, THE TapSpend_App SHALL present the Category_Picker over the selected tab and return to that tab when the Category_Picker closes.
@@ -624,17 +643,82 @@ Assumptions recorded with the amendment:
 26. WHILE the category of a category Budget is archived, THE Budgets_Screen SHALL show the Budget with an archived label.
 27. WHILE the category of a category Budget is archived, THE Budget_Evaluator SHALL continue to evaluate the Budget.
 
-### Requirement 32: Spending pace and budget insights
-
+### Requirement 32: Spending pace and budget insights (amended 2026-12-26)
 **User Story:** As a user, I want to see how fast I am spending in the current period and how much budget is left per day, so that I can adjust before the period ends.
-
 #### Acceptance Criteria
-
-1. THE Insights_Screen SHALL provide a link to the Spending_Pace_Page.
-2. WHILE the selected period is a Current_Period, THE Spending_Pace_Page SHALL display, for each currency, the amount spent so far for the Filter_State.
-3. WHILE the selected period is a Current_Period, THE Spending_Pace_Page SHALL display, for each currency, a projection to the end of the period equal to the spent amount multiplied by the number of local days in the period and divided by the number of elapsed days, where elapsed days are the local days from the period start through the current day inclusive.
-4. WHILE the selected period is a Current_Period, THE Spending_Pace_Page SHALL display, for each currency, the total of the previous period of the same kind and the difference between the projection and that total.
-5. WHILE the selected period is a Current_Period, the card filter selects all cards, and a Budget exists with the kind of the period, the currency and a scope equal to the category filter, THE Spending_Pace_Page SHALL display the budget remaining per day, equal to the limit minus the spent amount divided by the remaining days including the current day, or zero when the spent amount reaches the limit.
-6. IF the selected period is not a Current_Period, THEN THE Spending_Pace_Page SHALL display the period total and a note that pace applies only to the current day, week, month or year.
+1. Superseded by 32.9 (2026-12-26): THE Insights_Screen SHALL provide a link to the Spending_Pace_Page.
+2. WHILE the selected period is a Current_Period, THE Spending_Pace_Section SHALL display, for each currency, the amount spent so far for the Filter_State.
+3. WHILE the selected period is a Current_Period, THE Spending_Pace_Section SHALL display, for each currency, a projection to the end of the period equal to the spent amount multiplied by the number of local days in the period and divided by the number of elapsed days, where elapsed days are the local days from the period start through the current day inclusive.
+4. WHILE the selected period is a Current_Period, THE Spending_Pace_Section SHALL display, for each currency, the total of the previous period of the same kind and the difference between the projection and that total.
+5. WHILE the selected period is a Current_Period, the card filter selects all cards, and a Budget exists with the kind of the period, the currency and a scope equal to the category filter, THE Spending_Pace_Section SHALL display the budget remaining per day, equal to the limit minus the spent amount divided by the remaining days including the current day, or zero when the spent amount reaches the limit.
+6. Superseded by 32.13 (2026-12-26): IF the selected period is not a Current_Period, THEN THE Spending_Pace_Page SHALL display the period total and a note that pace applies only to the current day, week, month or year.
 7. THE Spending_Pace_Calculator SHALL compute projections and remaining amounts with exact decimal arithmetic, multiplying before dividing, and round only the displayed values to the fraction digits of the currency.
 8. THE Spending_Pace_Calculator SHALL count days with the Period_Resolver, so that a day with a daylight-saving transition counts as one day.
+9. THE Insights_Screen SHALL show the Spending_Pace_Section for each currency inside that currency's section, without a separate page.
+10. WHILE the selected period is a Current_Period, THE Spending_Pace_Section SHALL display a cumulative chart with the running total of the selected period through the current day, the running total of the preceding period aligned by day of the period, and the projection drawn from the current running total to the projected total at the end of the period.
+11. WHEN the user touches or drags across the cumulative chart, THE Spending_Pace_Section SHALL display, for the touched day of the period, the running totals of the selected period and of the preceding period.
+12. WHILE the selected period is a Current_Period, THE Spending_Pace_Section SHALL display, for each currency, the difference between the running total through the current day and the running total of the preceding period through the same day of the period, or through its last day when the preceding period has fewer days.
+13. IF the selected period is not a Current_Period, THEN THE Insights_Screen SHALL hide the Spending_Pace_Section and display the comparison of criterion 27.16.
+14. THE cumulative chart SHALL label its days or months by the rule of criteria 33.1 and 33.2.
+### Requirement 33: Interactive charts
+**User Story:** As a user, I want to read every day on a chart and tap or drag across bars to see the payments behind them, so that a spike leads me straight to its payments.
+#### Acceptance Criteria
+1. THE Bucket_Chart SHALL label every bar on its horizontal axis: each day bar with its day of the month and each month bar with its abbreviated month name.
+2. IF the labels of all bars do not fit the chart's width at the current Dynamic Type size, THEN THE Bucket_Chart SHALL scroll horizontally, show as many whole bars as fit, and first show the bar that contains the current time or, for a past period, the last bar.
+3. THE Activity_Screen SHALL display, above its list, a Bucket_Chart of the Expenses that match the Filter_State.
+4. WHILE the matching Expenses use more than one currency, THE Activity_Screen SHALL plot the Default_Currency when it is among them and otherwise the currency with the most matching Expenses, and SHALL offer a menu to plot another of those currencies.
+5. WHEN the user taps a bar of the Activity Bucket_Chart, THE Activity_Screen SHALL highlight that bar and list only the matching Expenses whose payment date lies in that bar's day or month.
+6. WHEN the user touches and holds a bar and then drags across further bars, THE Activity_Screen SHALL select the contiguous range of bars from the first to the last touched bar and list only the matching Expenses whose payment date lies in that range.
+7. WHILE a Chart_Selection is active, THE Activity_Screen SHALL display a Selection_Chip with the selected day, month or range, the number of listed Expenses, their total in each currency and a control that clears the Chart_Selection.
+8. WHEN the user clears the Chart_Selection, taps the only selected bar again or changes the Filter_State, THE Activity_Screen SHALL clear the Chart_Selection and list every Expense that matches the Filter_State.
+9. WHILE a Chart_Selection is active, THE Activity_Screen SHALL apply the merchant search of criterion 27.9 to the Expenses of the Chart_Selection.
+10. WHEN the user taps a bar or selects a range of bars on the Insights_Screen Bucket_Chart, THE TapSpend_App SHALL open the Activity_Screen with the same Chart_Selection.
+11. THE Insights_Screen SHALL display, for each currency, a donut chart of the per-category breakdown of criterion 14.4.
+12. WHEN the user taps a sector of the donut chart, THE Insights_Screen SHALL highlight that sector and show the category's name, total and share in the centre of the donut with a Show payments action.
+13. THE Bucket_Chart, the donut chart and the cumulative chart SHALL expose each bar, sector and day to assistive technologies with its full label, and SHALL let assistive technologies select a bar or a range and clear the selection without a drag gesture.
+14. THE Activity Bucket_Chart SHALL keep a fixed height that includes the Selection_Chip, so that selecting, clearing or changing the plotted currency does not move the list below the chart.
+15. THE Chart_Selection SHALL use the bar intervals of the Insights_View aggregation, so that the listed Expenses of the plotted currency add up exactly to the heights of the selected bars.
+### Requirement 34: Drill-down to payments
+**User Story:** As a user, I want every total and ranking to open the payments behind it, so that I can check any number.
+#### Acceptance Criteria
+1. WHEN the user chooses Show payments for a category on the Insights_Screen, from its breakdown row or its donut sector, THE TapSpend_App SHALL open the Activity_Screen with the Filter_State category set to that category and the period and card filters unchanged.
+2. WHEN the user chooses Show payments for the Uncategorized entry, THE TapSpend_App SHALL open the Pending_Inbox from the Activity_Screen.
+3. WHEN the user chooses Show payments for a card row on the Insights_Screen, THE TapSpend_App SHALL open the Activity_Screen with the Filter_State card set to that card and the period and category filters unchanged.
+4. THE Insights_Screen SHALL NOT offer Show payments for the Unknown card entry, which the Filter_State cannot express.
+5. WHEN the user chooses Show payments for a merchant row on the Insights_Screen, THE TapSpend_App SHALL open the Activity_Screen with the merchant search text set to that merchant's name.
+6. WHEN the user taps a top category on the Home_Screen, THE TapSpend_App SHALL open the Activity_Screen with the Filter_State set to This month, all cards and that category.
+7. WHEN the user taps the This month summary of a currency on the Home_Screen, THE TapSpend_App SHALL open the Activity_Screen with the Filter_State set to This month, all cards and all categories.
+8. WHEN the TapSpend_App opens the Activity_Screen for a Drill_Down, THE Activity_Screen SHALL clear the search text and the Chart_Selection that the Drill_Down does not set and SHALL show its list from the top.
+9. THE Filter_Row SHALL show the filters that a Drill_Down applied, so that the user can change or reset them there.
+### Requirement 35: Categorizing from the notification
+**User Story:** As a user, I want to file a payment straight from its notification, so that I do not have to open the app.
+#### Acceptance Criteria
+1. WHEN the Fallback_Notifier posts a notification for a Pending_Payment that has a valid amount and is not a possible duplicate, THE notification SHALL offer up to 3 Category_Actions followed by a Choose action.
+2. THE Category_Actions SHALL be the suggested category of Requirement 10 when one exists, followed by the Quick_Categories that apply to the payment's card in their saved order, without repeats, limited to active categories and to the first 3.
+3. WHILE a Pending_Payment has no valid amount or is a possible duplicate, THE Fallback_Notifier SHALL offer only the Choose action on its notification.
+4. WHEN the user chooses the Choose action, THE TapSpend_App SHALL open the Category_Picker for that Pending_Payment.
+5. WHEN the user chooses a Category_Action, THE TapSpend_App SHALL assign that category to the Pending_Payment with the command of criterion 27.11, remove the payment's notifications and update the badge, without bringing the TapSpend_App to the foreground.
+6. IF the Expense is no longer a Pending_Payment or no longer exists when a Category_Action arrives, THEN THE TapSpend_App SHALL change nothing.
+7. IF the chosen category is archived or deleted when a Category_Action arrives and the Expense is still a Pending_Payment, THEN THE TapSpend_App SHALL keep the payment pending and post its notification again with the current Category_Actions.
+8. WHILE App_Lock is enabled, THE Category_Actions SHALL require device authentication before they run.
+9. THE notification's action identifiers and payload SHALL identify the payment and the categories only by UUID.
+10. WHEN categories or Quick_Categories change, THE Fallback_Notifier SHALL use the changed values for every notification it posts afterwards.
+### Requirement 36: Backup, restore and export
+**User Story:** As the only user, whose data lives only on this iPhone and who reinstalls the app every week, I want to save a backup file, restore it and export my payments, so that I cannot lose my history.
+#### Acceptance Criteria
+1. THE Data_Management_Screen SHALL offer Create backup, Restore from backup and Export payments as CSV.
+2. WHEN the user chooses Create backup, THE TapSpend_App SHALL write one Backup_File with every Expense, every category with its name, SF_Symbol, color and archive state, every card with its Card_Aliases, the Default_Quick_Set, every Card_Quick_Set, every Budget with its limit history and every Merchant_Rule, and SHALL let the user save it with the system file exporter.
+3. THE Backup_File SHALL be UTF-8 JSON with a format version, its creation time and the app version, and SHALL store every amount as canonical decimal text.
+4. WHEN the user picks a file to restore, THE TapSpend_App SHALL validate the whole file before changing any data: a supported format version, readable records, unique record identifiers, amounts greater than zero in canonical text, every referenced category and card present in the file, every built-in category present, every normalized Card_Alias assigned to one card, and every quick set valid under Requirement 3.
+5. IF the picked file fails validation, THEN THE TapSpend_App SHALL keep all data unchanged and display what is wrong.
+6. IF the picked file has a newer format version than the TapSpend_App supports, THEN THE TapSpend_App SHALL keep all data unchanged and state that a newer version of the app made the file.
+7. WHEN the picked file is valid, THE TapSpend_App SHALL ask for confirmation in a native confirmation dialog that states the number of Expenses and cards that will be replaced and the number of Expenses and cards in the file.
+8. WHEN the user confirms a restore, THE TapSpend_App SHALL replace every Expense, card, Card_Alias, quick set, category, Budget and Merchant_Rule with the contents of the file in one transaction and SHALL keep the preferences and automation status of criterion 25.11.
+9. WHEN a restore completes, THE TapSpend_App SHALL apply the notification, badge and filter consistency of criteria 25.14 to 25.17.
+10. IF a restore cannot be saved, THEN THE TapSpend_App SHALL keep all data unchanged and display an error message.
+11. WHEN a Backup_File created by the TapSpend_App is restored, THE Expense_Store SHALL contain exactly the records that were stored when the Backup_File was created.
+12. WHEN the user picks a Backup_File with an older format version, THE TapSpend_App SHALL restore it and treat the kinds of records that version did not contain as empty.
+13. WHEN the user chooses Export payments, THE TapSpend_App SHALL write a CSV file with a header row and one row per Expense, newest first, holding the payment date and time with its UTC offset, the amount as canonical decimal text, the currency code, the merchant, the category name or nothing for a Pending_Payment, the card display name, the note and the source, and SHALL let the user save it with the system file exporter.
+14. THE CSV file SHALL follow RFC 4180 quoting and SHALL prefix a text cell that starts with "=", "+", "-" or "@" with an apostrophe, so that spreadsheet apps do not evaluate it as a formula.
+15. THE TapSpend_App SHALL write Backup_Files and CSV files only when the user asks and only to the location the user chooses in the system file exporter, and SHALL never send them over a network itself.
+16. THE Data_Management_Screen SHALL show the date of the most recent Backup_File the user saved.

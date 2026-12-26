@@ -36,6 +36,14 @@ The setup verified on the owner's iPhone (iOS 26.5.2), now in the in-app Automat
 - **Budgets** are optional and never required. A budget is one recurring definition (day, week, month or year) that carries over to the next period. Each budget is configured in one place, Settings > Budgets.
 - **Merchant rules** are optional and created by the owner. They are the only allowed source of automatic categorization. They must be lightweight: no background work and no heavy storage.
 - **Data management** is an admin page with delete, bulk delete, merge and "Reset all data". It is meant for testing and later use.
+- **Charts (2026-12-26):**
+  - Every chart labels every day, for example 23, 24, 25, never every other day. A chart scrolls sideways when the labels don't fit.
+  - The Activity chart selects one bar, or a range by holding and dragging, and narrows the list to those payments.
+  - Every Home and Insights figure opens the payments behind it (drill-down).
+- **Spending pace (2026-12-26)** is a section of Insights with a cumulative chart, not a separate page, so no figure is shown twice.
+- **Notification category buttons (2026-12-26):** the fallback notification gets category buttons, so a payment can be filed without opening the app.
+- **Backups (2026-12-26):** a backup file, restore and CSV export, because the data lives only on the iPhone and the app is reinstalled weekly. Files leave the phone only through the system file exporter.
+- **Recurring-payment detection** was discussed and deferred (task 24, to be discussed).
 - The Home Screen widget is the last task group and is still to be discussed.
 - iCloud sync may come later. It is not in scope now.
 

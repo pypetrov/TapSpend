@@ -472,26 +472,93 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Run all suites in CI. On the iPhone with the long-history Debug fixture, scroll Activity across many day sections and confirm there are no jumps or visible hitches at 60/120 Hz. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 26.8, 26.9, 29.3, 29.4_
 
-- [ ] 16. Add the Spending pace page
-  Show spent so far, the linear projection, the previous-period comparison and the budget remaining per day for the current period.
-  - _Requirements: 32.1_
-
-  - [ ] 16.1 Implement the Spending Pace Calculator
-    Count period and elapsed local days with the injected calendar, compute `spent × periodDays ÷ elapsedDays` in `Decimal` (multiplying first, `.plain` display rounding), and compute remaining per day rounded down when a limit is supplied.
-    - _Requirements: 18.5, 32.3, 32.5, 32.7, 32.8_
-
+- [ ] 21. Make the charts interactive and label every day
+  Label every bar, add the Activity chart with one-bar and range selection, add the Insights donut, and open the payments behind every Home and Insights figure.
+  - _Requirements: 33.1, 34.1_
+  - [ ] 21.1 Label every bar and scroll the chart when the labels do not fit
+    Replace `InsightsChartView` with a reusable `BucketChartView`: `AxisMarks(values: .stride(by: .day))` (or `.month`), a `@ScaledMetric` minimum label width, horizontal scrolling with a visible domain of the bars that fit, and an initial position that shows the current or last bar. Check light default and dark accessibility XL screenshots for a 31-day month.
+    - _Requirements: 14.8, 33.1, 33.2_
+  - [ ] 21.2 Implement `ChartSelection` in ExpenseCore
+    Map a contiguous bucket range to its half-open interval, its member expenses in original order and its per-currency totals, reusing the aggregator's buckets.
+    - _Requirements: 18.5, 33.5, 33.6, 33.7, 33.15_
+  - [ ] 21.3 Write property test for Property 29: Chart_Selection membership (PBT)
+    Generate expenses, filter queries, calendars, daylight-saving time zones and bucket ranges for at least 500 iterations and compare with a reference; check the partition, membership, totals and the all-buckets case.
+    - _Requirements: 33.5, 33.6, 33.7, 33.15_
+  - [ ] 21.4 Add the Activity chart with one-bar and range selection
+    First verify on the Simulator that a tap, a hold-and-drag and a swipe can share the chart inside the `List`. Then add the chart as the list's first row with a fixed height. Add the plotted-currency menu, the Selection_Chip with clear, selection cleared on any Filter_State change, search applied within the selection, and VoiceOver bar actions (Show payments, Extend selection to next, Clear selection).
+    - _Requirements: 27.9, 33.3, 33.4, 33.5, 33.6, 33.7, 33.8, 33.9, 33.13, 33.14_
+  - [ ] 21.5 Add the Insights category donut with sector selection
+    Add a `SectorMark` donut per currency in the category colors with `chartAngleSelection`, a centre label with name, total and share, and a Show payments action; keep the exact breakdown rows below.
+    - _Requirements: 33.11, 33.12, 33.13_
+  - [ ] 21.6 Add drill-down from Home and Insights to Activity
+    Add `AppRoute.activity(ActivityFocus)`. Apply a focus to the shared Filter_State and the Activity model, clear what it does not set and scroll to the top. Wire the Insights bars, category rows and sectors, card rows (not Unknown card), merchant rows and Uncategorized (Pending Inbox), and the Home top categories and summaries.
+    - _Requirements: 33.10, 34.1, 34.2, 34.3, 34.4, 34.5, 34.6, 34.7, 34.8, 34.9_
+  - [ ] 21.7 Add chart and drill-down unit and UI tests
+    Cover every axis label of a 31-day month at the default size and scrolling at accessibility XL, tap and hold-and-drag selection with the chip and its totals, clearing on filter change, search within a selection, the donut's Show payments, and each drill-down source.
+    - _Requirements: 14.8, 33.1, 33.2, 33.5, 33.6, 33.7, 33.8, 33.9, 33.10, 33.12, 34.1, 34.3, 34.5, 34.6, 34.7, 34.8_
+  - [ ] 21.8 Checkpoint: validate the charts in CI and on the iPhone
+    Run all suites in CI. On the iPhone, select one bar and a range with a finger, scroll the chart and the list, and drill down from Home and Insights. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 33.2, 33.6, 33.14, 34.8_
+- [ ] 16. Add Spending pace to Insights (amended 2026-12-26)
+  Show spent so far, the linear projection, the same-point comparison with the previous period, a cumulative chart and the budget remaining per day inside each currency section of Insights, without a separate page.
+  - _Requirements: 32.9_
+  - [ ] 16.1 Implement the Spending Pace Calculator and the cumulative series
+    Count period and elapsed local days with the injected calendar, compute `spent × periodDays ÷ elapsedDays` in `Decimal` (multiplying first, `.plain` display rounding), compute remaining per day rounded down when a limit is supplied, and build the running totals of the period and the preceding period with the same-point difference.
+    - _Requirements: 18.5, 32.3, 32.5, 32.7, 32.8, 32.10, 32.12_
   - [ ] 16.2 Write property test for Property 25: Spending pace arithmetic (PBT)
     Generate period kinds, clocks, daylight-saving time zones, amounts and limits for at least 500 iterations and compare the results with an integer minor-unit reference.
     - _Requirements: 32.2, 32.3, 32.5, 32.7, 32.8_
-
-  - [ ] 16.3 Build the Spending pace page
-    Link it from Insights and show per currency the spent amount, the projection, the previous total and the difference for the Filter_State. Show the note for periods that are not current; budget remaining per day is added in 17.7.
-    - _Requirements: 32.1, 32.2, 32.3, 32.4, 32.6_
-
-  - [ ] 16.4 Add Spending pace unit and UI tests
-    Cover day, week, month and year periods, a daylight-saving day, the first and last day of a period, multiple currencies and the note for periods that are not current.
-    - _Requirements: 32.2, 32.3, 32.4, 32.6, 32.8_
-
+  - [ ] 16.3 Write property test for Property 30: Cumulative pace series (PBT)
+    Generate Current_Period kinds, clocks, calendars and expenses in both periods for at least 500 iterations and compare the running totals and the same-point difference with a minor-unit reference.
+    - _Requirements: 32.10, 32.11, 32.12_
+  - [ ] 16.4 Add the pace section to the Insights currency sections
+    For a Current_Period show spent, the projection, the previous total and the difference, the same-point comparison, and the cumulative chart (current solid, previous dashed, projection dotted, touch to read both running totals) using the 21.1 axis rule. For other periods hide the section and show the 27.16 comparison. Budget remaining per day is added in 17.7.
+    - _Requirements: 27.16, 32.2, 32.3, 32.4, 32.9, 32.10, 32.11, 32.12, 32.13, 32.14_
+  - [ ] 16.5 Add Spending pace unit and UI tests
+    Cover day, week, month and year periods, a daylight-saving day, the first and last day of a period, a shorter preceding month, multiple currencies, the touched-day readout, and the hidden section with the 27.16 line for periods that are not current.
+    - _Requirements: 32.2, 32.3, 32.4, 32.8, 32.11, 32.12, 32.13_
+- [ ] 22. Categorize payments from the notification
+  Add up to three category buttons and Choose to the fallback notification, and file the payment in the background with the same command as the picker.
+  - _Requirements: 35.1, 35.5_
+  - [ ] 22.1 Implement the `CategoryActionPlanner` in ExpenseCore
+    Return the first three distinct active categories of the suggestion followed by the card's quick set, and none for a payment without a valid amount or a possible duplicate.
+    - _Requirements: 18.5, 35.1, 35.2, 35.3_
+  - [ ] 22.2 Write property test for Property 31: Notification category actions (PBT)
+    Generate expenses, suggestions, quick sets and active-category sets for at least 200 iterations and verify the order, the limit, the exclusions and that a stale action changes nothing.
+    - _Requirements: 35.1, 35.2, 35.3, 35.6, 35.7_
+  - [ ] 22.3 Register notification categories and attach them when posting
+    Extend `NotificationCentering` with bounded `registeredCategories()` and `setCategories(_:)`, build one category per action list (`pending.actions.<ids>`, `assign.<uuid>` buttons and a foreground `choose`), keep the 24 most recent, and use current categories and quick sets for every new notification.
+    - _Requirements: 35.1, 35.3, 35.4, 35.9, 35.10_
+  - [ ] 22.4 Handle category actions in the background
+    In the notification delegate, open the store through the shared session, assign through the notifying repository only while the payment is pending and the category active, post again with fresh actions when the category became inactive, do nothing for filed or deleted payments, and complete within the `answer(within:)` bounds.
+    - _Requirements: 27.11, 35.5, 35.6, 35.7_
+  - [ ] 22.5 Add notification action integration tests and the device check
+    Cover registration, background assign with badge and notification removal, stale and inactive actions, amountless and duplicate payments and changed quick sets through the fake center. On the iPhone, file a real payment from its Lock Screen notification. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 35.1, 35.3, 35.5, 35.6, 35.7, 35.10_
+- [ ] 23. Back up, restore and export
+  Let the user save a Backup_File, restore it after validation in one transaction, and export payments as CSV, all through the system file exporter.
+  - _Requirements: 36.1, 36.15_
+  - [ ] 23.1 Implement `BackupDocument`, `BackupCodec` and `CSVExporter` in ExpenseCore
+    Encode format version 1 with sorted keys, ISO 8601 dates and canonical amounts; decode and validate everything before returning a `BackupIssue`; write RFC 4180 CSV with the formula prefix rule.
+    - _Requirements: 18.5, 36.3, 36.4, 36.5, 36.6, 36.12, 36.13, 36.14_
+  - [ ] 23.2 Write property test for Property 32: Backup round trip and validation (PBT)
+    Generate store contents with Unicode text, boundary amounts and dates, multi-alias cards and card quick sets for at least 500 iterations; verify the round trip and that each single corruption is rejected with its issue.
+    - _Requirements: 36.2, 36.3, 36.4, 36.5, 36.6, 36.11, 36.12_
+  - [ ] 23.3 Write property test for Property 33: CSV export (PBT)
+    Generate expenses with commas, quotes, line breaks, emoji and formula-like text for at least 200 iterations and read the CSV back with a reference RFC 4180 reader.
+    - _Requirements: 36.13, 36.14_
+  - [ ] 23.4 Add `snapshotAll` and `restore` to the repository and the coordinator
+    Read every record into a `BackupDocument`, and restore by deleting like reset and inserting the file's records in one transaction; then apply the reset side effects through `DestructiveActionCoordinator`. Add a store round-trip test against a real temporary SQLite store.
+    - _Requirements: 36.2, 36.8, 36.9, 36.10, 36.11_
+  - [ ] 23.5 Build the Backup section of Data management
+    Add Create backup and Export payments through `.fileExporter`, Restore through `.fileImporter` with validation messages and a confirmation dialog that states both counts, and the date of the last saved backup.
+    - _Requirements: 25.13, 36.1, 36.5, 36.6, 36.7, 36.15, 36.16_
+  - [ ] 23.6 Add backup, restore and export integration and UI tests
+    Cover restore rollback on a failed save, notification and badge after restore, invalid and newer-version files, the confirmation counts and the CSV contents, using Debug-only bundled fixture files instead of the system file picker.
+    - _Requirements: 36.4, 36.5, 36.6, 36.7, 36.8, 36.9, 36.10, 36.13_
+  - [ ] 23.7 Checkpoint: back up, reinstall and restore on the iPhone
+    Run all suites in CI. On the iPhone, save a backup to Files, reinstall, restore it and compare the counts; open an exported CSV in Numbers. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 36.2, 36.8, 36.11, 36.13_
 - [ ] 17. Add optional budgets
   Add recurring overall or per-category limits configured only in Settings › Budgets, with read-only progress and gentle optional notifications.
   - _Requirements: 31.1, 31.5_
@@ -513,15 +580,15 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     - _Requirements: 31.11, 31.12, 31.13, 31.14, 31.16, 31.18, 31.27_
 
   - [ ] 17.5 Persist budgets and extend Reset all data
-    Add `BudgetRecord` and `BudgetLimitRecord` with same-period revision replacement, repository commands and integrity cleanup. Make reset delete all budgets.
-    - _Requirements: 25.8, 31.2, 31.9, 31.24, 31.25_
+    Add `BudgetRecord` and `BudgetLimitRecord` with same-period revision replacement, repository commands and integrity cleanup. Make reset delete all budgets. Add budgets with their limit history to the Backup_File (format version 2; version-1 files restore with no budgets).
+    - _Requirements: 25.8, 31.2, 31.9, 31.24, 31.25, 36.2, 36.12_
 
   - [ ] 17.6 Build the Budgets page in Settings
     Add the list, an add sheet (scope, kind, currency defaulting to the Default_Currency, limit, notification off), a detail page with the editable limit and notification and the last 12 evaluations, delete with confirmation, and archived labels.
     - _Requirements: 25.13, 31.2, 31.3, 31.4, 31.5, 31.19, 31.24, 31.25, 31.26_
 
-  - [ ] 17.7 Show read-only budget progress on Home, Insights and Spending pace
-    Add Home rings and Insights bars with spent, limit and remaining or over-limit amounts that link to the Budget's page, and the budget remaining per day on the Spending pace page.
+  - [ ] 17.7 Show read-only budget progress on Home and Insights and in the pace section
+    Add Home rings and Insights bars with spent, limit and remaining or over-limit amounts that link to the Budget's page, the budget remaining per day in the Insights pace section, and the limit as a horizontal rule on the cumulative chart.
     - _Requirements: 26.2, 27.7, 31.6, 31.17, 31.18, 32.5_
 
   - [ ] 17.8 Implement budget limit notifications
@@ -557,8 +624,8 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     - _Requirements: 10.9, 30.15_
 
   - [ ] 18.4 Persist rules and apply them in the capture transaction
-    Add `MerchantRuleRecord` with a unique index, look up one rule per capture, set the category and `categorizedAt`, report `filedByRuleCategoryID`, skip the picker and notification with a category dialog, and make reset delete all rules.
-    - _Requirements: 25.8, 30.8, 30.9, 30.10, 30.12, 30.16, 30.17_
+    Add `MerchantRuleRecord` with a unique index, look up one rule per capture, set the category and `categorizedAt`, report `filedByRuleCategoryID`, skip the picker and notification with a category dialog, and make reset delete all rules. Add rules to the Backup_File (next format version; older files restore with no rules).
+    - _Requirements: 25.8, 30.8, 30.9, 30.10, 30.12, 30.16, 30.17, 36.2, 36.12_
 
   - [ ] 18.5 Add rule creation and the read-only rule to the Category Picker
     Show an "Always file ‹merchant› here" toggle that starts off for every payment and creates the rule in the same transaction as `assign`. When a rule exists, show "Rule: ‹category›" read-only with a link to Settings › Merchant rules.
@@ -577,7 +644,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
   - _Requirements: 26.1, 27.1_
 
   - [ ] 19.1 Checkpoint: run the full amended journey in CI
-    Run Simulator UI tests from onboarding through complete, partial and empty captures, the picker and rule filing, Activity search and swipes, Insights and pace, budgets, merging, deletion and reset, including the journey of superseded 9.6. Ensure all tests pass, ask the user if questions arise.
+    Run Simulator UI tests from onboarding through complete, partial and empty captures, the picker and rule filing, Activity search, swipes and chart selection, drill-down, Insights and pace, notification category actions, budgets, merging, deletion, reset, backup and restore, including the journey of superseded 9.6. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 1.7, 10.4, 12.7, 14.10, 14.13, 23.3, 24.7, 25.8, 27.1, 30.8, 31.17, 32.2_
 
   - [ ] 19.2 Checkpoint: validate the amended journey on the iPhone
@@ -589,8 +656,8 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
   - _Requirements: 15.1, 15.2, 16.6_
 
   - [ ] 10.1 Implement App Lock availability, settings and foreground authentication
-    Keep the lock disabled by default, authenticate with device-owner authentication on every foreground transition, offer Retry after cancellation or failure, and disable the setting with an explanation when no device passcode exists.
-    - _Requirements: 15.1, 15.2, 15.6, 15.7_
+    Keep the lock disabled by default, authenticate with device-owner authentication on every foreground transition, offer Retry after cancellation or failure, and disable the setting with an explanation when no device passcode exists. While the lock is on, register the notification Category_Actions with `.authenticationRequired`.
+    - _Requirements: 15.1, 15.2, 15.6, 15.7, 35.8_
 
   - [ ] 10.2 Implement the privacy cover and the recent-capture picker-only session
     Cover inactive and background snapshots, allow only the picker for a pending expense captured within ten minutes, end that limited session on navigation and require authentication before any other content.
@@ -609,15 +676,15 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.8, 21.1, 21.3, 21.4, 21.5, 21.6_
 
   - [ ] 11.2 Complete native visual and accessibility polish
-    Apply the shared visual system on every screen, including the four tabs, the Filter Row, Spending pace and the Budgets, Merchant rules, Cards and Data management pages. Add VoiceOver labels and order, Dynamic Type layouts, Reduce Motion, dark mode and minimum hit targets.
+    Apply the shared visual system on every screen, including the four tabs, the Filter Row, the charts and the pace section, and the Budgets, Merchant rules, Cards and Data management pages. Add VoiceOver labels and order, Dynamic Type layouts, Reduce Motion, dark mode and minimum hit targets.
     - _Requirements: 1.1, 9.7, 10.1, 14.8, 17.6, 26.6, 26.7, 28.4_
 
   - [ ] 11.3 Add the deterministic screenshot tour UI test
-    Launch with fixed `-demoData` and visit every tab and Settings page, the picker states, Spending pace and the data management flows in light and dark mode at default and large Dynamic Type. Attach named screenshots for CI export and verify that reruns use no personal or random data.
+    Launch with fixed `-demoData` and visit every tab and Settings page, the picker states, the charts with a selection, the pace section and the data management and backup flows in light and dark mode at default and large Dynamic Type. Attach named screenshots for CI export and verify that reruns use no personal or random data.
     - _Requirements: 1.1, 10.1, 14.4, 14.8, 21.5, 26.6, 27.1_
 
   - [ ] 11.4 Complete the full UI regression suite
-    Cover onboarding, the Automation Guide, injected and empty captures, fallback routing, the picker and merchant rules, the Pending Inbox, manual CRUD, the four tabs and Filter Row, Activity scrolling, budgets, pace, Cards merge, data management and App Lock, using deterministic fixtures.
+    Cover onboarding, the Automation Guide, injected and empty captures, fallback routing, the picker and merchant rules, the Pending Inbox, manual CRUD, the four tabs and Filter Row, Activity scrolling, chart selection and drill-down, budgets, pace, Cards merge, data management, backups and App Lock, using deterministic fixtures.
     - _Requirements: 1.1, 9.4, 10.4, 11.3, 12.1, 14.10, 15.2, 22.3, 23.3, 24.7, 25.8, 27.1, 28.5, 29.3, 30.8, 31.17, 32.2_
 
   - [ ] 11.5 Validate the complete app and signing reminders on the iPhone
@@ -656,6 +723,9 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Present the real cleanup dry run and risk summary, wait for explicit confirmation, run `dev-cleanup.sh --apply`, verify Swift/compiler, Swift-specific libraries/caches and build output are gone, verify source/Git/spec/history, GitHub CLI/login, VS Code/Swift extension, libimobiledevice utilities, usbmuxd, xtool/login and Install Kit remain, and perform one final USB reinstall from the kit.
     - _Requirements: 19.10, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9_
 
+- [ ] 24. Recurring payments (to be discussed)
+  Placeholder only. Detect payments to the same merchant with a similar amount at a regular interval, list them with the next expected date and flag price changes. Do not implement until its scope, requirements and design are agreed with the user and added to the spec.
+  - _Requirements: to be defined_
 - [ ] 20. Home Screen widget (to be discussed)
   Placeholder only. Do not implement until its scope, requirements and design are agreed with the user and added to the spec; check first whether a widget extension and shared store work with free Apple ID signing.
   - _Requirements: to be defined_
@@ -666,11 +736,13 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
 - `gh` and the VS Code Swift extension are not currently on `PATH` or installed according to the latest probe. If setup adds them, they are protected and remain after cleanup, along with any future GitHub login.
 - The public GitHub repository `pypetrov/TapSpend` already exists. The user explicitly authorized committing each completed leaf task, including the spec, and pushing directly to `main`; each push must be followed by required GitHub Actions checks before task completion.
 - iOS Simulator runs only on GitHub's disposable `xcode-27` runner. No local emulator, macOS VM or Xcode SDK is installed on Ubuntu.
-- Device tasks 6.8, 11.5, 12.4, 12.5, 13.12, 15.12 and 19.2 need the iPhone connected over USB, pre-existing usbmuxd, pinned xtool and Developer Mode. Free Apple ID builds must be refreshed every 7 days.
+- Device tasks 6.8, 11.5, 12.4, 12.5, 13.12, 15.12, 19.2, 21.8, 22.5 and 23.7 need the iPhone connected over USB, pre-existing usbmuxd, pinned xtool and Developer Mode. Free Apple ID builds must be refreshed every 7 days.
 - Task 11.6 is optional, and superseded tasks 9.5 and 9.6 are marked optional so that they are skipped. All other leaf tasks are required. Task 12.5 is an autopilot pause: deleting development tools requires a final dry-run review and explicit confirmation. Task 20 is also a pause: the widget is to be discussed and must not be implemented yet.
 - Amendment 2026-12-20: groups 13–19 implement Requirements 22–32 and keep their IDs out of numeric order so that existing IDs 10–12 stay stable. Completed tasks are unchanged. Completed task 7.5 built manual card registration, which 13.9 removes (criteria 8.6 and 8.7 are superseded).
 - The xtool pin moves from 1.24.0 to a checksum-pinned build of the official commit with the anisette fix (PR #539, `XTL_OMNISETTE_URL`, default ani.sidestore.io) until the next official release. The installer script change (task 6.7) is handled separately; 12.1 and 12.4 carry the new pin into the Install Kit.
 - iCloud sync, SideStore/on-device re-signing and App Store submission are out of scope.
+- Amendment 2026-12-26: groups 21 (interactive charts and drill-down), 22 (notification category actions) and 23 (backup, restore and CSV export) implement Requirements 33 to 36. Group 16 now builds the Spending pace section on Insights instead of a page (16.3 to 16.5 renumbered). The groups run in the order they appear in this file: 21, 16, 22, 23, 17, 18, 19, 10, 11, 12, then the discussion pauses 24 (recurring payments) and 20 (widget).
+- Device tasks added by the 2026-12-26 amendment: 21.8, 22.5 and 23.7. Task 24 is a pause like task 20.
 
 ## Task Dependency Graph
 
@@ -730,34 +802,50 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     { "id": 50, "tasks": ["15.9"] },
     { "id": 51, "tasks": ["15.10", "15.11"] },
     { "id": 52, "tasks": ["15.12"] },
-    { "id": 53, "tasks": ["16.1"] },
-    { "id": 54, "tasks": ["16.2", "16.3"] },
-    { "id": 55, "tasks": ["16.4"] },
-    { "id": 56, "tasks": ["17.1"] },
-    { "id": 57, "tasks": ["17.2", "17.3", "17.4", "17.5"] },
-    { "id": 58, "tasks": ["17.6"] },
-    { "id": 59, "tasks": ["17.7"] },
-    { "id": 60, "tasks": ["17.8"] },
-    { "id": 61, "tasks": ["17.9", "17.10"] },
-    { "id": 62, "tasks": ["17.11"] },
-    { "id": 63, "tasks": ["18.1"] },
-    { "id": 64, "tasks": ["18.2", "18.3", "18.4"] },
-    { "id": 65, "tasks": ["18.5"] },
-    { "id": 66, "tasks": ["18.6"] },
-    { "id": 67, "tasks": ["18.7"] },
-    { "id": 68, "tasks": ["19.1"] },
-    { "id": 69, "tasks": ["19.2"] },
-    { "id": 70, "tasks": ["10.1"] },
-    { "id": 71, "tasks": ["10.2"] },
-    { "id": 72, "tasks": ["10.3"] },
-    { "id": 73, "tasks": ["11.1", "11.2"] },
-    { "id": 74, "tasks": ["11.3", "11.4", "11.5", "11.6"] },
-    { "id": 75, "tasks": ["11.7"] },
-    { "id": 76, "tasks": ["12.1", "12.2"] },
-    { "id": 77, "tasks": ["12.3"] },
-    { "id": 78, "tasks": ["12.4"] },
-    { "id": 79, "tasks": ["12.5"] },
-    { "id": 80, "tasks": ["20"] }
+    { "id": 53, "tasks": ["21.1", "21.2"] },
+    { "id": 54, "tasks": ["21.3", "21.4"] },
+    { "id": 55, "tasks": ["21.5"] },
+    { "id": 56, "tasks": ["21.6"] },
+    { "id": 57, "tasks": ["21.7"] },
+    { "id": 58, "tasks": ["21.8"] },
+    { "id": 59, "tasks": ["16.1"] },
+    { "id": 60, "tasks": ["16.2", "16.3", "16.4"] },
+    { "id": 61, "tasks": ["16.5"] },
+    { "id": 62, "tasks": ["22.1"] },
+    { "id": 63, "tasks": ["22.2", "22.3"] },
+    { "id": 64, "tasks": ["22.4"] },
+    { "id": 65, "tasks": ["22.5"] },
+    { "id": 66, "tasks": ["23.1"] },
+    { "id": 67, "tasks": ["23.2", "23.3", "23.4"] },
+    { "id": 68, "tasks": ["23.5"] },
+    { "id": 69, "tasks": ["23.6"] },
+    { "id": 70, "tasks": ["23.7"] },
+    { "id": 71, "tasks": ["17.1"] },
+    { "id": 72, "tasks": ["17.2", "17.3", "17.4", "17.5"] },
+    { "id": 73, "tasks": ["17.6"] },
+    { "id": 74, "tasks": ["17.7"] },
+    { "id": 75, "tasks": ["17.8"] },
+    { "id": 76, "tasks": ["17.9", "17.10"] },
+    { "id": 77, "tasks": ["17.11"] },
+    { "id": 78, "tasks": ["18.1"] },
+    { "id": 79, "tasks": ["18.2", "18.3", "18.4"] },
+    { "id": 80, "tasks": ["18.5"] },
+    { "id": 81, "tasks": ["18.6"] },
+    { "id": 82, "tasks": ["18.7"] },
+    { "id": 83, "tasks": ["19.1"] },
+    { "id": 84, "tasks": ["19.2"] },
+    { "id": 85, "tasks": ["10.1"] },
+    { "id": 86, "tasks": ["10.2"] },
+    { "id": 87, "tasks": ["10.3"] },
+    { "id": 88, "tasks": ["11.1", "11.2"] },
+    { "id": 89, "tasks": ["11.3", "11.4", "11.5", "11.6"] },
+    { "id": 90, "tasks": ["11.7"] },
+    { "id": 91, "tasks": ["12.1", "12.2"] },
+    { "id": 92, "tasks": ["12.3"] },
+    { "id": 93, "tasks": ["12.4"] },
+    { "id": 94, "tasks": ["12.5"] },
+    { "id": 95, "tasks": ["24"] },
+    { "id": 96, "tasks": ["20"] }
   ]
 }
 ```

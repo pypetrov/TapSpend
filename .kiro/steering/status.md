@@ -6,7 +6,7 @@ inclusion: always
 
 Keep this file current. Update it at the end of every task and whenever an open issue is found or closed.
 
-**Last updated:** 2026-12-22 (end of the group 14 wave). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner's 2017 Intel MacBook Air cannot run Xcode 27, so moving to it was dropped. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
+**Last updated:** 2026-12-26 (group 15 done except its checkpoint; spec amended with Requirements 33 to 36). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner's 2017 Intel MacBook Air cannot run Xcode 27, so moving to it was dropped. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
 
 ## State
 - `tasks.md` has 109 of 163 tasks done (group 14 complete; 15.1 to 15.11 done; 15.12 is the owner checkpoint). `main` is green on both workflows; last code commit is the Debug-only demo data button (manual ios run 51876195927 green). Earlier runs needed reruns for known flakes (onboarding shard "Failed to terminate", `ExpenseEditUITests` "form did not close").
@@ -34,26 +34,32 @@ Keep this file current. Update it at the end of every task and whenever an open 
 - **13.12 is still open** (needs the owner on the iPhone), see below.
 
 ## Continue here
-1. **15.12, the group 15 checkpoint (needs the owner).** CI is green and the smooth-scrolling test passes: dragging the 1,000-payment Activity list moved a tracked row by exactly 215 points on each of 21 steps, and the first visible day only went forward. The normal `tapspend-unsigned-ipa` is a Release build, so a Debug build was added for this check: manual run **51876195927** (all jobs green) published `tapspend-debug-unsigned-ipa` (kept 7 days; start `ios.yml` again with `debugDeviceBuild` ticked if it has expired). The Debug build has a "Developer" section in Settings with a button "Store 1,000 demo payments". Owner steps:
-   1. `scripts/install-on-iphone.sh --debug --run-id 51876195927 --dry-run`, then the same without `--dry-run`.
-   2. Settings > Developer > Store 1,000 demo payments. Then Activity > period "This year", and scroll across many days at 60 and 120 Hz: any jumps or hitches?
-   3. Settings > Data management > Reset all data removes the demo payments (and every other payment: only do it if that is fine), or delete payments by period. Then install the normal build again (`scripts/install-on-iphone.sh`).
-   4. Tick 15.12 only after the owner reports. Do not claim the phone check happened without his answer.
-   - UI shard `scroll` holds `ActivityScrollUITests` (the steady-drag test and an `XCTHitchMetric` measurement; the ratio is in the `tapspend-results-ui-scroll` result bundle).
-   - UI test helpers to know: `openTab("Settings", in: app)`, `revealFilterMenu` (scrolls the filter row sideways either way at large text), and the Home marker is `shell.add`. Result and count labels must be awaited with `waitForLabel`. `app.scrollViews.firstMatch` must stay the page scroll view, not the filter row. The Activity `List` is lazy: UI tests cannot count all rows, they scroll to specific ones.
-2. **13.12 checkpoint** is still open: the library-shortcut empty-capture warning and the exact amount text Wallet sends (owner, whenever he can).
-3. Then the groups in the order they appear in `tasks.md`:
-   - 16: spending pace
-   - 17: budgets
-   - 18: merchant rules
-   - 19: checkpoints
-   - 10: App Lock
-   - 11: polish and the full UI regression
-   - 12: Install Kit and cleanup
-   - 20: widget, to be discussed
+1. **15.12 checkpoint.** On 2026-12-26 the owner installed the Debug build from manual ios run 51876195927 (with the official xtool 1.26.0) and said "everything looks perfect". Before ticking 15.12, confirm with him that this included scrolling Activity under "This year" with the 1,000 demo payments (Settings > Developer). Remind him to remove the demo payments (Settings > Data management; Reset all data also removes his real payments) and to reinstall the normal Release build with `scripts/install-on-iphone.sh`.
+2. **Spec amendment 2026-12-26 (Requirements 33 to 36, amended 14.8, 27.16 and 32).** It came from the owner's feedback. Read the amendment sections at the top of `requirements.md` and `design.md` first. The new order of work is the order of the groups in `tasks.md`:
+   - **21: interactive charts and drill-down.**
+     - **21.1** first: label every day on every chart. The owner saw "23, gap, 25" and wants 23, 24, 25. When the labels don't fit, the chart scrolls sideways instead of skipping labels.
+     - **21.4** must first prove on the Simulator that tap (one bar), hold-and-drag (range) and swipe (scroll) can share a chart inside the `List`. If they can't, stop and propose an alternative to the owner before building on it.
+   - **16, reworked:** Spending pace is a section of each Insights currency section with a cumulative chart. There is no separate page. For a current period it replaces the whole-period comparison, so no figure is shown twice.
+   - **22: category buttons on the fallback notification.** Up to 3 category actions plus Choose, handled in the background.
+   - **23: backup file, restore and CSV export** in Data management.
+   - **Then:** 17 budgets (extends the backup format), 18 merchant rules (extends it again), 19 checkpoints, 10 App Lock (adds `.authenticationRequired` to the category actions), 11 polish, 12 Install Kit and cleanup.
+   - **Pauses, to be discussed:** 24 recurring payments and 20 widget.
+3. **13.12 checkpoint** is still open: the library-shortcut empty-capture warning and the exact amount text Wallet sends (owner, whenever he can).
+4. **Useful knowledge for the next tasks:**
+   - **Charts:** `InsightsChartView` becomes `BucketChartView` (21.1). The chart buckets come from `InsightsAggregator`.
+   - **Shared Filter_State:** `OverviewFilterModel` is created in `ShellView`. Activity and Insights receive the same instance.
+   - **Notifications:** `NotificationClient`, `NotificationCentering` and `FakeNotificationCenter` are the seams for 22. Every system call is bounded with `answer(within:)`.
+   - **Backup and restore:** `CoreDataRepository+DataManagement.swift` (`resetAllData`, `deleteExpenses`) and `DestructiveActionCoordinator` are the base for 23. `CoreDataRepository.insertAll` exists in Debug only.
+   - **Demo data:** `-demoData longHistory` or Settings > Developer (Debug builds only). The CI option `debugDeviceBuild` and `scripts/install-on-iphone.sh --debug --run-id ID` produce and install a Debug device build.
+   - **UI test helpers:**
+     - `openTab`, and `revealFilterMenu`, which scrolls the filter row either way.
+     - Await result and count labels with `waitForLabel`.
+     - The Activity `List` is lazy, so scroll to specific rows instead of counting them.
+     - The shards are `tabs` (tab, Home, Activity, Insights, Settings and Filter Row tests) and `scroll` (`ActivityScrollUITests`).
 
 ## On the owner's iPhone
-- It runs the build from ios run 51294653411 (code through group 14), installed 2026-12-23 with the official xtool 1.26.0, which worked end to end. The free signing expires around 2026-12-30.
+- It runs the **Debug** build from manual ios run 51876195927 (code through 15.11, plus Settings > Developer with the demo data button), installed 2026-12-26 with the official xtool 1.26.0. The free signing expires around 2027-01-02. The 1,000 demo payments may still be on it.
+- An earlier attempt the same day failed at Provisioning with Apple's "no current iOS devices on this team" error. That points to Apple's device registration: 15.11's change to the build did not cause it, and the next attempt worked.
 - The self-built `1.25.1+b0b9e66` entry in `XTOOL_ALLOWLIST` is now only a fallback. Removing it, and the `install-kit/xtool-src` build folder, needs the owner's confirmation (group 12).
 - The owner rebuilt his Wallet automation with the correct field connections and confirmed that card, merchant and amount arrive (older build, 2026-12-23). He checked Data management (deleted payments and a card) on the new build.
 - **Still unverified on the device:**
