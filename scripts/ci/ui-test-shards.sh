@@ -26,7 +26,7 @@ settings     CardSettingsUITests DataManagementUITests AutomationGuideUITests Cu
 onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests ExpenseEditUITests EmptyCaptureWarningUITests
 scroll       ActivityScrollUITests
 tabs         TabNavigationUITests FilterRowAndScrollUITests SettingsTabUITests HomeUITests ActivityUITests InsightsTabUITests ActivityChartUITests
-pending      PendingInboxUITests ExpenseFormUITests PickerRecoveryUITests InsightsUITests InsightsHistoryUITests
+pending      PendingInboxUITests ExpenseFormUITests PickerRecoveryUITests InsightsUITests InsightsHistoryUITests DrillDownUITests
 TABLE
 }
 
