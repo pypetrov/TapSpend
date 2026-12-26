@@ -88,8 +88,9 @@ struct DrillDownTests {
         // The Unknown card cannot be expressed as a filter, so it opens nothing (34.4).
         let unknown = try #require(section.cardRows.first { $0.id == "unknown" })
         #expect(unknown.focus == nil)
-        let merchant = presenter.merchantRow(MerchantRow(normalized: "lidl", label: "Lidl", total: 10, count: 2), currency: .eur)
-        #expect(merchant.focus == ActivityFocus(search: "Lidl"))
+        let lidl = try #require(InsightsExtras().topMerchants(
+            [pay(category, card)], query: InsightsQuery(interval: interval), limit: 1)[.eur]?.first)
+        #expect(presenter.merchantRow(lidl, currency: .eur).focus == ActivityFocus(search: "Lidl"))
     }
 
     // MARK: - Activity list
