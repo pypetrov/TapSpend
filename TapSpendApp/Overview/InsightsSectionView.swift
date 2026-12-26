@@ -1,3 +1,4 @@
+import ExpenseCore
 import SwiftUI
 
 /// One currency: its total and expense count, then the category and card breakdowns.
