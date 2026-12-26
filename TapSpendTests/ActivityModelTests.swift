@@ -114,9 +114,11 @@ struct ActivityModelTests {
             _ = try await pay(f, "Billa", daysAgo: 0.1)
             #expect(await eventually { model.matchingCount == 2 })
             #expect(model.chartSelection == ChartSelection(bucket: 5))
-            var narrower = Self.period
-            narrower.categoryID = f.builtIn("food").id
-            await model.reload(query: narrower)
+            // A period one day shorter still holds both payments, so only the filter change can end the selection.
+            var shorter = Self.period
+            shorter.interval = DateInterval(start: shorter.interval.start.addingTimeInterval(86_400), end: shorter.interval.end)
+            await model.reload(query: shorter)
+            #expect(model.matchingCount == 2)
             #expect(model.chartSelection == nil && model.selectionChip == nil)
         }
     }
