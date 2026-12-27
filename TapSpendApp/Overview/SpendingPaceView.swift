@@ -38,7 +38,8 @@ private struct PaceChartView: View {
     let chart: PaceChart
     @ScaledMetric(relativeTo: .caption) private var dayLabelWidth: CGFloat = 28
     @ScaledMetric(relativeTo: .caption) private var monthLabelWidth: CGFloat = 40
-    @State private var tappedDay: Int?
+    /// Where the tap landed on the day axis; rounded to the day whose slot it is in.
+    @State private var tappedDay: Double?
     @State private var shownDay: Int?
 
     var body: some View {
@@ -60,7 +61,7 @@ private struct PaceChartView: View {
     private func plot(visibleDays: Int) -> some View {
         Chart {
             ForEach(chart.previous) { point in
-                LineMark(x: .value("insights.pace.axis.day", point.dayIndex), y: .value("insights.pace.axis.amount", point.plotValue),
+                LineMark(x: .value("insights.pace.axis.day", Double(point.dayIndex)), y: .value("insights.pace.axis.amount", point.plotValue),
                          series: .value("insights.pace.series", "previous"))
                     .lineStyle(StrokeStyle(lineWidth: 2, dash: [6, 4]))
                     .foregroundStyle(.secondary)
@@ -68,13 +69,13 @@ private struct PaceChartView: View {
                     .accessibilityValue(Text(verbatim: chart.readouts[point.dayIndex - 1]))
             }
             ForEach(chart.projection) { point in
-                LineMark(x: .value("insights.pace.axis.day", point.dayIndex), y: .value("insights.pace.axis.amount", point.plotValue),
+                LineMark(x: .value("insights.pace.axis.day", Double(point.dayIndex)), y: .value("insights.pace.axis.amount", point.plotValue),
                          series: .value("insights.pace.series", "projection"))
                     .lineStyle(StrokeStyle(lineWidth: 2, dash: [1, 4]))
                     .foregroundStyle(.tint)
             }
             ForEach(chart.current) { point in
-                LineMark(x: .value("insights.pace.axis.day", point.dayIndex), y: .value("insights.pace.axis.amount", point.plotValue),
+                LineMark(x: .value("insights.pace.axis.day", Double(point.dayIndex)), y: .value("insights.pace.axis.amount", point.plotValue),
                          series: .value("insights.pace.series", "current"))
                     .lineStyle(StrokeStyle(lineWidth: 3))
                     .foregroundStyle(.tint)
@@ -82,36 +83,39 @@ private struct PaceChartView: View {
                     .accessibilityValue(Text(verbatim: chart.readouts[point.dayIndex - 1]))
             }
             if let shownDay {
-                RuleMark(x: .value("insights.pace.axis.day", shownDay))
+                RuleMark(x: .value("insights.pace.axis.day", Double(shownDay)))
                     .foregroundStyle(.secondary)
             }
         }
-        .chartXScale(domain: 1...max(chart.periodDays, 2))
+        // Each day owns a slot from half a day before its point to half a day after, like a bar, so the first and
+        // last labels are whole and a tap anywhere in a slot means that day.
+        .chartXScale(domain: 0.5...(Double(chart.periodDays) + 0.5))
         .chartYAxis(.hidden)
         .chartLegend(.hidden)
         .chartXAxis {
-            AxisMarks(values: chart.axisLabels.map(\.dayIndex)) { value in
+            AxisMarks(values: chart.axisLabels.map { Double($0.dayIndex) }) { value in
                 AxisTick()
                 AxisValueLabel {
-                    if let day = value.as(Int.self), let label = chart.axisLabels.first(where: { $0.dayIndex == day }) {
+                    if let position = value.as(Double.self),
+                       let label = chart.axisLabels.first(where: { $0.dayIndex == Int(position.rounded()) }) {
                         Text(verbatim: label.text)
                     }
                 }
             }
         }
         .chartScrollableAxes(visibleDays < chart.periodDays ? .horizontal : [])
-        .chartXVisibleDomain(length: max(visibleDays, 1))
-        // The rightmost day shown first is today.
-        .chartScrollPosition(initialX: max(chart.todayIndex - visibleDays + 1, 1))
+        .chartXVisibleDomain(length: Double(max(visibleDays, 1)))
+        // The rightmost slot shown first is today's.
+        .chartScrollPosition(initialX: max(Double(chart.todayIndex - visibleDays) + 0.5, 0.5))
         .chartXSelection(value: $tappedDay)
         .chartGesture { proxy in
             // Taps only, as on the other charts, so a drag still scrolls the chart and the page.
             SpatialTapGesture().onEnded { proxy.selectXValue(at: $0.location.x) }
         }
-        .onChange(of: tappedDay) { _, day in
-            guard let day else { return }
+        .onChange(of: tappedDay) { _, position in
+            guard let position else { return }
             tappedDay = nil
-            let clamped = min(max(day, 1), chart.periodDays)
+            let clamped = min(max(Int(position.rounded()), 1), chart.periodDays)
             shownDay = clamped == shownDay ? nil : clamped
         }
         // A day can be read out without a gesture too (requirement 33.13).

@@ -17,6 +17,8 @@ final class InsightsHistoryUITests: TapSpendUITestCase {
         // Requirement 33.12: a tap on the largest sector (Groceries, 53 %, from 12 o'clock past 6 o'clock), near its
         // top where the tab bar never covers it, names it in the centre; a second tap clears it.
         let donut = element("insights.donut.EUR", in: app)
+        // The pace section above it puts the donut below the first screen.
+        app.scrollToElement(donut, in: app.scrollViews.firstMatch)
         app.revealBelowNavigationBar(donut, in: app.scrollViews.firstMatch)
         let ring = donut.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             .withOffset(CGVector(dx: donut.frame.height * 0.14, dy: -donut.frame.height * 0.375))
