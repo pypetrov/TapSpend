@@ -130,13 +130,13 @@ private struct PaceChartView: View {
     /// What the three lines are, side by side when they fit and stacked at large text sizes.
     private var legend: some View {
         let items = [
-            LegendItem(key: "insights.pace.series.current", dash: [], width: 3, isTinted: true),
-            LegendItem(key: "insights.pace.series.previous", dash: [6, 4], width: 2, isTinted: false),
-            LegendItem(key: "insights.pace.series.projection", dash: [1, 4], width: 2, isTinted: true),
+            LegendEntry(key: "insights.pace.series.current", dash: [], width: 3, isTinted: true),
+            LegendEntry(key: "insights.pace.series.previous", dash: [6, 4], width: 2, isTinted: false),
+            LegendEntry(key: "insights.pace.series.projection", dash: [1, 4], width: 2, isTinted: true),
         ]
         return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) { ForEach(items) { $0 } }
-            VStack(alignment: .leading, spacing: 4) { ForEach(items) { $0 } }
+            HStack(spacing: 12) { ForEach(items) { LegendItem(entry: $0) } }
+            VStack(alignment: .leading, spacing: 4) { ForEach(items) { LegendItem(entry: $0) } }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -144,14 +144,20 @@ private struct PaceChartView: View {
     }
 }
 
-/// A short line in the style of one series, with its name.
-private struct LegendItem: View, Identifiable {
+/// One line of the legend: the series' name and stroke. Plain data, so its `Identifiable` conformance is not
+/// tied to the main actor the way a view's would be.
+private struct LegendEntry: Identifiable {
     let key: LocalizedStringKey
     let dash: [CGFloat]
     let width: CGFloat
     /// The selected period's lines use the tint, like the chart; the preceding period's is grey.
     let isTinted: Bool
     var id: String { "\(dash)\(width)" }
+}
+
+/// A short line in the style of one series, with its name.
+private struct LegendItem: View {
+    let entry: LegendEntry
 
     var body: some View {
         HStack(spacing: 4) {
@@ -159,9 +165,10 @@ private struct LegendItem: View, Identifiable {
                 path.move(to: CGPoint(x: 0, y: 5))
                 path.addLine(to: CGPoint(x: 22, y: 5))
             }
-            .stroke(isTinted ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary), style: StrokeStyle(lineWidth: width, dash: dash))
+            .stroke(entry.isTinted ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary),
+                    style: StrokeStyle(lineWidth: entry.width, dash: entry.dash))
             .frame(width: 22, height: 10)
-            Text(key)
+            Text(entry.key)
         }
     }
 }
