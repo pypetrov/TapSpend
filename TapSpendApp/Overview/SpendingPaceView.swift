@@ -95,7 +95,9 @@ private struct PaceChartView: View {
         .chartXAxis {
             AxisMarks(values: chart.axisLabels.map { Double($0.dayIndex) }) { value in
                 AxisTick()
-                AxisValueLabel {
+                // Centred under the day's point; a line chart's labels otherwise start at the tick and run into the
+                // next slot, and the last one was cut at the edge.
+                AxisValueLabel(anchor: .top) {
                     if let position = value.as(Double.self),
                        let label = chart.axisLabels.first(where: { $0.dayIndex == Int(position.rounded()) }) {
                         Text(verbatim: label.text)
