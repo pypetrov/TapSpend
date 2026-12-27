@@ -484,16 +484,16 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
   - [x] 21.3 Write property test for Property 29: Chart_Selection membership (PBT)
     Generate expenses, filter queries, calendars, daylight-saving time zones and bucket ranges for at least 500 iterations and compare with a reference; check the partition, membership, totals and the all-buckets case.
     - _Requirements: 33.5, 33.6, 33.7, 33.15_
-  - [ ] 21.4 Add the Activity chart with one-bar and range selection
+  - [x] 21.4 Add the Activity chart with one-bar and range selection
     The Simulator showed that a hold-and-drag cannot share the scrolling chart inside the `List`, so a range is made by tapping a first and a last bar (owner decision 2026-12-26). Add the chart as the list's first row with a fixed height. Add the plotted-currency menu, the Selection_Chip with clear, selection cleared on any Filter_State change, search applied within the selection, and VoiceOver bar actions (Show payments, Extend selection to next, Clear selection).
     - _Requirements: 27.9, 33.3, 33.4, 33.5, 33.6, 33.7, 33.8, 33.9, 33.13, 33.14_
-  - [ ] 21.5 Add the Insights category donut with sector selection
+  - [x] 21.5 Add the Insights category donut with sector selection
     Add a `SectorMark` donut per currency in the category colors with `chartAngleSelection`, a centre label with name, total and share, and a Show payments action; keep the exact breakdown rows below.
     - _Requirements: 33.11, 33.12, 33.13_
-  - [ ] 21.6 Add drill-down from Home and Insights to Activity
+  - [x] 21.6 Add drill-down from Home and Insights to Activity
     Add `AppRoute.activity(ActivityFocus)`. Apply a focus to the shared Filter_State and the Activity model, clear what it does not set and scroll to the top. Wire the Insights bars, category rows and sectors, card rows (not Unknown card), merchant rows and Uncategorized (Pending Inbox), and the Home top categories and summaries.
     - _Requirements: 33.10, 34.1, 34.2, 34.3, 34.4, 34.5, 34.6, 34.7, 34.8, 34.9_
-  - [ ] 21.7 Add chart and drill-down unit and UI tests
+  - [x] 21.7 Add chart and drill-down unit and UI tests
     Cover every axis label of a 31-day month at the default size and scrolling at accessibility XL, one-bar and tap-then-tap range selection with the chip and its totals, clearing on filter change, search within a selection, the donut's Show payments, and each drill-down source.
     - _Requirements: 14.8, 33.1, 33.2, 33.5, 33.6, 33.7, 33.8, 33.9, 33.10, 33.12, 34.1, 34.3, 34.5, 34.6, 34.7, 34.8_
   - [ ] 21.8 Checkpoint: validate the charts in CI and on the iPhone

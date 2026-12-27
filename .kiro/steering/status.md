@@ -6,39 +6,39 @@ inclusion: always
 
 Keep this file current. Update it at the end of every task and whenever an open issue is found or closed.
 
-**Last updated:** 2026-12-26 (group 15 ticked; 21.1 to 21.3 done; 21.4 stopped at its gesture check, waiting for the owner). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
+**Last updated:** 2026-12-27 (group 21 done except its 21.8 owner checkpoint). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
 
 ## State
-- `tasks.md`: groups 1–8, 13.1–13.11, 14 and 15 are done (the owner confirmed 15.12: 1,000 demo payments, Activity under "This year" scrolled smoothly). 21.1 to 21.3 are done.
-- **`main` is RED in `ios.yml` run 51990241306 (commit d616455), on purpose, until the owner decides 21.4:**
-  - `UI tests (tabs)`: `ActivityChartUITests.testTapHoldAndDragAndSwipeShareTheChartInsideTheList` fails at the hold-and-drag step. This test is the gesture check that 21.4 requires. A tap selects a bar and the chip is right ("Sat, Dec 26 · 6 expenses · €70.00 · $25.00"). A swipe scrolls the chart. But a 0.6 s press followed by a drag scrolls the chart (from 12–22 to 7–17) instead of selecting a range. Two tries failed: `LongPressGesture.sequenced(before: DragGesture)` inside `.chartGesture`, and the same with `.chartScrollableAxes` switched off once the hold is recognized. The chart's scroll view takes the pan before SwiftUI's long press finishes.
-  - `UI tests (onboarding)`: `ExpenseEditUITests.testDeletingAsksThenRemovesTheExpense` failed with the known "does not have a process ID" Simulator flake. It was not rerun.
-  - Unit tests, ExpenseCore, the scroll shard, both screenshot shards and `core.yml` are green.
-- **What 21.4 already contains (commit 9f4c7c1 plus d616455, not ticked):**
-  - `ActivityModel`: `chart`, `chartCurrencies`, `chartSelection`, `selectionChip`, `select(_:)`, `plot(_:)`. A new Filter_State clears the selection, and the search applies within it.
-  - `ActivityChartRow`: the chart as the list's first row, the currency menu, and a chip line with a reserved height.
-  - `BucketChartView`: optional `onSelect` and VoiceOver actions (Show payments, Extend selection to next, Clear selection).
-  - `PlottedCurrency` in ExpenseCore, `InsightsPresenter.chip`, unit tests and the UI test.
-  - Only the hold-and-drag range gesture is missing.
-- **Mutation checks:**
-  - 21.2 and 21.3 in ExpenseCore: all four mutations were caught (next-bucket end, period-start clamp, closed interval, end one minute early). The fourth survived the property test at first, so I added a boundary test.
-  - 21.4 app code: not done yet.
-- **CI flake fix:** `DiscardUndoUITests` now passes `-tapspend.uiTest.undoSeconds 120` (Debug only), because the real 5-second Undo window ran out between two steps on a slow runner.
-- **Earlier mutation checks:** groups 14 and 15 were all caught (see git history of this file).
+- `tasks.md`: 118 tasks done, 70 open. Groups 1–8, 13.1–13.11, 14, 15 and 21.1–21.7 are done. 21.8 is the owner's iPhone checkpoint.
+- **`main` is green:** `ios.yml` run 52025152221 (commit a3c9738) passed every job, and `core.yml` is green. That run's `tapspend-unsigned-ipa` is the build to install for 21.8.
+- **Group 21 as built:**
+  - `BucketChartView` (`TapSpendApp/Overview/`) labels every day or month. It scrolls sideways when the bars don't fit (28/40 pt scaled minimum width) and starts at `InsightsChart.focusIndex(now:)`.
+  - **Taps only (owner decision 2026-12-26):** tap a bar to select it, tap a second bar to select the range between them, and tap a selected bar to clear. The rule is `ChartSelection.afterTap`. Hold-and-drag was dropped because on the Simulator it scrolled the chart instead of selecting. Requirements 33.6 and 33.8, the design gesture bullet, task 21.4 and `product.md` record this.
+  - **Activity:** `ActivityChartRow` is the list's first row, with the currency menu (`PlottedCurrency`) and a Selection_Chip line of reserved height. `ActivityModel` owns `chartSelection`, `select`, `plot` and `focus`. A filter change clears the selection, and the search applies within it.
+  - **Insights:** `CategoryDonutView` hit-tests taps itself with `donutValue(at:in:total:)`, because Swift Charts' angle selection ignores quick taps inside a scroll view. Show payments opens the category's payments.
+  - **Drill-down:** `AppRoute.activity(ActivityFocus)` (`App/ActivityFocus.swift`), with `FilterChoice` keep/all/only. `AppRouter.activityFocus` and `activityFocusCount` carry the focus. `ActivityScreen.applyFocus` runs from a `.task` on the `NavigationStack`, not on its root page, which is hidden under a pushed page. The stack uses a `path: [ActivityPage]`, because setting an `isPresented` flag to false did not pop the Pending Inbox.
+  - Insights rows, sectors and bars, and Home's summary and top categories, all drill down. The Unknown card offers nothing.
+- **Mutation checks for group 21:**
+  - ExpenseCore: eight mutations, all caught (ChartSelection interval end, period-start clamp, closed interval, end one minute early, `afterTap` clear and extend rules, PlottedCurrency default and tie-break). One survived at first, so I added a boundary test.
+  - App code: seven mutations, all caught (search ignores the selection, chip counts every payment, filter change keeps the selection, keep clears a filter, Home keeps the period, pending focus selection dropped, donut direction).
+  - "Filter change keeps the selection" survived the first check, because its test's new filter matched no payments. The test now uses a period that still holds them. All mutation branches are deleted.
+- **CI flake fix:** `DiscardUndoUITests` passes `-tapspend.uiTest.undoSeconds 120` (Debug only), because the real 5-second Undo window ran out on a slow runner.
 - **Reset and later groups:** budgets and merchant rules do not exist yet. When groups 17 and 18 add them, extend `resetAllData` (and `DestructiveReceipt.removedBudgetIDs`) to delete them. Budget notifications must use the identifier prefix `NotificationClient.budgetIdentifierPrefix` (`budget.`).
 - **Not yet seen on screen:** the populated Cards list, the card sheet with "Delete card", the merge screen and the Data management pages.
 - **Paused:** 9.5 and 9.6 are superseded and optional.
 
 ## Continue here
-1. **21.4 waits for the owner's decision on the range gesture** (options in the last session report):
-   - (A) tap the first bar, then tap the last bar to extend the selection;
-   - (B) one more experiment with a UIKit long-press recognizer (`UIGestureRecognizerRepresentable`) that runs alongside the chart's scrolling;
-   - (C) range handles under the chart.
+1. **21.8 checkpoint (owner, iPhone).** Install the build from run 52025152221 (`scripts/install-on-iphone.sh`). Then check:
+   - Select one bar and a range (tap, then tap) with a finger.
+   - Scroll the chart sideways and the list up and down.
+   - Tap a donut sector and use Show payments.
+   - Drill down from Home (summary, top category) and from Insights (bar, category, card, merchant, Uncategorized).
    
-   After the decision, change only the gesture part of `BucketChartView` and the drag step of `ActivityChartUITests`. Get `main` green, check the light default and dark accessibility XL screenshots, mutation-check the app code, tick 21.4, then continue with 21.5 to 21.8.
-2. **Then group 16** (Spending pace on Insights), 22, 23, 17, 18, 19, 10, 11, 12; 24 and 20 are to be discussed.
-3. **13.12 checkpoint** is still open: the library-shortcut empty-capture warning and the exact amount text Wallet sends (owner, whenever he can).
-4. **Useful knowledge for the next tasks:**
+   Tick 21.8 and group 21 when he confirms.
+2. **Next wave: group 16, reworked** (Spending pace as a section of each Insights currency section, with a cumulative chart; it replaces the whole-period comparison for a current period). The cumulative chart follows the same labelling rule. Reuse `BucketChartView`'s axis code, or extract it, rather than copy it.
+3. **Then** 22, 23, 17, 18, 19, 10, 11, 12; 24 and 20 are to be discussed.
+4. **13.12 checkpoint** is still open: the library-shortcut empty-capture warning and the exact amount text Wallet sends (owner, whenever he can).
+5. **Useful knowledge for the next tasks:**
    - **Charts:** `BucketChartView` (in `TapSpendApp/Overview/`) labels every bar with `AxisMarks(.stride)`, scrolls when fewer bars fit than exist (28/40 pt scaled minimum width), and starts at `InsightsChart.focusIndex(now:)`. `ChartSelection` and `PlottedCurrency` are in ExpenseCore. The chart buckets come from `InsightsAggregator`.
    - **Shared Filter_State:** `OverviewFilterModel` is created in `ShellView`. Activity and Insights receive the same instance.
    - **Notifications:** `NotificationClient`, `NotificationCentering` and `FakeNotificationCenter` are the seams for 22. Every system call is bounded with `answer(within:)`.
@@ -49,7 +49,8 @@ Keep this file current. Update it at the end of every task and whenever an open 
      - Await result and count labels with `waitForLabel`.
      - The Activity `List` is lazy, so scroll to specific rows instead of counting them.
      - The shards are `tabs` (tab, Home, Activity, Activity chart, Insights, Settings and Filter Row tests) and `scroll` (`ActivityScrollUITests`).
-     - Chart bars are not tappable accessibility elements: `ActivityChartUITests.barPoint` touches the plot (`activity.chart.plot`) at a bar's x position.
+     - Chart bars are not tappable accessibility elements: `ActivityChartUITests.barPoint` touches the plot (`activity.chart.plot`) at a bar's x position; the donut is tapped near the top of its ring (`InsightsHistoryUITests`).
+     - `DrillDownUITests` (pending shard) walks every drill-down source in one launch.
 
 ## On the owner's iPhone
 - It runs the **Debug** build from manual ios run 51876195927 (code through 15.11, plus Settings > Developer with the demo data button), installed 2026-12-26 with the official xtool 1.26.0. The free signing expires around 2027-01-02. The owner stored the 1,000 demo payments for 15.12; remind him to remove them (Settings > Data management) and reinstall the Release build.
