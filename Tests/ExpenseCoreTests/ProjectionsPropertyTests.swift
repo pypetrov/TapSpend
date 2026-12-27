@@ -132,8 +132,12 @@ struct ProjectionsPropertyTests {
             let calendar = CalendarFixtures.calendar(CalendarFixtures.zones[zone])
             let now = Date(timeIntervalSince1970: TimeInterval(nowSeconds))
             let firstDay = calendar.startOfDay(for: now)
-            guard let start = calendar.date(byAdding: .day, value: startOffset - 30, to: firstDay),
-                  let end = calendar.date(byAdding: .day, value: lengthDays, to: start) else { return }
+            // Periods always run from one local day start to another, so the generated ones do too. Adding days to
+            // a day that began at 01:00 (Cairo skips midnight when its clocks change) would otherwise give a 01:00
+            // start, an interval that touches two local days per day of length (CI run 52033184646).
+            guard let shifted = calendar.date(byAdding: .day, value: startOffset - 30, to: firstDay),
+                  let shiftedEnd = calendar.date(byAdding: .day, value: lengthDays, to: calendar.startOfDay(for: shifted)) else { return }
+            let start = calendar.startOfDay(for: shifted), end = calendar.startOfDay(for: shiftedEnd)
             let interval = DateInterval(start: start, end: end)
             // Reference: walk the days with calendar arithmetic.
             var days = 0

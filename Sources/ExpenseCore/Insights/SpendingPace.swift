@@ -32,6 +32,11 @@ public struct SpendingPace: Hashable, Sendable {
 public struct CumulativePoint: Hashable, Sendable {
     public let dayIndex: Int
     public let runningTotal: Decimal
+
+    public init(dayIndex: Int, runningTotal: Decimal) {
+        self.dayIndex = dayIndex
+        self.runningTotal = runningTotal
+    }
 }
 
 /// The running totals of the selected period and the one before it, for the cumulative chart (32.10 to 32.12).
