@@ -499,22 +499,22 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
   - [ ] 21.8 Checkpoint: validate the charts in CI and on the iPhone
     Run all suites in CI. On the iPhone, select one bar and a range with a finger, scroll the chart and the list, and drill down from Home and Insights. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 33.2, 33.6, 33.14, 34.8_
-- [ ] 16. Add Spending pace to Insights (amended 2026-12-26)
+- [x] 16. Add Spending pace to Insights (amended 2026-12-26)
   Show spent so far, the linear projection, the same-point comparison with the previous period, a cumulative chart and the budget remaining per day inside each currency section of Insights, without a separate page.
   - _Requirements: 32.9_
-  - [ ] 16.1 Implement the Spending Pace Calculator and the cumulative series
+  - [x] 16.1 Implement the Spending Pace Calculator and the cumulative series
     Count period and elapsed local days with the injected calendar, compute `spent × periodDays ÷ elapsedDays` in `Decimal` (multiplying first, `.plain` display rounding), compute remaining per day rounded down when a limit is supplied, and build the running totals of the period and the preceding period with the same-point difference.
     - _Requirements: 18.5, 32.3, 32.5, 32.7, 32.8, 32.10, 32.12_
-  - [ ] 16.2 Write property test for Property 25: Spending pace arithmetic (PBT)
+  - [x] 16.2 Write property test for Property 25: Spending pace arithmetic (PBT)
     Generate period kinds, clocks, daylight-saving time zones, amounts and limits for at least 500 iterations and compare the results with an integer minor-unit reference.
     - _Requirements: 32.2, 32.3, 32.5, 32.7, 32.8_
-  - [ ] 16.3 Write property test for Property 30: Cumulative pace series (PBT)
+  - [x] 16.3 Write property test for Property 30: Cumulative pace series (PBT)
     Generate Current_Period kinds, clocks, calendars and expenses in both periods for at least 500 iterations and compare the running totals and the same-point difference with a minor-unit reference.
     - _Requirements: 32.10, 32.11, 32.12_
-  - [ ] 16.4 Add the pace section to the Insights currency sections
+  - [x] 16.4 Add the pace section to the Insights currency sections
     For a Current_Period show spent, the projection, the previous total and the difference, the same-point comparison, and the cumulative chart (current solid, previous dashed, projection dotted, touch to read both running totals) using the 21.1 axis rule. For other periods hide the section and show the 27.16 comparison. Budget remaining per day is added in 17.7.
     - _Requirements: 27.16, 32.2, 32.3, 32.4, 32.9, 32.10, 32.11, 32.12, 32.13, 32.14_
-  - [ ] 16.5 Add Spending pace unit and UI tests
+  - [x] 16.5 Add Spending pace unit and UI tests
     Cover day, week, month and year periods, a daylight-saving day, the first and last day of a period, a shorter preceding month, multiple currencies, the touched-day readout, and the hidden section with the 27.16 line for periods that are not current.
     - _Requirements: 32.2, 32.3, 32.4, 32.8, 32.11, 32.12, 32.13_
 - [ ] 22. Categorize payments from the notification

@@ -6,11 +6,18 @@ inclusion: always
 
 Keep this file current. Update it at the end of every task and whenever an open issue is found or closed.
 
-**Last updated:** 2026-12-27 (group 21 done except its 21.8 owner checkpoint). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
+**Last updated:** 2026-12-28 (group 16 done; group 21 done except its 21.8 owner checkpoint). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
 
 ## State
-- `tasks.md`: 118 tasks done, 70 open. Groups 1–8, 13.1–13.11, 14, 15 and 21.1–21.7 are done. 21.8 is the owner's iPhone checkpoint.
-- **`main` is green:** `ios.yml` run 52025152221 (commit a3c9738) passed every job, and `core.yml` is green. That run's `tapspend-unsigned-ipa` is the build to install for 21.8.
+- `tasks.md`: 124 tasks done, 64 open. Groups 1–8, 13.1–13.11, 14, 15, 16 and 21.1–21.7 are done. 21.8 is the owner's iPhone checkpoint.
+- **`main` is green:** `ios.yml` run 52174786560 (commit 9273c4a) passed every job on its second attempt, and `core.yml` is green. That run's `tapspend-unsigned-ipa` (groups 21 and 16) is the build to install for 21.8. The first attempt failed in three UI shards on runner flakes, see "Flaky tests".
+- **Group 16 as built (Spending pace, requirement 32):**
+  - ExpenseCore: `Insights/SpendingPace.swift` (`SpendingPaceCalculator.pace`, `.cumulative`, `.dayStarts`), `Money/DecimalRounding.swift`, and `ExpensePeriod.isCurrent` (Today, This week, This month, This year; a custom range is never current). Properties 25 and 30 are in `SpendingPacePropertyTests`.
+  - Rounding: the projection is shown rounded `.plain`; the remaining allowance per day is rounded `.down`. The projection change line is computed from the shown projection, so the figures on screen add up.
+  - App: `InsightsPresenter+Pace.swift` builds `InsightsPaceText` and `PaceChart`; `SpendingPaceView.swift` shows the figures and the cumulative chart (current solid, previous dashed, projection dotted). `InsightsModel.reload(..., isCurrentPeriod:)` adds the pace only for a current period, and `InsightsSectionView` then hides the 27.16 change line (`showsChange`). `InsightsScreen` keys its load on `LoadKey(query, isCurrentPeriod)`.
+  - Pace chart: one slot per day (x domain `0.5...periodDays+0.5`), axis marks on slot boundaries with `AxisValueLabel(centered: true)` like the bar charts, so the edge labels are whole. Day labels up to 31 days, month labels for a year. It starts scrolled to today. A tap shows that day's readout under the chart, and tapping the same day again clears it.
+  - **Budget remaining per day is not shown yet.** The calculator supports a limit; task 17.7 passes the budget's limit in (it is `nil` now).
+  - Mutation checks: seven ExpenseCore mutations were all caught. Five app-code mutations: four were caught at first; "change from the exact projection" survived, so I added `theProjectionChangeUsesTheShownProjection` (2.525 → €2.53 versus half-even €2.52), and that mutation is now caught. All mutation branches are deleted.
 - **Group 21 as built:**
   - `BucketChartView` (`TapSpendApp/Overview/`) labels every day or month. It scrolls sideways when the bars don't fit (28/40 pt scaled minimum width) and starts at `InsightsChart.focusIndex(now:)`.
   - **Taps only (owner decision 2026-12-26):** tap a bar to select it, tap a second bar to select the range between them, and tap a selected bar to clear. The rule is `ChartSelection.afterTap`. Hold-and-drag was dropped because on the Simulator it scrolled the chart instead of selecting. Requirements 33.6 and 33.8, the design gesture bullet, task 21.4 and `product.md` record this.
@@ -34,9 +41,11 @@ Keep this file current. Update it at the end of every task and whenever an open 
    - Tap a donut sector and use Show payments.
    - Drill down from Home (summary, top category) and from Insights (bar, category, card, merchant, Uncategorized).
    
-   Tick 21.8 and group 21 when he confirms.
-2. **Next wave: group 16, reworked** (Spending pace as a section of each Insights currency section, with a cumulative chart; it replaces the whole-period comparison for a current period). The cumulative chart follows the same labelling rule. Reuse `BucketChartView`'s axis code, or extract it, rather than copy it.
-3. **Then** 22, 23, 17, 18, 19, 10, 11, 12; 24 and 20 are to be discussed.
+   - Spending pace (group 16): on Insights with This month, check the Spending pace figures, tap a day on the cumulative chart (and tap it again to clear), and confirm there is no separate "change from the previous period" line. With Last month the pace section is gone and the change line is back.
+   
+   Tick 21.8 and group 21 when he confirms. Install the build from run 52174786560 (`scripts/install-on-iphone.sh`); it contains group 16 too.
+2. **Next wave: group 22** (category buttons on the fallback notification; up to three categories plus Choose, filed in the background). Start with 22.1 `CategoryActionPlanner` in ExpenseCore.
+3. **Then** 23, 17 (17.7 adds the budget limit to the pace section), 18, 19, 10, 11, 12; 24 and 20 are to be discussed.
 4. **13.12 checkpoint** is still open: the library-shortcut empty-capture warning and the exact amount text Wallet sends (owner, whenever he can).
 5. **Useful knowledge for the next tasks:**
    - **Charts:** `BucketChartView` (in `TapSpendApp/Overview/`) labels every bar with `AxisMarks(.stride)`, scrolls when fewer bars fit than exist (28/40 pt scaled minimum width), and starts at `InsightsChart.focusIndex(now:)`. `ChartSelection` and `PlottedCurrency` are in ExpenseCore. The chart buckets come from `InsightsAggregator`.
@@ -68,5 +77,7 @@ Keep this file current. Update it at the end of every task and whenever an open 
 - **Flaky tests:**
   - `ExpenseEditUITests.testEditingTheAmountAndSavingStoresTheChange` failed once on a slow runner ("form did not close"); no root cause was found.
   - The Simulator launch/terminate flakes still happen now and then in CI.
+  - Run 52142060630: `AutomationGuideUITests.testSettingsGuideHasTheSameInstructionsAsOnboarding` failed with "Timed out while evaluating UI query"; the spindump showed the app idle (0.017 s CPU), so the Simulator's accessibility service stalled.
+  - Run 52174786560 attempt 1: `ActivityScrollUITests` step 20 moved a row 166 pt for a 225 pt drag (tolerance 25%), and `ActivityUITests.testTheListIsGroupedByDay...` failed (its details were overwritten by the rerun). The app code was the same as in the green run before it. Both passed on the rerun. If the scroll test fails again, look at it as a real problem, not a flake.
 - **Settings:** the Automation section reloads its last-capture row only on `refreshToken`, so it doesn't update live. Address it if group 15 touches it.
 - **Unmeasured:** the time `choose` waits for bounded notification calls on a real device.
