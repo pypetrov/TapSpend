@@ -61,6 +61,18 @@ struct SpendingPaceModelTests {
         }
     }
 
+    /// 32.7: the change is taken from the projection as shown, so the figures on screen agree. On the fourth of
+    /// ten days 1.01 projects to exactly 2.525, shown as 2.53; formatting the exact change would round it to 2.52.
+    @Test func theProjectionChangeUsesTheShownProjection() async throws {
+        try await withModel(now: Self.noon.addingTimeInterval(-2 * Self.day)) { model, f in
+            try await pay(f, "1.01", at: Self.noon.addingTimeInterval(-2 * Self.day))
+            await model.reload(query: Self.current, preceding: Self.preceding, isCurrentPeriod: true)
+            let pace = try #require(model.sections.first?.pace)
+            #expect(pace.projectionText == "Projected for the period: €2.53")
+            #expect(pace.projectionChangeText == "Projected €2.53 more than the previous period")
+        }
+    }
+
     @Test func anotherPeriodHasNoPaceAndKeepsTheChangeLine() async throws {
         try await withModel { model, f in
             try await pay(f, "10.00", at: Self.noon)
