@@ -78,7 +78,7 @@ public struct SpendingPaceCalculator: Sendable {
     // MARK: - Days
 
     /// The start of every local day that begins inside `interval`, oldest first.
-    static func dayStarts(of interval: DateInterval, calendar: Calendar) -> [Date] {
+    public static func dayStarts(of interval: DateInterval, calendar: Calendar) -> [Date] {
         var starts: [Date] = []
         var cursor = calendar.startOfDay(for: interval.start)
         while cursor < interval.end {

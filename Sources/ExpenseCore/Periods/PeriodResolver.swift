@@ -12,6 +12,15 @@ public enum ExpensePeriod: Hashable, Sendable {
     /// A range chosen by the user. `start` and `end` are any instants on the first and last
     /// selected day; both days are included.
     case custom(start: Date, end: Date)
+
+    /// A Current_Period always contains the current time: Today, This week, This month or This year. Spending pace
+    /// is shown only for these (requirement 32). A custom range is never one, even when it includes today.
+    public var isCurrent: Bool {
+        switch self {
+        case .today, .thisWeek, .thisMonth, .thisYear: true
+        case .yesterday, .lastWeek, .lastMonth, .custom: false
+        }
+    }
 }
 
 public enum PeriodError: Error, Equatable, Sendable {

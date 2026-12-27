@@ -3278,6 +3278,234 @@
         }
       }
     },
+    "insights.pace.action.next": {
+      "comment": "VoiceOver action of the pace chart: read out the next day",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read out the next day"
+          }
+        }
+      }
+    },
+    "insights.pace.axis.amount": {
+      "comment": "Name of the pace chart's vertical axis, for VoiceOver's audio graph",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running total"
+          }
+        }
+      }
+    },
+    "insights.pace.axis.day": {
+      "comment": "Name of the pace chart's horizontal axis, for VoiceOver's audio graph",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day of the period"
+          }
+        }
+      }
+    },
+    "insights.pace.hint": {
+      "comment": "Hint under the pace chart while no day is read out",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the chart to compare a day with the previous period"
+          }
+        }
+      }
+    },
+    "insights.pace.projectedDown %@": {
+      "comment": "Pace: projection compared with the previous period's total; %@ is the difference",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projected %@ less than the previous period"
+          }
+        }
+      }
+    },
+    "insights.pace.projectedSame": {
+      "comment": "Pace: the projection equals the previous period's total",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projected the same as the previous period"
+          }
+        }
+      }
+    },
+    "insights.pace.projectedUp %@": {
+      "comment": "Pace: projection compared with the previous period's total; %@ is the difference",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projected %@ more than the previous period"
+          }
+        }
+      }
+    },
+    "insights.pace.projection %@": {
+      "comment": "Pace: projected total at the end of the period; %@ is the amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projected for the period: %@"
+          }
+        }
+      }
+    },
+    "insights.pace.readout %@ %@ %@": {
+      "comment": "Pace chart readout for a tapped day: the day, this period's running total, the previous period's",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ so far, %3$@ by the same day of the previous period"
+          }
+        }
+      }
+    },
+    "insights.pace.readout.previous %@ %@": {
+      "comment": "Pace chart readout for a tapped day after today: the day and the previous period's running total",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ by the same day of the previous period"
+          }
+        }
+      }
+    },
+    "insights.pace.samePointDown %@": {
+      "comment": "Pace: spent so far against the same day of the previous period; %@ is the difference",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ less than at this point of the previous period"
+          }
+        }
+      }
+    },
+    "insights.pace.samePointSame": {
+      "comment": "Pace: spent so far equals the same day of the previous period",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The same as at this point of the previous period"
+          }
+        }
+      }
+    },
+    "insights.pace.samePointUp %@": {
+      "comment": "Pace: spent so far against the same day of the previous period; %@ is the difference",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ more than at this point of the previous period"
+          }
+        }
+      }
+    },
+    "insights.pace.series": {
+      "comment": "Name of the pace chart's series dimension, for VoiceOver's audio graph",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Period"
+          }
+        }
+      }
+    },
+    "insights.pace.series.current": {
+      "comment": "Legend of the pace chart's solid line",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This period"
+          }
+        }
+      }
+    },
+    "insights.pace.series.previous": {
+      "comment": "Legend of the pace chart's dashed line",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous period"
+          }
+        }
+      }
+    },
+    "insights.pace.series.projection": {
+      "comment": "Legend of the pace chart's dotted line",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projection"
+          }
+        }
+      }
+    },
+    "insights.pace.spent %@": {
+      "comment": "Pace: amount spent so far in the current period; %@ is the amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spent so far: %@"
+          }
+        }
+      }
+    },
+    "insights.pace.title": {
+      "comment": "Heading of the spending pace part of a currency on Insights",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spending pace"
+          }
+        }
+      }
+    },
     "insights.previous %@": {
       "comment": "The preceding period's total; %@ is the amount",
       "extractionState": "manual",

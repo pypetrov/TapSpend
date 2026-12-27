@@ -1,0 +1,167 @@
+import Charts
+import SwiftUI
+
+/// One currency's Spending_Pace_Section (requirement 32): spent so far, the projection and the previous total, the
+/// same-point comparison, and the cumulative chart. The model decides the numbers and the words.
+struct SpendingPaceView: View {
+    let sectionID: String
+    let pace: InsightsPaceText
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("insights.pace.title")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: pace.spentText)
+                Text(verbatim: pace.projectionText)
+                Text(verbatim: pace.previousText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text(verbatim: pace.projectionChangeText)
+                Text(verbatim: pace.samePointText)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(pace.accessibilityLabel)
+            .accessibilityIdentifier("insights.pace.\(sectionID)")
+            PaceChartView(sectionID: sectionID, chart: pace.chart)
+        }
+    }
+}
+
+/// The running totals of the selected period (solid), the preceding period (dashed) and the projection (dotted),
+/// by day of the period (32.10). Its axis follows the bar chart's rule: every label shown, and sideways scrolling
+/// when they do not fit (32.14). A tap reads a day out under the chart; a tap on that day again clears it (32.11).
+private struct PaceChartView: View {
+    let sectionID: String
+    let chart: PaceChart
+    @ScaledMetric(relativeTo: .caption) private var dayLabelWidth: CGFloat = 28
+    @ScaledMetric(relativeTo: .caption) private var monthLabelWidth: CGFloat = 40
+    @State private var tappedDay: Int?
+    @State private var shownDay: Int?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { geometry in
+                plot(visibleDays: visibleDays(width: geometry.size.width))
+            }
+            .frame(height: 150)
+            .accessibilityIdentifier("insights.pace.\(sectionID).chart")
+            legend
+            Text(verbatim: shownDay.map { chart.readouts[$0 - 1] } ?? String(localized: "insights.pace.hint"))
+                .font(.subheadline)
+                .foregroundStyle(shownDay == nil ? .secondary : .primary)
+                .lineLimit(3, reservesSpace: true)
+                .accessibilityIdentifier("insights.pace.\(sectionID).readout")
+        }
+    }
+
+    private func plot(visibleDays: Int) -> some View {
+        Chart {
+            ForEach(chart.previous) { point in
+                LineMark(x: .value("insights.pace.axis.day", point.dayIndex), y: .value("insights.pace.axis.amount", point.plotValue),
+                         series: .value("insights.pace.series", "previous"))
+                    .lineStyle(StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(Text(verbatim: chart.dayLabels[point.dayIndex - 1]))
+                    .accessibilityValue(Text(verbatim: chart.readouts[point.dayIndex - 1]))
+            }
+            ForEach(chart.projection) { point in
+                LineMark(x: .value("insights.pace.axis.day", point.dayIndex), y: .value("insights.pace.axis.amount", point.plotValue),
+                         series: .value("insights.pace.series", "projection"))
+                    .lineStyle(StrokeStyle(lineWidth: 2, dash: [1, 4]))
+                    .foregroundStyle(.tint)
+            }
+            ForEach(chart.current) { point in
+                LineMark(x: .value("insights.pace.axis.day", point.dayIndex), y: .value("insights.pace.axis.amount", point.plotValue),
+                         series: .value("insights.pace.series", "current"))
+                    .lineStyle(StrokeStyle(lineWidth: 3))
+                    .foregroundStyle(.tint)
+                    .accessibilityLabel(Text(verbatim: chart.dayLabels[point.dayIndex - 1]))
+                    .accessibilityValue(Text(verbatim: chart.readouts[point.dayIndex - 1]))
+            }
+            if let shownDay {
+                RuleMark(x: .value("insights.pace.axis.day", shownDay))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .chartXScale(domain: 1...max(chart.periodDays, 2))
+        .chartYAxis(.hidden)
+        .chartLegend(.hidden)
+        .chartXAxis {
+            AxisMarks(values: chart.axisLabels.map(\.dayIndex)) { value in
+                AxisTick()
+                AxisValueLabel {
+                    if let day = value.as(Int.self), let label = chart.axisLabels.first(where: { $0.dayIndex == day }) {
+                        Text(verbatim: label.text)
+                    }
+                }
+            }
+        }
+        .chartScrollableAxes(visibleDays < chart.periodDays ? .horizontal : [])
+        .chartXVisibleDomain(length: max(visibleDays, 1))
+        // The rightmost day shown first is today.
+        .chartScrollPosition(initialX: max(chart.todayIndex - visibleDays + 1, 1))
+        .chartXSelection(value: $tappedDay)
+        .chartGesture { proxy in
+            // Taps only, as on the other charts, so a drag still scrolls the chart and the page.
+            SpatialTapGesture().onEnded { proxy.selectXValue(at: $0.location.x) }
+        }
+        .onChange(of: tappedDay) { _, day in
+            guard let day else { return }
+            tappedDay = nil
+            let clamped = min(max(day, 1), chart.periodDays)
+            shownDay = clamped == shownDay ? nil : clamped
+        }
+        // A day can be read out without a gesture too (requirement 33.13).
+        .accessibilityAction(named: Text("insights.pace.action.next")) {
+            shownDay = shownDay.map { $0 % chart.periodDays + 1 } ?? chart.todayIndex
+        }
+        .accessibilityAction(named: Text("chart.action.clear")) { shownDay = nil }
+    }
+
+    /// How many days fit with their labels: a day label per day, or a month label per month of about 30.4 days.
+    private func visibleDays(width: CGFloat) -> Int {
+        if chart.labelsMonths { return max(Int(width / monthLabelWidth), 1) * 365 / 12 }
+        return max(Int(width / dayLabelWidth), 1)
+    }
+
+    /// What the three lines are, side by side when they fit and stacked at large text sizes.
+    private var legend: some View {
+        let items = [
+            LegendItem(key: "insights.pace.series.current", dash: [], width: 3, isTinted: true),
+            LegendItem(key: "insights.pace.series.previous", dash: [6, 4], width: 2, isTinted: false),
+            LegendItem(key: "insights.pace.series.projection", dash: [1, 4], width: 2, isTinted: true),
+        ]
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { ForEach(items) { $0 } }
+            VStack(alignment: .leading, spacing: 4) { ForEach(items) { $0 } }
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A short line in the style of one series, with its name.
+private struct LegendItem: View, Identifiable {
+    let key: LocalizedStringKey
+    let dash: [CGFloat]
+    let width: CGFloat
+    /// The selected period's lines use the tint, like the chart; the preceding period's is grey.
+    let isTinted: Bool
+    var id: String { "\(dash)\(width)" }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Path { path in
+                path.move(to: CGPoint(x: 0, y: 5))
+                path.addLine(to: CGPoint(x: 22, y: 5))
+            }
+            .stroke(isTinted ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary), style: StrokeStyle(lineWidth: width, dash: dash))
+            .frame(width: 22, height: 10)
+            Text(key)
+        }
+    }
+}

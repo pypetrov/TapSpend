@@ -26,7 +26,12 @@ struct InsightsSectionView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(section.totalAccessibilityLabel)
             .accessibilityIdentifier("insights.total.\(section.id)")
-            if let extras = section.extras { InsightsExtrasSummaryView(sectionID: section.id, extras: extras) }
+            // For a Current_Period the pace section compares with the previous period, so the change line is left
+            // out and each comparison appears once (requirements 27.16 and 32.13).
+            if let extras = section.extras {
+                InsightsExtrasSummaryView(sectionID: section.id, extras: extras, showsChange: section.pace == nil)
+            }
+            if let pace = section.pace { SpendingPaceView(sectionID: section.id, pace: pace) }
             // A tapped bar opens Activity with that bar selected, where a second tap extends it to a range (33.10).
             BucketChartView(chart: section.chart, onSelect: onFocus.map { open -> (ChartSelection?) -> Void in
                 { selection in if let selection { open(ActivityFocus(selection: selection)) } }
@@ -129,10 +134,12 @@ private struct InsightsRowView: View {
     }
 }
 
-/// The average per day and the change from the preceding period, under the total.
+/// The average per day and the change from the preceding period, under the total. The change is left out while
+/// the pace section shows its own comparison.
 private struct InsightsExtrasSummaryView: View {
     let sectionID: String
     let extras: InsightsExtrasText
+    let showsChange: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -144,15 +151,19 @@ private struct InsightsExtrasSummaryView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(extras.averageAccessibilityLabel)
             .accessibilityIdentifier("insights.average.\(sectionID)")
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: extras.changeText)
-                Text(verbatim: String(localized: "insights.previous \(extras.previousText)"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(extras.changeAccessibilityLabel)
-            .accessibilityIdentifier("insights.change.\(sectionID)")
+            if showsChange { change }
         }
+    }
+
+    private var change: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: extras.changeText)
+            Text(verbatim: String(localized: "insights.previous \(extras.previousText)"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(extras.changeAccessibilityLabel)
+        .accessibilityIdentifier("insights.change.\(sectionID)")
     }
 }

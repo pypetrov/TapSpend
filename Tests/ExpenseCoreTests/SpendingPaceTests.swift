@@ -19,6 +19,12 @@ struct SpendingPaceTests {
         ExpenseSnapshot(money: Money(amount: amount, currency: currency), paymentDate: date)
     }
 
+    @Test func onlyTodayThisWeekThisMonthAndThisYearAreCurrentPeriods() {
+        let current: [ExpensePeriod] = [.today, .thisWeek, .thisMonth, .thisYear]
+        let other: [ExpensePeriod] = [.yesterday, .lastWeek, .lastMonth, .custom(start: date(2027, 1, 1), end: date(2027, 12, 31))]
+        #expect(current.allSatisfy(\.isCurrent) && !other.contains(where: \.isCurrent))
+    }
+
     @Test func theProjectionIsTheDailyAverageOverTheWholePeriod() throws {
         let now = date(2027, 1, 10)
         let pace = calculator.pace(currency: .eur, spent: 100, previousTotal: 250, interval: try interval(.thisMonth, at: now),

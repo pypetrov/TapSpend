@@ -14,5 +14,6 @@ enum InsightsText {
         "activity.chart.currency", "activity.chart.clear", "activity.chart.hint",
         "activity.chart.selection.empty", "activity.chart.selection.noMatches",
         "insights.donut.axis.amount", "insights.donut.action.next",
+        "insights.pace.title", "insights.pace.spent %@", "insights.pace.projection %@", "insights.pace.projectedUp %@", "insights.pace.projectedDown %@", "insights.pace.projectedSame", "insights.pace.samePointUp %@", "insights.pace.samePointDown %@", "insights.pace.samePointSame", "insights.pace.readout %@ %@ %@", "insights.pace.readout.previous %@ %@", "insights.pace.hint", "insights.pace.axis.day", "insights.pace.axis.amount", "insights.pace.series", "insights.pace.series.current", "insights.pace.series.previous", "insights.pace.series.projection", "insights.pace.action.next",
     ]
 }

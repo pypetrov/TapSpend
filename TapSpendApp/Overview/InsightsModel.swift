@@ -38,14 +38,17 @@ final class InsightsModel {
     /// Loads the result for `query`, then recomputes it on every store change until the calling task is
     /// cancelled. A view that shows a different query cancels this and starts it again with the new one.
     /// With `preceding`, each section also gets the Insights tab's extra lines: the average per day, the change
-    /// from that period and the top merchants.
-    func observe(query: InsightsQuery, preceding: DateInterval? = nil) async {
-        await observeStoreChanges(subscribe: { store.changes() }, reload: { await reload(query: query, preceding: preceding) })
+    /// from that period and the top merchants. With `isCurrentPeriod` as well, it gets the Spending_Pace_Section,
+    /// which takes the place of the change line (requirements 27.16 and 32.13).
+    func observe(query: InsightsQuery, preceding: DateInterval? = nil, isCurrentPeriod: Bool = false) async {
+        await observeStoreChanges(subscribe: { store.changes() }, reload: {
+            await reload(query: query, preceding: preceding, isCurrentPeriod: isCurrentPeriod)
+        })
     }
 
     /// Loads and computes once. A failed read keeps what is already shown; a read for a query that was
     /// replaced in the meantime is dropped, so an older period never overwrites a newer one.
-    func reload(query: InsightsQuery, preceding: DateInterval? = nil) async {
+    func reload(query: InsightsQuery, preceding: DateInterval? = nil, isCurrentPeriod: Bool = false) async {
         let stored = ExpenseQuery(interval: query.interval, cardID: query.cardID, categoryID: query.categoryID)
         guard let expenses = try? await store.query(stored) else { return }
         let categories = (try? await store.categories()) ?? []
@@ -65,8 +68,10 @@ final class InsightsModel {
         )
         snapshot = result
         var built = presenter.sections(for: result)
-        if let previousExpenses {
+        if let previousExpenses, let preceding {
             let extras = InsightsExtras()
+            let pacer = SpendingPaceCalculator()
+            let dayStarts = SpendingPaceCalculator.dayStarts(of: query.interval, calendar: calendar)
             let comparisons = extras.comparisons(current: expenses, previous: previousExpenses)
             let merchants = extras.topMerchants(expenses, query: query, limit: 5)
             let today = now()
@@ -78,6 +83,15 @@ final class InsightsModel {
                     currency: currency, comparison: comparison,
                     average: extras.averagePerDay(total: insights.total, interval: query.interval, now: today, calendar: calendar),
                     merchants: merchants[currency] ?? [])
+                guard isCurrentPeriod else { continue }
+                // The budget remaining per day joins in task 17.7, so no limit yet.
+                let pace = pacer.pace(
+                    currency: currency, spent: insights.total, previousTotal: comparison.previous, interval: query.interval,
+                    now: today, calendar: calendar, limit: nil)
+                let series = pacer.cumulative(
+                    expenses: expenses + previousExpenses, currency: currency, interval: query.interval, preceding: preceding,
+                    now: today, calendar: calendar)
+                built[index].pace = presenter.pace(pace, series: series, dayStarts: dayStarts)
             }
         }
         sections = built

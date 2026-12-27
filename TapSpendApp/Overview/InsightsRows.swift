@@ -48,6 +48,52 @@ struct InsightsExtrasText: Equatable {
 }
 
 /// Everything the Overview shows for one currency. Sections of different currencies are never combined.
+/// One currency's Spending_Pace_Section (requirement 32), already written as text and plot values.
+struct InsightsPaceText: Equatable {
+    /// "Spent so far: €100.00".
+    let spentText: String
+    /// "Projected for the period: €310.00".
+    let projectionText: String
+    /// "Previous period: €250.00".
+    let previousText: String
+    /// "Projected €60.00 more than the previous period" (32.4).
+    let projectionChangeText: String
+    /// "€5.00 more than at this point of the previous period" (32.12).
+    let samePointText: String
+    /// The figures above for VoiceOver, as one element.
+    let accessibilityLabel: String
+    let chart: PaceChart
+}
+
+/// The cumulative chart of one currency (32.10, 32.11, 32.14): running totals by day of the period.
+struct PaceChart: Equatable {
+    struct Point: Equatable, Identifiable {
+        /// 1 is the period's first local day.
+        let dayIndex: Int
+        /// Only positions the line; the readout's amounts are formatted from the exact `Decimal`.
+        let plotValue: Double
+        var id: Int { dayIndex }
+    }
+    /// A labelled day on the x axis: every day up to 31 days, the first day of each month for a year (33.1).
+    struct AxisLabel: Equatable {
+        let dayIndex: Int
+        let text: String
+    }
+    let current: [Point]
+    let previous: [Point]
+    /// From today's running total to the projected total on the period's last day.
+    let projection: [Point]
+    let periodDays: Int
+    let todayIndex: Int
+    let axisLabels: [AxisLabel]
+    /// Day labels or month labels, which decides how wide a label is.
+    let labelsMonths: Bool
+    /// For each day of the period, in order: its name and what both periods had spent by then (32.11).
+    let readouts: [String]
+    /// Each day's name for VoiceOver, in order.
+    let dayLabels: [String]
+}
+
 struct InsightsSection: Identifiable, Equatable {
     let currency: CurrencyCode
     let totalText: String
@@ -60,5 +106,7 @@ struct InsightsSection: Identifiable, Equatable {
     let chart: InsightsChart
     /// The Insights tab's extra lines. Nil where they are not shown (Home's old Overview).
     var extras: InsightsExtrasText?
+    /// The pace of a Current_Period (requirement 32). Nil for other periods, which show the extras' change line instead.
+    var pace: InsightsPaceText?
     var id: String { currency.rawValue }
 }

@@ -46,6 +46,8 @@ final class OverviewFilterModel {
     private(set) var archivedCategories: [CategorySnapshot] = []
 
     var periodChoice: PeriodChoice { PeriodChoice(period) }
+    /// Today, This week, This month or This year: the periods that show spending pace (requirement 32).
+    var isCurrentPeriod: Bool { period.isCurrent }
     var cardID: UUID? { query.cardID }
     var categoryID: UUID? { query.categoryID }
     var selectedCard: CardSnapshot? { cardID.flatMap { id in cards.first { $0.id == id } } }

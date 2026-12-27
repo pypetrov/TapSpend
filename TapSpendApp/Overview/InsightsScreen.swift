@@ -1,3 +1,4 @@
+import ExpenseCore
 import SwiftUI
 
 /// The Insights tab: the filter row over the totals, charts and breakdowns of the filtered period, with the
@@ -14,6 +15,10 @@ struct InsightsScreen: View {
         _model = State(initialValue: InsightsModel(store: LiveInsightsStore(dependencies: dependencies), calendar: filter.calendar))
     }
 
+    private struct LoadKey: Equatable {
+        let query: InsightsQuery
+        let isCurrentPeriod: Bool
+    }
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -28,7 +33,10 @@ struct InsightsScreen: View {
             .scrollBounceBehavior(.basedOnSize)
             .navigationTitle("insights.title")
             // The totals follow the filters and the store: a new query restarts the load and its observation.
-            .task(id: filter.query) { await model.observe(query: filter.query, preceding: filter.precedingInterval) }
+            // A custom range can have This month's interval and still show no pace, so the key holds both.
+            .task(id: LoadKey(query: filter.query, isCurrentPeriod: filter.isCurrentPeriod)) {
+                await model.observe(query: filter.query, preceding: filter.precedingInterval, isCurrentPeriod: filter.isCurrentPeriod)
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("insights.tab")
