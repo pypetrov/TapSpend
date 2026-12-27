@@ -42,10 +42,12 @@ struct CaptureText: Sendable {
         String(format: String(localized: "capture.notification.body.format"), amount, merchant, card)
     }
 
+    /// The notification button that opens the category picker (requirement 35.4).
+    static var chooseActionTitle: String { String(localized: "capture.notification.action.choose") }
     /// Every catalog key this type reads, for the catalog-completeness test.
     static let catalogKeys = [
         "capture.amount.needsReview", "capture.merchant.unknown", "capture.card.none",
         "capture.dialog.format", "capture.notification.title", "capture.notification.body.format",
-        "capture.error.storeUnavailable", "capture.error.saveFailed",
+        "capture.error.storeUnavailable", "capture.error.saveFailed", "capture.notification.action.choose",
     ]
 }

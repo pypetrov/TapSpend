@@ -698,6 +698,18 @@
         }
       }
     },
+    "capture.notification.action.choose": {
+      "comment": "Notification button that opens the category picker for the payment",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose…"
+          }
+        }
+      }
+    },
     "capture.notification.body.format": {
       "comment": "Notification body: amount, merchant, card",
       "extractionState": "manual",

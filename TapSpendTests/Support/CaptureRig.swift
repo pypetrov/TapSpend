@@ -111,7 +111,7 @@ final class CaptureRig {
     func makeCoordinator() -> CaptureCoordinator {
         CaptureCoordinator.wired(
             to: session,
-            notifier: NotificationClient(center: center),
+            notifier: SessionFallbackNotifier(session: session, fallback: NotificationClient(center: center)),
             preferences: preferences,
             foregroundState: { [unowned self] in foreground },
             continueInForeground: { [unowned self] in try await requestForeground() }

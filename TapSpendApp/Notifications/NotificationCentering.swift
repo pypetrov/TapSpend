@@ -10,14 +10,29 @@ struct LocalNotificationRequest: Sendable, Equatable {
     let userInfo: [String: String]
     /// When to show it. Nil shows it at once.
     var fireDate: Date?
-
-    init(identifier: String, title: String, body: String, userInfo: [String: String], fireDate: Date? = nil) {
+    /// The registered `NotificationActionCategory` whose buttons it shows, or nil for none.
+    var categoryIdentifier: String?
+    init(identifier: String, title: String, body: String, userInfo: [String: String], fireDate: Date? = nil,
+         categoryIdentifier: String? = nil) {
         self.identifier = identifier
         self.title = title
         self.body = body
         self.userInfo = userInfo
         self.fireDate = fireDate
+        self.categoryIdentifier = categoryIdentifier
     }
+}
+
+/// A notification category and its buttons, described without UserNotifications types (requirement 35).
+struct NotificationActionCategory: Sendable, Equatable {
+    struct Action: Sendable, Equatable {
+        let identifier: String
+        let title: String
+        /// Brings the app to the foreground (Choose). Category buttons run in the background.
+        let opensApp: Bool
+    }
+    let identifier: String
+    let actions: [Action]
 }
 
 /// What the user allowed in Settings.
@@ -48,6 +63,12 @@ protocol NotificationCentering: Sendable {
     /// The identifiers of every notification that is shown in Notification Center.
     func deliveredIdentifiers() async -> [String]
     func setBadgeCount(_ count: Int) async throws
+    /// The notification categories registered with the system.
+    func registeredCategories() async -> [NotificationActionCategory]
+    /// Replaces the registered notification categories.
+    func setCategories(_ categories: [NotificationActionCategory]) async
+    /// The categories that notifications still shown or waiting refer to.
+    func categoryIdentifiersInUse() async -> Set<String>
 }
 
 /// The real notification center.
@@ -85,6 +106,7 @@ struct SystemNotificationCenter: NotificationCentering {
         content.body = request.body
         content.sound = .default
         content.userInfo = request.userInfo
+        if let category = request.categoryIdentifier { content.categoryIdentifier = category }
         let unRequest = UNNotificationRequest(identifier: request.identifier, content: content, trigger: Self.trigger(for: request.fireDate))
         let outcome = await answer(within: Self.systemCallTimeout, fallback: Result<Void, any Error>.success(())) {
             do {
@@ -137,5 +159,39 @@ struct SystemNotificationCenter: NotificationCentering {
             }
         }
         try outcome.get()
+    }
+
+    func registeredCategories() async -> [NotificationActionCategory] {
+        await answer(within: Self.systemCallTimeout, fallback: [NotificationActionCategory]()) {
+            await UNUserNotificationCenter.current().notificationCategories().map { category in
+                NotificationActionCategory(identifier: category.identifier, actions: category.actions.map {
+                    NotificationActionCategory.Action(
+                        identifier: $0.identifier, title: $0.title, opensApp: $0.options.contains(.foreground))
+                })
+            }
+        }
+    }
+
+    /// The system types are built inside the bounded call, so only Sendable values cross into it.
+    func setCategories(_ categories: [NotificationActionCategory]) async {
+        await answer(within: Self.systemCallTimeout, fallback: ()) {
+            let system = categories.map { category in
+                UNNotificationCategory(
+                    identifier: category.identifier,
+                    actions: category.actions.map {
+                        UNNotificationAction(identifier: $0.identifier, title: $0.title, options: $0.opensApp ? [.foreground] : [])
+                    },
+                    intentIdentifiers: [], options: [])
+            }
+            UNUserNotificationCenter.current().setNotificationCategories(Set(system))
+        }
+    }
+
+    func categoryIdentifiersInUse() async -> Set<String> {
+        await answer(within: Self.systemCallTimeout, fallback: Set<String>()) {
+            let waiting = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.content.categoryIdentifier)
+            let shown = await UNUserNotificationCenter.current().deliveredNotifications().map(\.request.content.categoryIdentifier)
+            return Set(waiting + shown)
+        }
     }
 }

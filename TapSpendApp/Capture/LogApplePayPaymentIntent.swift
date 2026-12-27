@@ -92,7 +92,7 @@ extension CaptureCoordinator {
     static func live(for intent: LogApplePayPaymentIntent) -> CaptureCoordinator {
         wired(
             to: .shared,
-            notifier: NotificationClient.live,
+            notifier: SessionFallbackNotifier(session: .shared, fallback: .live),
             preferences: .live,
             foregroundState: {
                 if UIApplication.shared.applicationState == .active { return .active }

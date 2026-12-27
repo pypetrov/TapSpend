@@ -82,7 +82,8 @@ struct AppDependencies: Sendable {
         center: any NotificationCentering
     ) -> AppDependencies {
         let base = CoreDataRepository(controller: controller, preferences: preferences)
-        let notifications = NotificationClient(center: center)
+        let notifications = NotificationClient(
+            center: center, actionSource: StoreNotificationActionSource(expenses: base, catalog: base))
         let badge = PendingBadgeUpdater(center: center, pendingCount: { try await base.pending().count })
         return AppDependencies(
             repository: NotifyingRepository(base: base, notifications: notifications, badge: badge),

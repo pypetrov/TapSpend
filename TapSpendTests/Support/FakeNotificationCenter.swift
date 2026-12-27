@@ -20,6 +20,9 @@ actor FakeNotificationCenter: NotificationCentering {
     private(set) var removedPending: [String] = []
     private(set) var badges: [Int] = []
     private(set) var addCount = 0
+    /// The registered notification categories, as last set.
+    private(set) var categories: [NotificationActionCategory] = []
+    private(set) var setCategoriesCount = 0
     private var addObserver: (@Sendable (LocalNotificationRequest) async -> Void)?
 
     init(_ permission: NotificationPermission = .allowedWithBadge) { current = permission }
@@ -59,6 +62,18 @@ actor FakeNotificationCenter: NotificationCentering {
     func pendingIdentifiers() async -> [String] { Array(pending.keys) }
     func deliveredIdentifiers() async -> [String] { Array(delivered.keys) }
     func setBadgeCount(_ count: Int) async throws { badges.append(count) }
+    func registeredCategories() async -> [NotificationActionCategory] { categories }
+    func setCategories(_ categories: [NotificationActionCategory]) async {
+        setCategoriesCount += 1
+        self.categories = categories
+    }
+    func categoryIdentifiersInUse() async -> Set<String> {
+        Set((Array(delivered.values) + Array(pending.values)).compactMap(\.categoryIdentifier))
+    }
+    /// The buttons a notification shows: its registered category's actions.
+    func actions(of request: LocalNotificationRequest) -> [NotificationActionCategory.Action] {
+        categories.first { $0.identifier == request.categoryIdentifier }?.actions ?? []
+    }
 
     /// The one notification currently delivered for `expenseID`, as the user would see it.
     func notification(for expenseID: UUID) -> LocalNotificationRequest? {
