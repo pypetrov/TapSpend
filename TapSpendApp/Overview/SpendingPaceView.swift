@@ -93,13 +93,14 @@ private struct PaceChartView: View {
         .chartYAxis(.hidden)
         .chartLegend(.hidden)
         .chartXAxis {
-            AxisMarks(values: chart.axisLabels.map { Double($0.dayIndex) }) { value in
+            // A mark on each labelled slot's start, plus one closing the last slot, with the label centred between
+            // a mark and the next, as on the bar charts. A label anchored on the day's point started at the tick
+            // instead, so the first and last were cut at the edges.
+            AxisMarks(values: axisBoundaries) { value in
                 AxisTick()
-                // Centred under the day's point; a line chart's labels otherwise start at the tick and run into the
-                // next slot, and the last one was cut at the edge.
-                AxisValueLabel(anchor: .top) {
+                AxisValueLabel(centered: true) {
                     if let position = value.as(Double.self),
-                       let label = chart.axisLabels.first(where: { $0.dayIndex == Int(position.rounded()) }) {
+                       let label = chart.axisLabels.first(where: { $0.dayIndex == Int((position + 0.5).rounded()) }) {
                         Text(verbatim: label.text)
                     }
                 }
@@ -125,6 +126,11 @@ private struct PaceChartView: View {
             shownDay = shownDay.map { $0 % chart.periodDays + 1 } ?? chart.todayIndex
         }
         .accessibilityAction(named: Text("chart.action.clear")) { shownDay = nil }
+    }
+
+    /// Where each labelled slot starts, half a day before its point, and where the period's last slot ends.
+    private var axisBoundaries: [Double] {
+        chart.axisLabels.map { Double($0.dayIndex) - 0.5 } + [Double(chart.periodDays) + 0.5]
     }
 
     /// How many days fit with their labels: a day label per day, or a month label per month of about 30.4 days.
