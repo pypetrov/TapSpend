@@ -520,16 +520,16 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
 - [ ] 22. Categorize payments from the notification
   Add up to three category buttons and Choose to the fallback notification, and file the payment in the background with the same command as the picker.
   - _Requirements: 35.1, 35.5_
-  - [ ] 22.1 Implement the `CategoryActionPlanner` in ExpenseCore
+  - [x] 22.1 Implement the `CategoryActionPlanner` in ExpenseCore
     Return the first three distinct active categories of the suggestion followed by the card's quick set, and none for a payment without a valid amount or a possible duplicate.
     - _Requirements: 18.5, 35.1, 35.2, 35.3_
-  - [ ] 22.2 Write property test for Property 31: Notification category actions (PBT)
+  - [x] 22.2 Write property test for Property 31: Notification category actions (PBT)
     Generate expenses, suggestions, quick sets and active-category sets for at least 200 iterations and verify the order, the limit, the exclusions and that a stale action changes nothing.
     - _Requirements: 35.1, 35.2, 35.3, 35.6, 35.7_
-  - [ ] 22.3 Register notification categories and attach them when posting
+  - [x] 22.3 Register notification categories and attach them when posting
     Extend `NotificationCentering` with bounded `registeredCategories()` and `setCategories(_:)`, build one category per action list (`pending.actions.<ids>`, `assign.<uuid>` buttons and a foreground `choose`), keep the 24 most recent, and use current categories and quick sets for every new notification.
     - _Requirements: 35.1, 35.3, 35.4, 35.9, 35.10_
-  - [ ] 22.4 Handle category actions in the background
+  - [x] 22.4 Handle category actions in the background
     In the notification delegate, open the store through the shared session, assign through the notifying repository only while the payment is pending and the category active, post again with fresh actions when the category became inactive, do nothing for filed or deleted payments, and complete within the `answer(within:)` bounds.
     - _Requirements: 27.11, 35.5, 35.6, 35.7_
   - [ ] 22.5 Add notification action integration tests and the device check

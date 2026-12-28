@@ -6,11 +6,19 @@ inclusion: always
 
 Keep this file current. Update it at the end of every task and whenever an open issue is found or closed.
 
-**Last updated:** 2026-12-28 (group 16 done; group 21 done except its 21.8 owner checkpoint). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
+**Last updated:** 2026-12-29 (groups 16 and 22.1–22.4 done; 21.8 and 22.5 wait for the owner's iPhone check). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
 
 ## State
-- `tasks.md`: 124 tasks done, 64 open. Groups 1–8, 13.1–13.11, 14, 15, 16 and 21.1–21.7 are done. 21.8 is the owner's iPhone checkpoint.
-- **`main` is green:** `ios.yml` run 52174786560 (commit 9273c4a) passed every job on its second attempt, and `core.yml` is green. That run's `tapspend-unsigned-ipa` (groups 21 and 16) is the build to install for 21.8. The first attempt failed in three UI shards on runner flakes, see "Flaky tests".
+- `tasks.md`: 128 tasks done, 60 open. Groups 1–8, 13.1–13.11, 14, 15, 16, 21.1–21.7 and 22.1–22.4 are done. 21.8 and 22.5 need the owner's iPhone.
+- **`main` is green:** `ios.yml` run 52189371580 (commit 5e9ee9a) passed every job on the first attempt. Its `tapspend-unsigned-ipa` holds groups 21, 16 and 22 and is the build to install for 21.8 and 22.5.
+- **Group 22 as built (notification category buttons, requirement 35):**
+  - ExpenseCore `Policies/CategoryActionPlanner.swift`: `actions(for:suggestion:quickSet:activeCategoryIDs:)` (suggestion first, then the card's quick set, active only, no repeats, at most 3; none for an amountless or possibly duplicate payment), `outcome(for:categoryID:activeCategoryIDs:)` (`.assign`, `.repost`, `.ignore`) and `NotificationActionID` (`pending.actions.<uuids>`, `assign.<uuid>`, `choose`). Property 31 is `CategoryActionPropertyTests`.
+  - `NotificationCentering` gained `registeredCategories()`, `setCategories(_:)` and `categoryIdentifiersInUse()`, all bounded. `LocalNotificationRequest.categoryIdentifier` and `NotificationActionCategory` describe categories without UserNotifications types.
+  - `NotificationClient.actionSource` (`StoreNotificationActionSource`, the picker's rules) builds the buttons at every post. Registration keeps at most 24 categories: the new one, then those in use. The system returns categories unordered, so the design now says "in use" instead of "most recent".
+  - The capture intent posts through `SessionFallbackNotifier`, which uses the open store's client (the intent's coordinator is built before the store opens).
+  - `NotificationDelegate` routes with `NotificationResponseRouting.action`: `assign.<uuid>` runs `NotificationActionHandler` in the background (bounded at 20 s), while `choose` and a tap open the picker. The handler opens the store through `AppSession.notificationActionHandler()` and assigns through the notifying repository. It reposts when the category became inactive and ignores filed or deleted payments.
+  - **For group 10 (App Lock):** the assign actions must get `.authenticationRequired`. Add a flag to `NotificationActionCategory.Action` and map it in `SystemNotificationCenter.setCategories`.
+  - Mutation checks: six ExpenseCore and seven app-code mutations, all caught. The suggestion mutation was rerun on its own because it shared a test with another. All branches are deleted.
 - **Group 16 as built (Spending pace, requirement 32):**
   - ExpenseCore: `Insights/SpendingPace.swift` (`SpendingPaceCalculator.pace`, `.cumulative`, `.dayStarts`), `Money/DecimalRounding.swift`, and `ExpensePeriod.isCurrent` (Today, This week, This month, This year; a custom range is never current). Properties 25 and 30 are in `SpendingPacePropertyTests`.
   - Rounding: the projection is shown rounded `.plain`; the remaining allowance per day is rounded `.down`. The projection change line is computed from the shown projection, so the figures on screen add up.
@@ -43,9 +51,12 @@ Keep this file current. Update it at the end of every task and whenever an open 
    
    - Spending pace (group 16): on Insights with This month, check the Spending pace figures, tap a day on the cumulative chart (and tap it again to clear), and confirm there is no separate "change from the previous period" line. With Last month the pace section is gone and the change line is back.
    
-   Tick 21.8 and group 21 when he confirms. Install the build from run 52174786560 (`scripts/install-on-iphone.sh`); it contains group 16 too.
-2. **Next wave: group 22** (category buttons on the fallback notification; up to three categories plus Choose, filed in the background). Start with 22.1 `CategoryActionPlanner` in ExpenseCore.
-3. **Then** 23, 17 (17.7 adds the budget limit to the pace section), 18, 19, 10, 11, 12; 24 and 20 are to be discussed.
+   - Notification buttons (22.5): with TapSpend in the background or the phone locked, make a real Apple Pay payment. When the notification appears, long-press it (or swipe left and tap View) and tap a category button. The payment must be filed without the app opening, the notification must go away and the badge must drop. Choose must open the picker.
+   
+   Tick 21.8 and group 21, and 22.5 and group 22, when he confirms. Install the build from run 52189371580 (`scripts/install-on-iphone.sh`).
+   - If the buttons don't run in the background on the device (for example the payment isn't filed), read `idevicesyslog` for `store save failed` and check that `AppSession.start()` opens the store when a button launches the app.
+2. **Next wave: group 23** (backup file, restore and CSV export in Data management). Start with the `BackupDocument` format in ExpenseCore (design "Backup, restore and CSV export").
+3. **Then** 17 (17.7 adds the budget limit to the pace section), 18, 19, 10 (with `.authenticationRequired` on the notification buttons), 11, 12; 24 and 20 are to be discussed.
 4. **13.12 checkpoint** is still open: the library-shortcut empty-capture warning and the exact amount text Wallet sends (owner, whenever he can).
 5. **Useful knowledge for the next tasks:**
    - **Charts:** `BucketChartView` (in `TapSpendApp/Overview/`) labels every bar with `AxisMarks(.stride)`, scrolls when fewer bars fit than exist (28/40 pt scaled minimum width), and starts at `InsightsChart.focusIndex(now:)`. `ChartSelection` and `PlottedCurrency` are in ExpenseCore. The chart buckets come from `InsightsAggregator`.
