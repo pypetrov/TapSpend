@@ -971,7 +971,7 @@ Apple's guidance is to build hierarchy from the built-in text styles, adjusting 
 | Body | `.body`, regular | default | primary | Sentences in guides, dialogs and forms |
 | Hint | `.footnote`, regular | default | secondary | Chart hints, section footers, empty-state notes |
 | Status | `.subheadline`, semibold, with an SF Symbol | default | words primary, symbol in the warning tone (orange) | Amount needs review, Possible duplicate |
-| Change_Badge | `.subheadline`, semibold, with `arrow.up.right`, `arrow.down.right` or `equal` | rounded, monospaced digits | words primary; arrow in the tone on a 15 % tint capsule of the tone | Comparisons with a previous period |
+| Change_Badge | `.subheadline`, semibold, with `arrow.up.right`, `arrow.down.right` or `equal` | rounded, monospaced digits | words primary; arrow in the tone on a 15 % tint of the tone, in a rounded rectangle that looks like a capsule on one line | Comparisons with a previous period |
 | Link | the role it sits in, semibold | default | tint | See all, Show payments, links to an Owning_Screen |
 | Chart_Label | `.caption`, monospaced digits | default | secondary | Axis labels and chart annotations |
 | Step_Number | `.subheadline`, bold, in a tinted circle | rounded | white on tint | Step numbers in the Automation_Guide and onboarding |

@@ -52,7 +52,8 @@ struct ChangeBadge: View {
         .textRole(.changeBadge, level: .primary)
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
-        .background(change.direction.level.style.opacity(0.15), in: Capsule())
+        // A capsule on one line; when large text wraps the words, a capsule would bulge into an oval.
+        .background(change.direction.level.style.opacity(0.15), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(change.text)
