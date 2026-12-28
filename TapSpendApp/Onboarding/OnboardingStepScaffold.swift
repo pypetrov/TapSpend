@@ -84,19 +84,17 @@ struct OnboardingStepScaffold<Content: View>: View {
     private var header: some View {
         VStack(spacing: 12) {
             Text(progressLabel)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .textRole(.eyebrow)
             Image(systemName: symbol)
                 .font(.system(size: 56))
                 .foregroundStyle(.tint)
                 .accessibilityHidden(true)
             Text(title)
-                .font(.largeTitle.bold())
+                .textRole(.screenTitle)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text(message)
-                .font(.body)
-                .foregroundStyle(.secondary)
+                .textRole(.body, level: .secondary)
                 .multilineTextAlignment(.center)
         }
     }
@@ -134,13 +132,14 @@ struct OnboardingFactRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
             Image(systemName: symbol)
-                .font(.title2)
+                .font(TextRole.sectionTitle.font)
+                .imageScale(.large)
                 .foregroundStyle(.tint)
                 .frame(width: iconWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                Text(title).textRole(.rowTitle)
+                Text(detail).textRole(.rowDetail)
             }
             Spacer(minLength: 0)
         }

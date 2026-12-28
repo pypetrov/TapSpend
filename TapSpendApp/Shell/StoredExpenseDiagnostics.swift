@@ -21,7 +21,7 @@ struct StoredExpenseDiagnostics: View {
     @State private var text = ""
     var body: some View {
         Text(verbatim: text)
-            .font(.caption2)
+            .textRole(.hint, level: .primary)
             .padding(6)
             .background(.yellow.opacity(0.85), in: .rect(cornerRadius: 6))
             .padding(4)

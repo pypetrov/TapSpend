@@ -976,6 +976,7 @@ Apple's guidance is to build hierarchy from the built-in text styles, adjusting 
 | Chart_Label | `.caption`, monospaced digits | default | secondary | Axis labels and chart annotations |
 | Step_Number | `.subheadline`, bold, in a tinted circle | rounded | white on tint | Step numbers in the Automation_Guide and onboarding |
 | Control_Label | `.subheadline`, semibold | default | primary, or red for a blocking error | Picker tiles, banner titles, the selection chip and other short control captions (added in task 25.5) |
+| Screen_Title | `.largeTitle`, bold | default | primary | The title of an onboarding step, which has no navigation bar (added in task 25.6) |
 
 Validation messages that block saving use the Hint role at a red level (`TextLevel.error`), with the words naming the problem. A size scaled with `@ScaledMetric` relative to a role's text style, such as the picker's 60-point amount, uses `TextRole.font(scaledSize:)`.
 

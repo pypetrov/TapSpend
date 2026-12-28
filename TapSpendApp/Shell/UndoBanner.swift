@@ -9,7 +9,7 @@ struct UndoBanner: View {
             if let offer = center.offer {
                 HStack(spacing: 12) {
                     Text(offer.message)
-                        .font(.subheadline.weight(.medium))
+                        .textRole(.controlLabel)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityIdentifier("undo.message")
                     Button("undo.action") { Task { await center.undo() } }

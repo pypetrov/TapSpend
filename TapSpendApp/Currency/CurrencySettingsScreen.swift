@@ -31,9 +31,9 @@ struct CurrencySettingsScreen: View {
             HStack {
                 VStack(alignment: .leading) {
                     Text(verbatim: "\(option.code.rawValue) · \(option.name)")
+                        .textRole(.rowTitle)
                     Text(verbatim: option.example)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .textRole(.rowDetail)
                 }
                 Spacer()
                 if isSelected {

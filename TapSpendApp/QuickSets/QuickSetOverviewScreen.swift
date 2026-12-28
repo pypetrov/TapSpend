@@ -79,10 +79,10 @@ private struct QuickSetSummaryRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
+                .textRole(.rowTitle)
             if summary.usesDefault {
                 Text("quickSet.usesDefault")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .textRole(.rowDetail)
             }
             CategoryIconStrip(categories: summary.categories)
         }

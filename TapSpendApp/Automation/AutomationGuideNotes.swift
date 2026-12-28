@@ -21,7 +21,7 @@ struct AutomationGuideNoteRow: View {
                 .foregroundStyle(note.isWarning ? Color.orange : Color.accentColor)
                 .accessibilityHidden(true)
             Text(note.text)
-                .font(.subheadline)
+                .textRole(.rowDetail, level: .primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(12)
@@ -41,15 +41,14 @@ struct AutomationGuideAdvancedNote: View {
     var body: some View {
         DisclosureGroup(isExpanded: $isExpanded) {
             Text("automation.note.sameName.detail")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .textRole(.rowDetail, level: .primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 4)
                 .accessibilityIdentifier("automation.note.sameName.detail")
         } label: {
             // Leading, so a title that wraps at large text sizes does not center its lines.
             Text("automation.note.sameName.title")
-                .font(.subheadline.weight(.semibold))
+                .textRole(.controlLabel)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("automation.note.sameName")

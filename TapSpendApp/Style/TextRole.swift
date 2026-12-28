@@ -29,10 +29,10 @@ enum TextLevel: Sendable, Equatable {
 /// weight, not only in color.
 enum TextRole: CaseIterable, Sendable {
     case sectionTitle, eyebrow, heroAmount, keyFigure, figureLabel, rowTitle, rowDetail, rowAmount, rowMeta
-    case body, hint, status, changeBadge, link, chartLabel, stepNumber, controlLabel
+    case body, hint, status, changeBadge, link, chartLabel, stepNumber, controlLabel, screenTitle
     var textStyle: Font.TextStyle {
         switch self {
-        case .heroAmount: .largeTitle
+        case .heroAmount, .screenTitle: .largeTitle
         case .sectionTitle, .keyFigure: .title3
         case .rowTitle: .headline
         case .rowAmount, .body, .link: .body
@@ -44,7 +44,7 @@ enum TextRole: CaseIterable, Sendable {
 
     var weight: Font.Weight {
         switch self {
-        case .sectionTitle, .heroAmount, .stepNumber: .bold
+        case .sectionTitle, .heroAmount, .stepNumber, .screenTitle: .bold
         case .eyebrow, .keyFigure, .rowTitle, .rowAmount, .status, .changeBadge, .link, .controlLabel: .semibold
         case .figureLabel, .rowDetail, .rowMeta, .body, .hint, .chartLabel: .regular
         }
@@ -68,7 +68,7 @@ enum TextRole: CaseIterable, Sendable {
 
     var level: TextLevel {
         switch self {
-        case .sectionTitle, .heroAmount, .keyFigure, .rowTitle, .rowAmount, .body, .controlLabel: .primary
+        case .sectionTitle, .heroAmount, .keyFigure, .rowTitle, .rowAmount, .body, .controlLabel, .screenTitle: .primary
         case .eyebrow, .figureLabel, .rowDetail, .rowMeta, .hint, .chartLabel, .changeBadge: .secondary
         case .status: .warning
         case .link: .tint

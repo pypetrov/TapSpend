@@ -88,10 +88,10 @@ struct PaymentSelectionScreen: View {
             List(selection: $model.selection) {
                 ForEach(model.rows) { row in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: row.title)
-                        Text(verbatim: row.detail).font(.footnote).foregroundStyle(.secondary)
+                        Text(verbatim: row.title).textRole(.rowTitle)
+                        Text(verbatim: row.detail).textRole(.rowDetail)
                         Text(row.date, format: .dateTime.day().month().year().hour().minute())
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .textRole(.rowMeta)
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("data.select.row.\(row.id.uuidString)")

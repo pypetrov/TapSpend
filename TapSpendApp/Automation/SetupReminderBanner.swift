@@ -8,12 +8,13 @@ struct SetupReminderBanner: View {
         Button(action: onOpen) {
             HStack(spacing: 12) {
                 Image(systemName: "wand.and.stars")
-                    .font(.title2)
+                    .font(TextRole.sectionTitle.font)
+                    .imageScale(.large)
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("automation.reminder.title").font(.headline)
-                    Text("automation.reminder.detail").font(.subheadline).foregroundStyle(.secondary)
+                    Text("automation.reminder.title").textRole(.rowTitle)
+                    Text("automation.reminder.detail").textRole(.rowDetail)
                 }
                 // Show every line at large text sizes instead of truncating the detail.
                 .fixedSize(horizontal: false, vertical: true)

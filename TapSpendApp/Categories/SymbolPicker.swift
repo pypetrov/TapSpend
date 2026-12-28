@@ -15,7 +15,8 @@ struct SymbolPicker: View {
             identifier: { "symbolPicker.\($0)" }
         ) { symbolName in
             Image(systemName: symbolName)
-                .font(.title2)
+                .font(TextRole.sectionTitle.font)
+                .imageScale(.large)
                 .foregroundStyle(CategoryStyle.color(for: colorToken))
         }
         // A real container, so the option identifiers inside are kept.

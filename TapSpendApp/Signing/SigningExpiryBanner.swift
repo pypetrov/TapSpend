@@ -11,12 +11,13 @@ struct SigningExpiryBanner: View {
         if let detail {
             HStack(spacing: 12) {
                 Image(systemName: "arrow.triangle.2.circlepath")
-                    .font(.title2)
+                    .font(TextRole.sectionTitle.font)
+                    .imageScale(.large)
                     .foregroundStyle(.orange)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("signing.banner.title").font(.headline)
-                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                    Text("signing.banner.title").textRole(.rowTitle)
+                    Text(detail).textRole(.rowDetail)
                 }
                 // Show every line at large text sizes instead of truncating the detail.
                 .fixedSize(horizontal: false, vertical: true)

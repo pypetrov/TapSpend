@@ -77,14 +77,13 @@ struct CardListScreen: View {
         return Button { editing = card } label: {
             HStack(spacing: 12) {
                 CategoryIconView(symbolName: CardStyle.symbolName, colorToken: card.colorToken)
-                VStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: card.displayName)
+                        .textRole(.rowTitle)
                     Text(verbatim: CardText.walletNamesLine(names))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .textRole(.rowDetail)
                     Text(verbatim: CardText.payments(count))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .textRole(.rowMeta)
                 }
             }
         }

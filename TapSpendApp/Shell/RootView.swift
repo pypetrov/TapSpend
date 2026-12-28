@@ -51,8 +51,7 @@ struct StoreRetryView: View {
         } description: {
             Text("TapSpend couldn't open its data. Your expenses have not been changed. Try again, or restart your iPhone if this keeps happening.")
             Text(message)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .textRole(.hint)
         } actions: {
             Button("Retry", action: onRetry)
                 .buttonStyle(.borderedProminent)

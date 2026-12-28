@@ -14,8 +14,7 @@ struct AutomationGuideView: View {
             openShortcutsButton
             if model.openFailed {
                 Text("automation.open.failed")
-                    .font(.footnote)
-                    .foregroundStyle(.red)
+                    .textRole(.hint, level: .error)
                     .accessibilityIdentifier("automation.openFailed")
             }
         }
@@ -52,14 +51,12 @@ private struct AutomationGuideStepRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
-            Text("\(step.number)")
-                .font(.headline)
-                .foregroundStyle(.tint)
-                .frame(width: 32)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(step.title).font(.headline)
-                Text(step.detail).font(.subheadline).foregroundStyle(.secondary)
+            // A numbered badge, then the step's title and its instruction, whose control and field names the
+            // catalog marks in bold (37.12).
+            StepBadge(number: step.number)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(step.title).textRole(.rowTitle)
+                Text(step.detail).textRole(.body)
             }
         }
         .accessibilityElement(children: .combine)

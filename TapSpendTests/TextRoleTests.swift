@@ -46,7 +46,8 @@ struct TextRoleTests {
             #expect(larger || sameSizeHeavier, "\(prominent) over \(quiet)")
         }
         // The Hero_Amount is the largest text of a card.
-        #expect(TextRole.allCases.allSatisfy { $0 == .heroAmount || size($0) < size(.heroAmount) })
+        // The Hero_Amount is the largest text of a card; only an onboarding step's own title is as large.
+        #expect(TextRole.allCases.allSatisfy { [.heroAmount, .screenTitle].contains($0) || size($0) < size(.heroAmount) })
     }
 
     @Test func levelsAndCaseFollowTheTable() {

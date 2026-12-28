@@ -15,12 +15,13 @@ struct EmptyCaptureWarningBanner: View {
         VStack(alignment: .leading, spacing: 12) {
             messageLayout {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.title2)
+                    .font(TextRole.sectionTitle.font)
+                    .imageScale(.large)
                     .foregroundStyle(.orange)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("automation.emptyCapture.title").font(.headline)
-                    Text("automation.emptyCapture.detail").font(.subheadline).foregroundStyle(.secondary)
+                    Text("automation.emptyCapture.title").textRole(.rowTitle)
+                    Text("automation.emptyCapture.detail").textRole(.rowDetail)
                 }
                 // Show every line at large text sizes instead of truncating the detail.
                 .fixedSize(horizontal: false, vertical: true)
