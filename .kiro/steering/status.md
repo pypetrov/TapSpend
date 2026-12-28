@@ -64,7 +64,7 @@ Keep this file current. Update it at the end of every task and whenever an open 
      - `DrillDownUITests` (pending shard) walks every drill-down source in one launch.
 
 ## On the owner's iPhone
-- It runs the Release build from ios run 52189371580 (groups 21, 16 and 22), installed 2026-12-29; the owner confirmed the charts, Spending pace and the notification category buttons. Free signing expires about 7 days after installing. The 1,000 demo payments from the earlier Debug build may still be stored.
+- It runs the Release build from ios run 52189371580 (groups 21, 16 and 22), installed by 2026-12-29 (exact date not recorded); the owner confirmed the charts, Spending pace and the notification category buttons. Free signing expires about 7 days after installing. The 1,000 demo payments from the earlier Debug build may still be stored.
 - An earlier attempt the same day failed at Provisioning with Apple's "no current iOS devices on this team" error. That points to Apple's device registration: 15.11's change to the build did not cause it, and the next attempt worked.
 - The self-built `1.25.1+b0b9e66` entry in `XTOOL_ALLOWLIST` is now only a fallback. Removing it, and the `install-kit/xtool-src` build folder, needs the owner's confirmation (group 12).
 - The owner rebuilt his Wallet automation with the correct field connections and confirmed that card, merchant and amount arrive (older build, 2026-12-23). He checked Data management (deleted payments and a card) on the new build.
