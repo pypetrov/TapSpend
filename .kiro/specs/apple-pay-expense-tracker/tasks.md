@@ -539,25 +539,25 @@ Amendment 2026-12-29 (text hierarchy, Requirement 37): group 25 is inserted afte
 - [ ] 25. Differentiate text with shared text roles
   Give headings, amounts, labels, values, details, statuses, hints and links their own Text_Role, split label-and-value sentences into separate texts, and show comparisons as Change_Badges on every existing screen.
   - _Requirements: 26.6, 26.7, 37.1, 37.2_
-  - [ ] 25.1 Implement `ChangeDirection` in ExpenseCore
+  - [x] 25.1 Implement `ChangeDirection` in ExpenseCore
     Derive more, less or the same from an exact `Decimal` difference, and use it where the presenters now pick between the "more", "less" and "same" strings.
     - _Requirements: 37.6_
-  - [ ] 25.2 Build the text roles and shared text components
+  - [x] 25.2 Build the text roles and shared text components
     Add `TapSpendApp/Style/` with `TextRole` and `.textRole(_:)` per the design's Text roles table, `AmountText`, `FigureView`, `ChangeBadge`, `StepBadge` and `SectionTitle`, the numeric content transition with Reduce Motion, and a Debug-only type specimen screen behind `-tapspend.uiTest.typeSpecimen YES`. Unit-test the role mapping, the amount roles' rounded monospaced digits and the badge tones and symbols.
     - _Requirements: 37.1, 37.2, 37.3, 37.6, 37.14, 37.15, 37.17, 37.18_
-  - [ ] 25.3 Split labels and values in the presenters
+  - [x] 25.3 Split labels and values in the presenters
     Return `FigureText` and `ChangeText` from the Home summary, the Insights totals and extras, the pace section and the chart readouts instead of sentences; split the String Catalog keys into labels and formats, keep combined accessibility labels with the label first, and update the `catalogKeys` lists and the model tests.
     - _Requirements: 37.4, 37.6, 37.13_
-  - [ ] 25.4 Apply the text roles to Home and Insights
+  - [x] 25.4 Apply the text roles to Home and Insights
     One Hero_Amount with an Eyebrow per card, Key_Figures in a two-column grid that stacks at accessibility sizes, Change_Badges, Section_Titles, ranking rows with Row_Title, Row_Detail, Row_Amount and Row_Meta, Chart_Labels and Hints under the charts, and Links for See all and Show payments.
     - _Requirements: 37.5, 37.6, 37.7, 37.8, 37.10, 37.11, 37.13, 37.14, 37.16_
-  - [ ] 25.5 Apply the text roles to Activity, the Pending Inbox, the picker and the expense form
+  - [x] 25.5 Apply the text roles to Activity, the Pending Inbox, the picker and the expense form
     Rows show the merchant as Row_Title, category and card as Row_Detail, the amount as Row_Amount and the time as Row_Meta; day headers, the chart and its selection chip, the picker header's Hero_Amount, and Status for Amount needs review and Possible duplicate; missing merchant and card at the secondary level.
     - _Requirements: 37.3, 37.8, 37.9, 37.13, 37.14_
-  - [ ] 25.6 Apply the text roles to Settings, its pages, the Automation_Guide and onboarding
+  - [x] 25.6 Apply the text roles to Settings, its pages, the Automation_Guide and onboarding
     Native section headers and footers with Hint footers, two-line rows with Row_Title and Row_Detail on the Cards, Categories, Quick categories and Data management pages, numbered Step_Number badges and Markdown-emphasized control and field names in the Automation_Guide and onboarding, and Links to Owning_Screens.
     - _Requirements: 37.7, 37.8, 37.10, 37.11, 37.12_
-  - [ ] 25.7 Add the text-role guard and the text hierarchy UI checks
+  - [x] 25.7 Add the text-role guard and the text hierarchy UI checks
     Add `scripts/ci/check-text-roles.sh` with its allow-list and shell test, run it in `core.yml` and the local checks of `workflow.md`, add one UI test that reads the figure pairs and a Change_Badge, and capture the type specimen and the main screens in the screenshot tours in light mode at the default size, dark mode at accessibility XL and light mode at AX5; fix any clipping or lost hierarchy.
     - _Requirements: 37.1, 37.4, 37.6, 37.14, 37.17_
   - [ ] 25.8 Checkpoint: review the text hierarchy on the iPhone

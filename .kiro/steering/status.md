@@ -6,11 +6,20 @@ inclusion: always
 
 Keep this file current. Update it at the end of every task and whenever an open issue is found or closed.
 
-**Last updated:** 2026-12-29 (groups 16, 21 and 22 done and confirmed on the iPhone; spec amended with Requirement 37, text hierarchy, as group 25). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
+**Last updated:** 2026-12-29 (group 25, text hierarchy, built: 25.1 to 25.7 done, 25.8 waits for the owner's iPhone review). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
 
 ## State
-- `tasks.md`: 132 tasks done, 65 open. Groups 1–8, 13.1–13.11, 14, 15, 16, 21 and 22 are done; the owner confirmed 21.8 and 22.5 on the iPhone ("everything is great and working").
-- **`main` is green:** `ios.yml` run 52189371580 (commit 5e9ee9a) passed every job on the first attempt. Its `tapspend-unsigned-ipa` (groups 21, 16 and 22) is on the owner's iPhone. Later commits change only the spec and steering files.
+- `tasks.md`: 139 tasks done, 58 open. Groups 1–8, 13.1–13.11, 14, 15, 16, 21, 22 and 25.1–25.7 are done. 25.8 is the owner's iPhone checkpoint.
+- **`main` is green:** `ios.yml` run 52367133474 (commit a3a1ea9) passed every job on the first attempt, and `core.yml` (with the new text-role guard) is green. Its `tapspend-unsigned-ipa` is the build to install for 25.8.
+- **Group 25 as built (text hierarchy, Requirement 37):**
+  - `TapSpendApp/Style/`: `TextRole` (18 roles on Dynamic Type text styles; `.textRole(_:level:)`; `TextRole.font(scaledSize:)` for `@ScaledMetric` sizes), `TextLevel` (primary, secondary, tint, warning orange, positive green, onTint, error red), `FigureText`, `ChangeText`, and the components `AmountText`, `FigureView`, `FigureGroup`, `ChangeBadge`, `StatusLabel`, `StepBadge`, `SectionTitle`. `TypeSpecimenView` (Debug, `-tapspend.uiTest.typeSpecimen YES`) shows them all.
+  - ExpenseCore `ChangeDirection` (more, less, same; the currency form treats a difference that shows as zero as the same). `InsightsPresenter.change(_:in:more:less:same:)` builds every `ChangeText`.
+  - Presenters return `FigureText` and `ChangeText` (Home summary, Insights extras, pace). Pace readouts are `AttributedString`s with the amounts in bold (`**` in the catalog); `PaceChart.spokenReadout(day:)` gives plain words.
+  - Roles added during the work and recorded in the design: Control_Label (picker tiles, banner titles, chip), Screen_Title (onboarding), the error level for validation messages. 37.16 was amended to at most five roles per card section and four per row.
+  - Screenshot review changed two things: badge and status words stay primary with the tone on the arrow, symbol and tint (orange text on a light tint was about 2:1 contrast), and badges use a rounded rectangle so wrapped text keeps a clean shape. Banner icons stop growing at AX1.
+  - Guard: `scripts/ci/check-text-roles.sh` with `scripts/ci/text-role-allowlist.txt` (two SF Symbol picture sizes) runs in `core.yml`, whose path filter now includes `TapSpendApp/**`, and in the local checks. New UI test `TextHierarchyUITests` (AX5, in the screenshots-light shard); both tours capture the type specimen.
+  - Mutation checks: three ExpenseCore and seven app-code mutations, all caught (the projection-label mutation was rerun alone). All branches are deleted.
+  - Task 25.3 and 25.4 share one commit, because the restyled views use the new presenter fields and neither half compiles alone.
 - **Group 22 as built (notification category buttons, requirement 35):**
   - ExpenseCore `Policies/CategoryActionPlanner.swift`: `actions(for:suggestion:quickSet:activeCategoryIDs:)` (suggestion first, then the card's quick set, active only, no repeats, at most 3; none for an amountless or possibly duplicate payment), `outcome(for:categoryID:activeCategoryIDs:)` (`.assign`, `.repost`, `.ignore`) and `NotificationActionID` (`pending.actions.<uuids>`, `assign.<uuid>`, `choose`). Property 31 is `CategoryActionPropertyTests`.
   - `NotificationCentering` gained `registeredCategories()`, `setCategories(_:)` and `categoryIdentifiersInUse()`, all bounded. `LocalNotificationRequest.categoryIdentifier` and `NotificationActionCategory` describe categories without UserNotifications types.
@@ -43,10 +52,8 @@ Keep this file current. Update it at the end of every task and whenever an open 
 - **Paused:** 9.5 and 9.6 are superseded and optional.
 
 ## Continue here
-1. **Next wave: group 25, text hierarchy (Requirement 37, amended 2026-12-29).** Read the amendment at the top of `requirements.md`, Requirement 37, and the design's "Text roles (Requirement 37)" section under the visual system first. Order: 25.1 `ChangeDirection` in ExpenseCore, 25.2 `TapSpendApp/Style/` roles and components with the Debug type specimen, 25.3 split labels and values in the presenters, 25.4 to 25.6 apply the roles screen by screen, 25.7 the guard script and UI/screenshot checks, then 25.8 the owner's iPhone checkpoint.
-   - Today's state, from the survey on 2026-12-29: about 100 direct `.font(` calls across the views (mostly `.subheadline`, `.headline`, `.footnote`), 8 `.monospacedDigit()` and no rounded design except the picker header. The pace section, Home summary and Insights extras write figures as sentences (`InsightsPaceText.spentText` "Spent so far: €80.00", `HomeSummary.changeText`), which 25.3 splits.
-   - The picker header's `@ScaledMetric(relativeTo: .largeTitle)` amount size is allowed by 37.17 (scaled relative to a text style); the category icon and onboarding picture sizes go on the guard's allow-list.
-2. **Then** 23 (backups), 17 (17.7 adds the budget limit to the pace section), 18, 19, 10 (with `.authenticationRequired` on the notification buttons), 11, 12; 24 and 20 are to be discussed. New pages use the Text_Roles from the start.
+1. **25.8 checkpoint (owner, iPhone).** Install the build from ios run 52367133474 (`scripts/install-on-iphone.sh`). Look at Home, Insights, Activity, the picker (from a pending payment) and Settings > Automation guide at the usual text size, then with Bold Text on and a larger text size. Tick 25.8 and group 25 when he confirms, or adjust roles in `TapSpendApp/Style/TextRole.swift` (one place).
+2. **Next wave: group 23** (backup file, restore and CSV export in Data management). Start with the `BackupDocument` format in ExpenseCore. Then 17 (17.7 adds the budget limit to the pace section), 18, 19, 10 (with `.authenticationRequired` on the notification buttons), 11, 12; 24 and 20 are to be discussed. New pages use `.textRole(_:)` from the start; the guard fails on a direct `.font(.…)`.
 3. **Demo data:** remind the owner to remove the 1,000 demo payments (Settings > Data management) if he has not yet.
 4. **13.12 checkpoint** is still open: the library-shortcut empty-capture warning and the exact amount text Wallet sends (owner, whenever he can).
 5. **Useful knowledge for the next tasks:**
