@@ -11,10 +11,11 @@ extension InsightsPresenter {
         let averageText = money(average)
         let previousText = money(comparison.previous)
         let change: String
-        switch comparison.difference {
-        case let difference where difference > 0: change = String(localized: "insights.change.up \(money(difference))")
-        case let difference where difference < 0: change = String(localized: "insights.change.down \(money(-difference))")
-        default: change = String(localized: "insights.change.same")
+        let difference = comparison.difference
+        switch ChangeDirection(difference: difference, currency: currency) {
+        case .more: change = String(localized: "insights.change.up \(money(difference))")
+        case .less: change = String(localized: "insights.change.down \(money(-difference))")
+        case .same: change = String(localized: "insights.change.same")
         }
         return InsightsExtrasText(
             averageText: averageText,

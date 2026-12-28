@@ -88,10 +88,11 @@ final class HomeModel {
         let currency = comparison.currency
         func money(_ amount: Decimal) -> String { presenter.formatter.string(for: Money(amount: amount, currency: currency)) }
         let change: String
-        switch comparison.difference {
-        case let difference where difference > 0: change = String(localized: "home.change.up \(money(difference))")
-        case let difference where difference < 0: change = String(localized: "home.change.down \(money(-difference))")
-        default: change = String(localized: "home.change.same")
+        let difference = comparison.difference
+        switch ChangeDirection(difference: difference, currency: currency) {
+        case .more: change = String(localized: "home.change.up \(money(difference))")
+        case .less: change = String(localized: "home.change.down \(money(-difference))")
+        case .same: change = String(localized: "home.change.same")
         }
         let thisMonth = money(comparison.current)
         let lastMonth = money(comparison.previous)

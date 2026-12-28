@@ -12,15 +12,16 @@ extension InsightsPresenter {
         let previous = String(localized: "insights.previous \(money(pace.previousTotal))")
         // From the shown projection, so the three figures on screen add up.
         let change = pace.displayedProjection - pace.previousTotal
-        let projectionChange: String = switch change {
-        case let difference where difference > 0: String(localized: "insights.pace.projectedUp \(money(difference))")
-        case let difference where difference < 0: String(localized: "insights.pace.projectedDown \(money(-difference))")
-        default: String(localized: "insights.pace.projectedSame")
+        let projectionChange: String = switch ChangeDirection(difference: change, currency: currency) {
+        case .more: String(localized: "insights.pace.projectedUp \(money(change))")
+        case .less: String(localized: "insights.pace.projectedDown \(money(-change))")
+        case .same: String(localized: "insights.pace.projectedSame")
         }
-        let samePoint: String = switch series.samePointDifference {
-        case let difference where difference > 0: String(localized: "insights.pace.samePointUp \(money(difference))")
-        case let difference where difference < 0: String(localized: "insights.pace.samePointDown \(money(-difference))")
-        default: String(localized: "insights.pace.samePointSame")
+        let samePointDifference = series.samePointDifference
+        let samePoint: String = switch ChangeDirection(difference: samePointDifference, currency: currency) {
+        case .more: String(localized: "insights.pace.samePointUp \(money(samePointDifference))")
+        case .less: String(localized: "insights.pace.samePointDown \(money(-samePointDifference))")
+        case .same: String(localized: "insights.pace.samePointSame")
         }
         return InsightsPaceText(
             spentText: spent, projectionText: projection, previousText: previous,
