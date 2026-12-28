@@ -6,11 +6,11 @@ inclusion: always
 
 Keep this file current. Update it at the end of every task and whenever an open issue is found or closed.
 
-**Last updated:** 2026-12-29 (groups 16 and 22.1–22.4 done; 21.8 and 22.5 wait for the owner's iPhone check). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
+**Last updated:** 2026-12-29 (groups 16, 21 and 22 done and confirmed on the iPhone; spec amended with Requirement 37, text hierarchy, as group 25). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
 
 ## State
-- `tasks.md`: 128 tasks done, 60 open. Groups 1–8, 13.1–13.11, 14, 15, 16, 21.1–21.7 and 22.1–22.4 are done. 21.8 and 22.5 need the owner's iPhone.
-- **`main` is green:** `ios.yml` run 52189371580 (commit 5e9ee9a) passed every job on the first attempt. Its `tapspend-unsigned-ipa` holds groups 21, 16 and 22 and is the build to install for 21.8 and 22.5.
+- `tasks.md`: 132 tasks done, 65 open. Groups 1–8, 13.1–13.11, 14, 15, 16, 21 and 22 are done; the owner confirmed 21.8 and 22.5 on the iPhone ("everything is great and working").
+- **`main` is green:** `ios.yml` run 52189371580 (commit 5e9ee9a) passed every job on the first attempt. Its `tapspend-unsigned-ipa` (groups 21, 16 and 22) is on the owner's iPhone. Later commits change only the spec and steering files.
 - **Group 22 as built (notification category buttons, requirement 35):**
   - ExpenseCore `Policies/CategoryActionPlanner.swift`: `actions(for:suggestion:quickSet:activeCategoryIDs:)` (suggestion first, then the card's quick set, active only, no repeats, at most 3; none for an amountless or possibly duplicate payment), `outcome(for:categoryID:activeCategoryIDs:)` (`.assign`, `.repost`, `.ignore`) and `NotificationActionID` (`pending.actions.<uuids>`, `assign.<uuid>`, `choose`). Property 31 is `CategoryActionPropertyTests`.
   - `NotificationCentering` gained `registeredCategories()`, `setCategories(_:)` and `categoryIdentifiersInUse()`, all bounded. `LocalNotificationRequest.categoryIdentifier` and `NotificationActionCategory` describe categories without UserNotifications types.
@@ -43,20 +43,11 @@ Keep this file current. Update it at the end of every task and whenever an open 
 - **Paused:** 9.5 and 9.6 are superseded and optional.
 
 ## Continue here
-1. **21.8 checkpoint (owner, iPhone).** Install the build from run 52025152221 (`scripts/install-on-iphone.sh`). Then check:
-   - Select one bar and a range (tap, then tap) with a finger.
-   - Scroll the chart sideways and the list up and down.
-   - Tap a donut sector and use Show payments.
-   - Drill down from Home (summary, top category) and from Insights (bar, category, card, merchant, Uncategorized).
-   
-   - Spending pace (group 16): on Insights with This month, check the Spending pace figures, tap a day on the cumulative chart (and tap it again to clear), and confirm there is no separate "change from the previous period" line. With Last month the pace section is gone and the change line is back.
-   
-   - Notification buttons (22.5): with TapSpend in the background or the phone locked, make a real Apple Pay payment. When the notification appears, long-press it (or swipe left and tap View) and tap a category button. The payment must be filed without the app opening, the notification must go away and the badge must drop. Choose must open the picker.
-   
-   Tick 21.8 and group 21, and 22.5 and group 22, when he confirms. Install the build from run 52189371580 (`scripts/install-on-iphone.sh`).
-   - If the buttons don't run in the background on the device (for example the payment isn't filed), read `idevicesyslog` for `store save failed` and check that `AppSession.start()` opens the store when a button launches the app.
-2. **Next wave: group 23** (backup file, restore and CSV export in Data management). Start with the `BackupDocument` format in ExpenseCore (design "Backup, restore and CSV export").
-3. **Then** 17 (17.7 adds the budget limit to the pace section), 18, 19, 10 (with `.authenticationRequired` on the notification buttons), 11, 12; 24 and 20 are to be discussed.
+1. **Next wave: group 25, text hierarchy (Requirement 37, amended 2026-12-29).** Read the amendment at the top of `requirements.md`, Requirement 37, and the design's "Text roles (Requirement 37)" section under the visual system first. Order: 25.1 `ChangeDirection` in ExpenseCore, 25.2 `TapSpendApp/Style/` roles and components with the Debug type specimen, 25.3 split labels and values in the presenters, 25.4 to 25.6 apply the roles screen by screen, 25.7 the guard script and UI/screenshot checks, then 25.8 the owner's iPhone checkpoint.
+   - Today's state, from the survey on 2026-12-29: about 100 direct `.font(` calls across the views (mostly `.subheadline`, `.headline`, `.footnote`), 8 `.monospacedDigit()` and no rounded design except the picker header. The pace section, Home summary and Insights extras write figures as sentences (`InsightsPaceText.spentText` "Spent so far: €80.00", `HomeSummary.changeText`), which 25.3 splits.
+   - The picker header's `@ScaledMetric(relativeTo: .largeTitle)` amount size is allowed by 37.17 (scaled relative to a text style); the category icon and onboarding picture sizes go on the guard's allow-list.
+2. **Then** 23 (backups), 17 (17.7 adds the budget limit to the pace section), 18, 19, 10 (with `.authenticationRequired` on the notification buttons), 11, 12; 24 and 20 are to be discussed. New pages use the Text_Roles from the start.
+3. **Demo data:** remind the owner to remove the 1,000 demo payments (Settings > Data management) if he has not yet.
 4. **13.12 checkpoint** is still open: the library-shortcut empty-capture warning and the exact amount text Wallet sends (owner, whenever he can).
 5. **Useful knowledge for the next tasks:**
    - **Charts:** `BucketChartView` (in `TapSpendApp/Overview/`) labels every bar with `AxisMarks(.stride)`, scrolls when fewer bars fit than exist (28/40 pt scaled minimum width), and starts at `InsightsChart.focusIndex(now:)`. `ChartSelection` and `PlottedCurrency` are in ExpenseCore. The chart buckets come from `InsightsAggregator`.
@@ -73,7 +64,7 @@ Keep this file current. Update it at the end of every task and whenever an open 
      - `DrillDownUITests` (pending shard) walks every drill-down source in one launch.
 
 ## On the owner's iPhone
-- It runs the **Debug** build from manual ios run 51876195927 (code through 15.11, plus Settings > Developer with the demo data button), installed 2026-12-26 with the official xtool 1.26.0. The free signing expires around 2027-01-02. The owner stored the 1,000 demo payments for 15.12; remind him to remove them (Settings > Data management) and reinstall the Release build.
+- It runs the Release build from ios run 52189371580 (groups 21, 16 and 22), installed 2026-12-29; the owner confirmed the charts, Spending pace and the notification category buttons. Free signing expires about 7 days after installing. The 1,000 demo payments from the earlier Debug build may still be stored.
 - An earlier attempt the same day failed at Provisioning with Apple's "no current iOS devices on this team" error. That points to Apple's device registration: 15.11's change to the build did not cause it, and the next attempt worked.
 - The self-built `1.25.1+b0b9e66` entry in `XTOOL_ALLOWLIST` is now only a fallback. Removing it, and the `install-kit/xtool-src` build folder, needs the owner's confirmation (group 12).
 - The owner rebuilt his Wallet automation with the correct field connections and confirmed that card, merchant and amount arrive (older build, 2026-12-23). He checked Data management (deleted payments and a card) on the new build.

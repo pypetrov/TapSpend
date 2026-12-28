@@ -50,6 +50,15 @@ Assumptions recorded with this amendment:
 - A Chart_Selection is temporary. It is not saved, and it is cleared when the Filter_State changes.
 - Category_Actions are offered only for a Pending_Payment with a valid amount that is not a possible duplicate, because the picker's amount entry and duplicate warning must not be skipped.
 - A restore replaces the data and keeps the preferences, like Reset all data. Backup files leave the iPhone only through the system file exporter.
+### Amendment 2026-12-29: text hierarchy
+After using the build with charts and notification buttons, the user found that almost every text looks the same: one font, similar sizes and the same weight, so a screen reads like plain text. This amendment adds Requirement 37 and refines criteria 26.6 and 26.7:
+- Every text has a Text_Role: a heading, an amount, a label, a value, a detail, a status, a hint or a link each look different, through size, weight, font design and color level ([Apple: Typography, "Conveying hierarchy"](https://developer.apple.com/design/human-interface-guidelines/typography)).
+- Amounts use the rounded system font with monospaced digits, so money stands out from words and lines up in lists.
+- A label and its value are shown as two texts, not as one sentence. A comparison with a previous period is a Change_Badge with an arrow, not a sentence.
+- Every Text_Role is built on a Dynamic Type text style, so the hierarchy holds at every text size and with Bold Text.
+Assumptions recorded with this amendment:
+- Spending more than in the previous period uses the warning tone (orange) and spending less uses the positive tone (green). The user can change these tones; the arrow and the words carry the meaning either way.
+- Screens built later (backups, budgets, merchant rules, App Lock) use the Text_Roles from the start.
 ## Glossary
 
 - **TapSpend_App**: The iPhone application specified in this document, running on iOS 26 or later.
@@ -111,6 +120,10 @@ Assumptions recorded with this amendment:
 - **Drill_Down**: Opening the Activity_Screen with the filters, search text or Chart_Selection that show exactly the Expenses behind a figure the user chose on the Home_Screen or the Insights_Screen.
 - **Category_Action**: A button on the Fallback_Notifier's notification that assigns one category to its Pending_Payment without opening the TapSpend_App.
 - **Backup_File**: A JSON file created by the TapSpend_App on request that holds every Expense, category, card, Card_Alias, quick set, Budget and Merchant_Rule, and that the TapSpend_App can restore.
+- **Text_Role**: One of the named text styles in the design document's Text roles table, for example Section_Title, Hero_Amount, Key_Figure, Figure_Label, Row_Title, Row_Detail, Status or Hint. Each combines a Dynamic Type text style, a weight, a font design and a color level.
+- **Hero_Amount**: The largest text of a Home or Insights card: the card's total, in the rounded system font with monospaced digits.
+- **Key_Figure**: A value shown under its own Figure_Label, such as the amount of "Spent so far", in a smaller size than the Hero_Amount.
+- **Change_Badge**: A compact label that shows how a figure compares with a previous period, with an arrow SF_Symbol, the difference and a tone color.
 - **SF_Symbol**: An icon from Apple's built-in SF Symbols set.
 - **String_Catalog**: Xcode's localization file format (.xcstrings) that holds every user-facing text and its translations.
 - **App_Lock**: The optional protection that requires Face ID, Touch ID or the device passcode to view the TapSpend_App.
@@ -526,8 +539,8 @@ Assumptions recorded with this amendment:
 3. THE TapSpend_App SHALL use the Tab_Bar for top-level destinations, a navigation stack with back navigation inside each tab, sheets for creation and editing forms, and native confirmation dialogs or alerts for Destructive_Actions.
 4. THE Settings_Screen SHALL give each configurable feature, namely categories, quick categories, cards, currency, budgets, merchant rules, App_Lock and automation setup, its own setup page.
 5. THE TapSpend_App SHALL provide a default value for every setting, so that payments can be captured, categorized and reviewed after the Onboarding_Flow without visiting any setup page.
-6. THE TapSpend_App SHALL apply one shared set of fonts, spacing, corner radii, semantic colors, category colors and card colors on every screen.
-7. THE Home_Screen and the Insights_Screen SHALL present money with large amount typography, category and card colors, SF_Symbols, native charts, progress indicators and lists built from the shared style of criterion 26.6.
+6. THE TapSpend_App SHALL apply one shared set of fonts, spacing, corner radii, semantic colors, category colors and card colors on every screen. The fonts are the Text_Roles of Requirement 37 (refined 2026-12-29).
+7. THE Home_Screen and the Insights_Screen SHALL present money with large amount typography, category and card colors, SF_Symbols, native charts, progress indicators and lists built from the shared style of criterion 26.6. The amount typography is specified by criteria 37.3 to 37.6 (refined 2026-12-29).
 8. WHILE the user scrolls any screen of the TapSpend_App, THE TapSpend_App SHALL keep the screen free of Content_Offset_Jumps.
 9. WHILE the user scrolls any screen on an iPhone 11 or newer, THE TapSpend_App SHALL keep the Hitch_Time_Ratio below 5 milliseconds per second at the display's refresh rate of 60 Hz or 120 Hz.
 
@@ -722,3 +735,24 @@ Assumptions recorded with this amendment:
 14. THE CSV file SHALL follow RFC 4180 quoting and SHALL prefix a text cell that starts with "=", "+", "-" or "@" with an apostrophe, so that spreadsheet apps do not evaluate it as a formula.
 15. THE TapSpend_App SHALL write Backup_Files and CSV files only when the user asks and only to the location the user chooses in the system file exporter, and SHALL never send them over a network itself.
 16. THE Data_Management_Screen SHALL show the date of the most recent Backup_File the user saved.
+### Requirement 37: Text hierarchy and typography
+**User Story:** As a user, I want headings, amounts, labels, details, warnings and hints to look different from each other, so that I can see at a glance what matters on every screen instead of reading plain text.
+#### Acceptance Criteria
+1. THE TapSpend_App SHALL style every text with one Text_Role of the design document, and each Text_Role SHALL be built on a built-in Dynamic Type text style, so that every text follows the user's text size and Bold Text setting.
+2. THE TapSpend_App SHALL make Text_Roles that appear together differ in size or weight, and SHALL never distinguish two Text_Roles by color alone.
+3. THE TapSpend_App SHALL show every money amount in the rounded system font with monospaced digits, in the weight of its Text_Role, so that amounts stand out from words and line up in lists.
+4. WHEN a screen shows a label with its value, such as "Spent so far" with its amount, THE TapSpend_App SHALL show the label as a Figure_Label and the value as a separate, more prominent text, instead of one sentence, and VoiceOver SHALL read the pair as one element with the label first.
+5. THE Home_Screen spending summary and each Insights currency section SHALL show exactly one Hero_Amount, which SHALL be the largest text of that card, and SHALL show their other figures as Key_Figures with Figure_Labels.
+6. WHEN the TapSpend_App compares a figure with a previous period, THE TapSpend_App SHALL show the difference as a Change_Badge: an upward arrow and the warning tone for more spending, a downward arrow and the positive tone for less spending, and an equals sign and the secondary level for the same amount, each with words that state the direction.
+7. THE section titles of the Home_Screen and Insights_Screen cards SHALL be larger and bolder than the rows below them, and the Settings_Screen and forms SHALL use the native grouped-list section headers and footers.
+8. THE TapSpend_App SHALL show each list row's main text (merchant, category, card or setting name) in the Row_Title role, its details (category, card, count, date or time) in the smaller Row_Detail role at the secondary level, and its amount at the trailing edge in the Row_Amount role.
+9. THE TapSpend_App SHALL show "Amount needs review" and "Possible duplicate" in the Status role with an SF_Symbol in the warning tone, and "Unknown merchant" and "No card" at the secondary level, so that missing values never look like captured ones.
+10. THE TapSpend_App SHALL show hints and explanations, such as chart hints, section footers and the notes of the Automation_Guide, in the Hint role at the secondary level, after the content they explain.
+11. THE TapSpend_App SHALL show tappable text that is not a button, such as See all, Show payments and links to an Owning_Screen, in the tint color with the semibold weight of its Text_Role.
+12. THE Automation_Guide and the Onboarding_Flow SHALL show each step's number as a numbered badge, and SHALL show in semibold the names of the Shortcuts controls and fields the user must tap or connect, such as Create New Shortcut, Amount and Card or Pass.
+13. THE TapSpend_App SHALL show chart axis labels and annotations in the Chart_Label role with monospaced digits at the secondary level, and the readout of a selected bar or day with its amounts emphasized.
+14. WHILE an accessibility text size is selected, THE TapSpend_App SHALL keep the same order of prominence between Text_Roles, SHALL wrap labels instead of truncating them, and SHALL keep each Hero_Amount on one line by scaling it down to no less than half of its size.
+15. WHILE Differentiate Without Color is on, THE TapSpend_App SHALL keep every Status and Change_Badge understandable from its SF_Symbol and words.
+16. THE TapSpend_App SHALL use at most four Text_Roles within one card section or list row, so that emphasis stays meaningful.
+17. THE TapSpend_App SHALL use only the system font families (SF Pro and SF Pro Rounded) for text, and SHALL size text only through Dynamic Type text styles or sizes scaled relative to a text style.
+18. WHEN a figure on screen changes while it is visible, THE TapSpend_App SHALL animate its digits with a numeric text transition, and SHALL change it without animation while Reduce Motion is on.

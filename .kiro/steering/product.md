@@ -43,6 +43,7 @@ The setup verified on the owner's iPhone (iOS 26.5.2), now in the in-app Automat
 - **Spending pace (2026-12-26)** is a section of Insights with a cumulative chart, not a separate page, so no figure is shown twice.
 - **Notification category buttons (2026-12-26):** the fallback notification gets category buttons, so a payment can be filed without opening the app.
 - **Backups (2026-12-26):** a backup file, restore and CSV export, because the data lives only on the iPhone and the app is reinstalled weekly. Files leave the phone only through the system file exporter.
+- **Text hierarchy (2026-12-29):** the owner found that every text looked the same (one font, size and weight). Every text now has a Text_Role (Requirement 37): headings, amounts, labels, values, details, statuses, hints and links each look different. Amounts use SF Pro Rounded with monospaced digits, a label and its value are two texts rather than one sentence, and comparisons are badges with arrows. More spending is orange, less is green; the owner may change these tones.
 - **Recurring-payment detection** was discussed and deferred (task 24, to be discussed).
 - The Home Screen widget is the last task group and is still to be discussed.
 - iCloud sync may come later. It is not in scope now.

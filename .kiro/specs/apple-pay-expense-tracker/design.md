@@ -42,6 +42,11 @@ Requirements 33 to 36 and the amended Requirements 14.8, 27.16 and 32 change the
 - **Notification category buttons.** The pending notification gets a category with up to three category actions and Choose. A response is handled in the background through the same `assign` command.
 - **Backup, restore and CSV.** A versioned JSON Backup_File and a CSV export are built and validated in ExpenseCore. The repository restores a file in one transaction, through the destructive-action coordinator.
 - **Deferred.** Recurring-payment detection has no requirements yet.
+### Amendment 2026-12-29: text hierarchy
+Requirement 37 replaces the loose font choices with named Text_Roles (see "Text roles" under the visual system):
+- **One place for text styles.** `TapSpendApp/Style/` defines every Text_Role on top of a Dynamic Type text style. Views apply a role with `.textRole(_:)` instead of calling `.font` and `.foregroundStyle` themselves, and a guard script keeps it that way.
+- **Labels and values split.** Presenters stop writing figures as sentences such as "Spent so far: €80.00". They return a `FigureText` (label and value) and a `ChangeText` (direction and words); the view styles each part, and the accessibility label still reads the pair as one sentence.
+- **Shared components.** `AmountText`, `FigureView`, `ChangeBadge` and `StepBadge` are used on every screen. `ChangeDirection` in ExpenseCore decides more, less or the same from an exact `Decimal` difference.
 The Overview pieces built in tasks 9.1 to 9.4 are reused: the filter model drives the Filter Row, the insights sections and charts move to the Insights tab, and the history presenter feeds the Activity list.
 
 The App Intents runtime behavior follows [Apple's foreground/background guidance](https://developer.apple.com/documentation/appintents/configuring-the-runtime-behavior-of-your-app-intents). The capture workflow follows the Wallet Transaction automation shape demonstrated in the [MoneyCoach setup guide](https://moneycoach.ai/guides/how-to-import-apple-pay-wallet-transactions-to-moneycoach). External documentation is summarized and rephrased for licensing compliance.
@@ -948,8 +953,67 @@ flowchart TB
 The expense category appears three times because assigning a category is a quick action on one field, not a configuration. All three paths call the same `assign` command, and none of them edits categories themselves.
 
 ### Visual system
+All tabs share one style: `.largeTitle` navigation titles, the Text_Roles below for every text (amended 2026-12-29; it replaces "monospaced-digit `.title` amounts for totals, `.headline` section headers"), semantic colors, the existing category and card color tokens, SF Symbols, and the iOS 26 system materials provided by the tab bar and navigation bars. Content materials are used only for small, fixed-size elements. Visual variety comes from content type, as in common personal finance apps: a large total with a change chip, a compact category ranking with colored icons, ring or bar budget progress, Swift Charts bars, and plain lists for history. There is no custom chrome.
+### Text roles (Requirement 37)
+Apple's guidance is to build hierarchy from the built-in text styles, adjusting weight, size and color, to keep few typefaces, and to keep the relative hierarchy when the text size changes ([Typography](https://developer.apple.com/design/human-interface-guidelines/typography)). Finance interfaces add two rules: amounts use tabular (monospaced) digits so they line up, and a status or change never relies on color alone. TapSpend therefore uses SF Pro for words and SF Pro Rounded for money and figures, which gives numbers their own look without a third typeface. (Content was rephrased for compliance with licensing restrictions.)
 
-All tabs share one style: `.largeTitle` navigation titles, monospaced-digit `.title` amounts for totals, `.headline` section headers, semantic colors, the existing category and card color tokens, SF Symbols, and the iOS 26 system materials provided by the tab bar and navigation bars. Content materials are used only for small, fixed-size elements. Visual variety comes from content type, as in common personal finance apps: a large total with a change chip, a compact category ranking with colored icons, ring or bar budget progress, Swift Charts bars, and plain lists for history. There is no custom chrome.
+| Text_Role | Text style and weight | Design | Level | Used for |
+|---|---|---|---|---|
+| Section_Title | `.title3`, bold | default | primary | Card titles on Home and Insights: Spending pace, Daily spending, By category, Recent payments |
+| Eyebrow | `.caption`, semibold, uppercased with `textCase(.uppercase)` | default | secondary | The line above a Hero_Amount: currency code, "This month" |
+| Hero_Amount | `.largeTitle`, bold; the picker uses a size scaled relative to `.largeTitle` | rounded, monospaced digits | primary | A card's total, the picker's amount |
+| Key_Figure | `.title3`, semibold | rounded, monospaced digits | primary | Spent so far, Projected, Average per day, Previous period |
+| Figure_Label | `.subheadline`, regular | default | secondary | The label above or beside a Key_Figure |
+| Row_Title | `.headline` (body size, semibold) | default | primary | Merchant, category, card or setting name in a row |
+| Row_Detail | `.subheadline`, regular | default | secondary | Category and card, count of payments, date |
+| Row_Amount | `.body`, semibold | rounded, monospaced digits | primary | The trailing amount of a row |
+| Row_Meta | `.footnote`, regular, monospaced digits | default | secondary | Time, percentage, rank |
+| Body | `.body`, regular | default | primary | Sentences in guides, dialogs and forms |
+| Hint | `.footnote`, regular | default | secondary | Chart hints, section footers, empty-state notes |
+| Status | `.subheadline`, semibold, with an SF Symbol | default | warning tone (orange) or secondary | Amount needs review, Possible duplicate |
+| Change_Badge | `.subheadline`, semibold, with `arrow.up.right`, `arrow.down.right` or `equal` | rounded, monospaced digits | tone color on a 15 % tint capsule | Comparisons with a previous period |
+| Link | the role it sits in, semibold | default | tint | See all, Show payments, links to an Owning_Screen |
+| Chart_Label | `.caption`, monospaced digits | default | secondary | Axis labels and chart annotations |
+| Step_Number | `.subheadline`, bold, in a tinted circle | rounded | white on tint | Step numbers in the Automation_Guide and onboarding |
+
+Rules:
+- **Emphasis by size or weight first.** Two roles shown together differ in size or weight; color is a third cue, never the only one (37.2).
+- **One hero per card.** A Home or Insights card has one Hero_Amount; its other numbers are Key_Figures under Figure_Labels, laid out as a two-column grid that becomes one column at accessibility sizes (37.5, 37.14). A card section or row uses at most four roles (37.16).
+- **Tones.** More spending: `.orange` with an up arrow. Less spending: `.green` with a down arrow. Same: `.secondary` with an equals sign. The words ("€12.00 more than last month") stay in the badge's accessibility label, so the meaning never depends on the color (37.6, 37.15).
+- **Emphasized instructions.** The Automation_Guide's strings mark control and field names with Markdown `**…**`; `Text` renders them in semibold, and VoiceOver reads them as plain words (37.12).
+- **Large text.** Roles keep their order of prominence at every size. Labels wrap; only Hero_Amounts and Key_Figures stay on one line with `minimumScaleFactor(0.5)` (37.14). Bold Text comes for free because every role is a text style.
+- **Motion.** Figures use `.contentTransition(.numericText())` inside a value-keyed animation, which is skipped while Reduce Motion is on (37.18).
+- **Lists and forms.** Settings, Data management and the forms keep the native grouped `List` section headers and footers; their row titles and details use Row_Title and Row_Detail only where a row has two lines (37.7).
+
+```swift
+/// TapSpendApp/Style/TextRole.swift: every Text_Role, built only from text styles (37.1, 37.17).
+enum TextRole: CaseIterable, Sendable {
+    case sectionTitle, eyebrow, heroAmount, keyFigure, figureLabel, rowTitle, rowDetail, rowAmount, rowMeta
+    case body, hint, status, changeBadge, link, chartLabel, stepNumber
+    var textStyle: Font.TextStyle { get }
+    var weight: Font.Weight { get }
+    var design: Font.Design { get }      // .rounded for money and figures
+    var monospacedDigits: Bool { get }
+    var level: TextLevel { get }         // primary, secondary, tint, warning, positive
+}
+extension View { func textRole(_ role: TextRole) -> some View }
+
+/// ExpenseCore: the direction of a comparison, from the exact difference (37.6).
+public enum ChangeDirection: Sendable, Equatable {
+    case more, less, same
+    public init(difference: Decimal)
+}
+/// App: a label and its value, and a comparison, as the presenters hand them to the views (37.4, 37.6).
+struct FigureText: Equatable { let label: String; let value: String; var accessibilityLabel: String { get } }
+struct ChangeText: Equatable { let direction: ChangeDirection; let text: String }
+```
+
+Components in `TapSpendApp/Style/`: `AmountText` (a formatted amount in an amount role), `FigureView` (Figure_Label above a Key_Figure, one accessibility element "label, value"), `ChangeBadge` (`ChangeText` as the badge), `StepBadge` (a Step_Number circle) and `SectionTitle`. `PaymentAmountText`, `PaymentMerchantText` and the picker header move onto these roles.
+
+Presenter changes: `HomeSummary.changeText`, `InsightsExtras` change lines and the pace comparisons become `ChangeText`; `InsightsPaceText` spent, projection, previous and average become `FigureText`. The localized strings split into label keys (for example `insights.pace.spent.label` = "Spent so far") and value formatting, and the `catalogKeys` lists follow.
+
+Guard: `scripts/ci/check-text-roles.sh` fails when a file under `TapSpendApp/` outside `Style/` calls `.font(`, `.fontWeight(` or `.system(size:`, except the listed SF Symbol illustrations (category icons and the onboarding pictures) in `scripts/ci/text-role-allowlist.txt`. `core.yml` runs it, and `scripts/tests/check-text-roles.test.sh` tests it.
+
 
 ## Data Models
 
@@ -1405,6 +1469,13 @@ A real iPhone is required to validate the Wallet Transaction automation, card fi
   - Home drill-downs.
   - The Backup section's confirmation counts and the invalid-file message, using bundled Debug fixture files, because the system file picker cannot be driven reliably.
 - **Device checks:** the owner checks the chart gestures with a finger, a Category_Action from a real notification on the Lock Screen, and a backup saved to Files and restored after a reinstall.
+### Testing added for text roles (2026-12-29)
+- **Unit tests (ExpenseCore):** `ChangeDirection` for positive, negative and zero differences, including the smallest minor unit and differences that round to zero on display.
+- **Unit tests (app):** every `TextRole` maps to a text style, money roles are rounded with monospaced digits, tones and symbols per `ChangeDirection`, and the presenters' `FigureText` and `ChangeText` values and accessibility labels.
+- **Guard tests:** `check-text-roles.sh` flags a direct `.font(` or a fixed size outside `Style/` and passes the allow-list.
+- **UI tests:** one launch reads the Home and Insights figure pairs as single elements with the label first ("Spent so far, €80.00"), and finds the Change_Badge with its words.
+- **Screenshot review:** a Debug-only type specimen screen (`-tapspend.uiTest.typeSpecimen YES`) shows every role, and the screenshot tours capture it with Home, Insights, Activity, the picker and the Automation_Guide in light mode at the default size, dark mode at accessibility XL and light mode at AX5, checked for hierarchy and clipping.
+- **Device check:** the owner reviews the screens at his own text size and with Bold Text on.
 ### Development environment
 - **Ubuntu 24.04 (current):** Swift 6.4.3 and swiftly 1.2.0 were installed for this project and are recorded as project-added; `usbmuxd` was already present and is recorded as pre-existing. The listed Swift APT libraries, GitHub CLI and `libimobiledevice-utils` are still absent until `dev-setup.sh` guides their installation.
 - **GitHub:** the public `pypetrov/TapSpend` repository already exists, `main` tracks `origin/main`, and the approved spec will be committed. The GitHub CLI authenticates only for Actions monitoring and artifact download; Git push already works and global Git configuration is not changed.
@@ -1453,3 +1524,4 @@ A real iPhone is required to validate the Wallet Transaction automation, card fi
 | 34 | `AppRoute.activity(ActivityFocus)` and the shell's focus handling | Drill-down integration and UI tests |
 | 35 | `CategoryActionPlanner`, notification categories, background assign | Property 31 and notification integration, device check |
 | 36 | `BackupDocument`, `BackupCodec`, `CSVExporter`, `restore` command, Backup section | Properties 32–33, restore integration, device check |
+| 37 | Text roles in `TapSpendApp/Style/`, `FigureText` and `ChangeText`, `ChangeDirection`, text-role guard | Role and presenter unit tests, guard test, figure-pair UI test, type specimen and screenshot review, device check |

@@ -6,6 +6,7 @@ Implement TapSpend in dependency order: scaffold the package, XcodeGen project a
 
 Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after group 9 and before App Lock (group 10). Existing task IDs are kept so history and commits stay traceable, so the groups appear in the order 1–9, 13–19, 10–12, 20. Not-started tasks 9.5 and 9.6 are superseded and folded into 15.10 and 19.1. Tasks 9.7 and 9.8 stay and build reusable signing components that the Home and Settings tabs host. The widget is group 20, to be discussed.
 
+Amendment 2026-12-29 (text hierarchy, Requirement 37): group 25 is inserted after group 22 and before group 23, so the screens built in groups 23, 17, 18 and 10 use the Text_Roles from the start. Task 11.2 then only checks the roles on those later pages.
 ## Tasks
 
 - [x] 1. Scaffold the project, build definitions and CI
@@ -472,7 +473,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     Run all suites in CI. On the iPhone with the long-history Debug fixture, scroll Activity across many day sections and confirm there are no jumps or visible hitches at 60/120 Hz. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 26.8, 26.9, 29.3, 29.4_
 
-- [ ] 21. Make the charts interactive and label every day
+- [x] 21. Make the charts interactive and label every day
   Label every bar, add the Activity chart with one-bar and range selection, add the Insights donut, and open the payments behind every Home and Insights figure.
   - _Requirements: 33.1, 34.1_
   - [x] 21.1 Label every bar and scroll the chart when the labels do not fit
@@ -496,7 +497,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
   - [x] 21.7 Add chart and drill-down unit and UI tests
     Cover every axis label of a 31-day month at the default size and scrolling at accessibility XL, one-bar and tap-then-tap range selection with the chip and its totals, clearing on filter change, search within a selection, the donut's Show payments, and each drill-down source.
     - _Requirements: 14.8, 33.1, 33.2, 33.5, 33.6, 33.7, 33.8, 33.9, 33.10, 33.12, 34.1, 34.3, 34.5, 34.6, 34.7, 34.8_
-  - [ ] 21.8 Checkpoint: validate the charts in CI and on the iPhone
+  - [x] 21.8 Checkpoint: validate the charts in CI and on the iPhone
     Run all suites in CI. On the iPhone, select one bar and a range with a finger, scroll the chart and the list, and drill down from Home and Insights. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 33.2, 33.6, 33.14, 34.8_
 - [x] 16. Add Spending pace to Insights (amended 2026-12-26)
@@ -517,7 +518,7 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
   - [x] 16.5 Add Spending pace unit and UI tests
     Cover day, week, month and year periods, a daylight-saving day, the first and last day of a period, a shorter preceding month, multiple currencies, the touched-day readout, and the hidden section with the 27.16 line for periods that are not current.
     - _Requirements: 32.2, 32.3, 32.4, 32.8, 32.11, 32.12, 32.13_
-- [ ] 22. Categorize payments from the notification
+- [x] 22. Categorize payments from the notification
   Add up to three category buttons and Choose to the fallback notification, and file the payment in the background with the same command as the picker.
   - _Requirements: 35.1, 35.5_
   - [x] 22.1 Implement the `CategoryActionPlanner` in ExpenseCore
@@ -532,9 +533,36 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
   - [x] 22.4 Handle category actions in the background
     In the notification delegate, open the store through the shared session, assign through the notifying repository only while the payment is pending and the category active, post again with fresh actions when the category became inactive, do nothing for filed or deleted payments, and complete within the `answer(within:)` bounds.
     - _Requirements: 27.11, 35.5, 35.6, 35.7_
-  - [ ] 22.5 Add notification action integration tests and the device check
+  - [x] 22.5 Add notification action integration tests and the device check
     Cover registration, background assign with badge and notification removal, stale and inactive actions, amountless and duplicate payments and changed quick sets through the fake center. On the iPhone, file a real payment from its Lock Screen notification. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 35.1, 35.3, 35.5, 35.6, 35.7, 35.10_
+- [ ] 25. Differentiate text with shared text roles
+  Give headings, amounts, labels, values, details, statuses, hints and links their own Text_Role, split label-and-value sentences into separate texts, and show comparisons as Change_Badges on every existing screen.
+  - _Requirements: 26.6, 26.7, 37.1, 37.2_
+  - [ ] 25.1 Implement `ChangeDirection` in ExpenseCore
+    Derive more, less or the same from an exact `Decimal` difference, and use it where the presenters now pick between the "more", "less" and "same" strings.
+    - _Requirements: 37.6_
+  - [ ] 25.2 Build the text roles and shared text components
+    Add `TapSpendApp/Style/` with `TextRole` and `.textRole(_:)` per the design's Text roles table, `AmountText`, `FigureView`, `ChangeBadge`, `StepBadge` and `SectionTitle`, the numeric content transition with Reduce Motion, and a Debug-only type specimen screen behind `-tapspend.uiTest.typeSpecimen YES`. Unit-test the role mapping, the amount roles' rounded monospaced digits and the badge tones and symbols.
+    - _Requirements: 37.1, 37.2, 37.3, 37.6, 37.14, 37.15, 37.17, 37.18_
+  - [ ] 25.3 Split labels and values in the presenters
+    Return `FigureText` and `ChangeText` from the Home summary, the Insights totals and extras, the pace section and the chart readouts instead of sentences; split the String Catalog keys into labels and formats, keep combined accessibility labels with the label first, and update the `catalogKeys` lists and the model tests.
+    - _Requirements: 37.4, 37.6, 37.13_
+  - [ ] 25.4 Apply the text roles to Home and Insights
+    One Hero_Amount with an Eyebrow per card, Key_Figures in a two-column grid that stacks at accessibility sizes, Change_Badges, Section_Titles, ranking rows with Row_Title, Row_Detail, Row_Amount and Row_Meta, Chart_Labels and Hints under the charts, and Links for See all and Show payments.
+    - _Requirements: 37.5, 37.6, 37.7, 37.8, 37.10, 37.11, 37.13, 37.14, 37.16_
+  - [ ] 25.5 Apply the text roles to Activity, the Pending Inbox, the picker and the expense form
+    Rows show the merchant as Row_Title, category and card as Row_Detail, the amount as Row_Amount and the time as Row_Meta; day headers, the chart and its selection chip, the picker header's Hero_Amount, and Status for Amount needs review and Possible duplicate; missing merchant and card at the secondary level.
+    - _Requirements: 37.3, 37.8, 37.9, 37.13, 37.14_
+  - [ ] 25.6 Apply the text roles to Settings, its pages, the Automation_Guide and onboarding
+    Native section headers and footers with Hint footers, two-line rows with Row_Title and Row_Detail on the Cards, Categories, Quick categories and Data management pages, numbered Step_Number badges and Markdown-emphasized control and field names in the Automation_Guide and onboarding, and Links to Owning_Screens.
+    - _Requirements: 37.7, 37.8, 37.10, 37.11, 37.12_
+  - [ ] 25.7 Add the text-role guard and the text hierarchy UI checks
+    Add `scripts/ci/check-text-roles.sh` with its allow-list and shell test, run it in `core.yml` and the local checks of `workflow.md`, add one UI test that reads the figure pairs and a Change_Badge, and capture the type specimen and the main screens in the screenshot tours in light mode at the default size, dark mode at accessibility XL and light mode at AX5; fix any clipping or lost hierarchy.
+    - _Requirements: 37.1, 37.4, 37.6, 37.14, 37.17_
+  - [ ] 25.8 Checkpoint: review the text hierarchy on the iPhone
+    Run all suites in CI. On the iPhone, the owner looks at Home, Insights, Activity, the picker, a pending notification's picker and the Automation_Guide at his usual text size, then with Bold Text and a larger text size. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 37.2, 37.5, 37.14_
 - [ ] 23. Back up, restore and export
   Let the user save a Backup_File, restore it after validation in one transaction, and export payments as CSV, all through the system file exporter.
   - _Requirements: 36.1, 36.15_
@@ -676,8 +704,8 @@ Amendment 2026-12-20 (after iPhone testing): groups 13 to 19 are inserted after 
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.8, 21.1, 21.3, 21.4, 21.5, 21.6_
 
   - [ ] 11.2 Complete native visual and accessibility polish
-    Apply the shared visual system on every screen, including the four tabs, the Filter Row, the charts and the pace section, and the Budgets, Merchant rules, Cards and Data management pages. Add VoiceOver labels and order, Dynamic Type layouts, Reduce Motion, dark mode and minimum hit targets.
-    - _Requirements: 1.1, 9.7, 10.1, 14.8, 17.6, 26.6, 26.7, 28.4_
+    Apply the shared visual system on every screen, including the four tabs, the Filter Row, the charts and the pace section, and the Budgets, Merchant rules, Cards and Data management pages. Check that the screens built after group 25 use the Text_Roles of Requirement 37 and pass the text-role guard. Add VoiceOver labels and order, Dynamic Type layouts, Reduce Motion, dark mode and minimum hit targets.
+    - _Requirements: 1.1, 9.7, 10.1, 14.8, 17.6, 26.6, 26.7, 28.4, 37.1_
 
   - [ ] 11.3 Add the deterministic screenshot tour UI test
     Launch with fixed `-demoData` and visit every tab and Settings page, the picker states, the charts with a selection, the pace section and the data management and backup flows in light and dark mode at default and large Dynamic Type. Attach named screenshots for CI export and verify that reruns use no personal or random data.
