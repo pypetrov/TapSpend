@@ -57,7 +57,7 @@ After using the build with charts and notification buttons, the user found that 
 - A label and its value are shown as two texts, not as one sentence. A comparison with a previous period is a Change_Badge with an arrow, not a sentence.
 - Every Text_Role is built on a Dynamic Type text style, so the hierarchy holds at every text size and with Bold Text.
 Assumptions recorded with this amendment:
-- Spending more than in the previous period uses the warning tone (orange) and spending less uses the positive tone (green). The user can change these tones; the arrow and the words carry the meaning either way.
+- Spending more than in the previous period uses the warning tone (orange) and spending less uses the positive tone (green); the user confirmed these tones. The arrow and the words carry the meaning either way.
 - Screens built later (backups, budgets, merchant rules, App Lock) use the Text_Roles from the start.
 ## Glossary
 
