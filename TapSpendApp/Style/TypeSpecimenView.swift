@@ -36,8 +36,7 @@ struct TypeSpecimenView: View {
                             Text(verbatim: "9:41 AM").textRole(.rowMeta)
                         }
                     }
-                    Label { Text(verbatim: "Amount needs review") } icon: { Image(systemName: "exclamationmark.triangle.fill") }
-                        .textRole(.status)
+                    StatusLabel(text: "Amount needs review")
                     Text(verbatim: "Unknown merchant").textRole(.rowTitle, level: .secondary)
                     Text(verbatim: "Tap a day to compare it with the previous period").textRole(.hint)
                     Text(verbatim: "See all").textRole(.link)

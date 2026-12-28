@@ -65,6 +65,16 @@ struct TextRoleTests {
         #expect(ChangeDirection.same.symbolName == "equal" && ChangeDirection.same.level == .secondary)
     }
 
+    /// A difference that shows as €0.00 reads as the same, never "€0.00 more" (37.6).
+    @Test func aComparisonUsesTheShownDifference() {
+        func change(_ text: String) -> ChangeText {
+            InsightsPresenter.change(Decimal(string: text)!, in: .eur, more: { "more \($0)" }, less: { "less \($0)" }, same: { "same" })
+        }
+        #expect(change("0.004") == ChangeText(direction: .same, text: "same"))
+        #expect(change("12") == ChangeText(direction: .more, text: "more 12"))
+        #expect(change("-5") == ChangeText(direction: .less, text: "less 5"))
+    }
+
     @Test func aFigureIsReadLabelFirst() {
         #expect(FigureText(label: "Spent so far", value: "€80.00").accessibilityLabel == "Spent so far, €80.00")
     }

@@ -970,8 +970,8 @@ Apple's guidance is to build hierarchy from the built-in text styles, adjusting 
 | Row_Meta | `.footnote`, regular, monospaced digits | default | secondary | Time, percentage, rank |
 | Body | `.body`, regular | default | primary | Sentences in guides, dialogs and forms |
 | Hint | `.footnote`, regular | default | secondary | Chart hints, section footers, empty-state notes |
-| Status | `.subheadline`, semibold, with an SF Symbol | default | warning tone (orange) or secondary | Amount needs review, Possible duplicate |
-| Change_Badge | `.subheadline`, semibold, with `arrow.up.right`, `arrow.down.right` or `equal` | rounded, monospaced digits | tone color on a 15 % tint capsule | Comparisons with a previous period |
+| Status | `.subheadline`, semibold, with an SF Symbol | default | words primary, symbol in the warning tone (orange) | Amount needs review, Possible duplicate |
+| Change_Badge | `.subheadline`, semibold, with `arrow.up.right`, `arrow.down.right` or `equal` | rounded, monospaced digits | words primary; arrow in the tone on a 15 % tint capsule of the tone | Comparisons with a previous period |
 | Link | the role it sits in, semibold | default | tint | See all, Show payments, links to an Owning_Screen |
 | Chart_Label | `.caption`, monospaced digits | default | secondary | Axis labels and chart annotations |
 | Step_Number | `.subheadline`, bold, in a tinted circle | rounded | white on tint | Step numbers in the Automation_Guide and onboarding |
@@ -983,7 +983,7 @@ Validation messages that block saving use the Hint role at a red level (`TextLev
 Rules:
 - **Emphasis by size or weight first.** Two roles shown together differ in size or weight; color is a third cue, never the only one (37.2).
 - **One hero per card.** A Home or Insights card has one Hero_Amount; its other numbers are Key_Figures under Figure_Labels, laid out as a two-column grid that becomes one column at accessibility sizes (37.5, 37.14). A card section uses at most five roles and a row at most four (37.16).
-- **Tones.** More spending: `.orange` with an up arrow. Less spending: `.green` with a down arrow. Same: `.secondary` with an equals sign. The words ("€12.00 more than last month") stay in the badge's accessibility label, so the meaning never depends on the color (37.6, 37.15).
+- **Tones.** Orange or green text on a light background falls well below the 4.5:1 contrast that text needs, so the tone colors only the arrow, the warning symbol and the capsule, and the words stay primary (screenshot review in task 25.7). More spending: `.orange` with an up arrow. Less spending: `.green` with a down arrow. Same: `.secondary` with an equals sign. The words ("€12.00 more than last month") stay in the badge's accessibility label, so the meaning never depends on the color (37.6, 37.15).
 - **Emphasized instructions.** The Automation_Guide's strings mark control and field names with Markdown `**…**`; `Text` renders them in semibold, and VoiceOver reads them as plain words (37.12).
 - **Large text.** Roles keep their order of prominence at every size. Labels wrap; only Hero_Amounts and Key_Figures stay on one line with `minimumScaleFactor(0.5)` (37.14). Bold Text comes for free because every role is a text style.
 - **Motion.** Figures use `.contentTransition(.numericText())` inside a value-keyed animation, which is skipped while Reduce Motion is on (37.18).

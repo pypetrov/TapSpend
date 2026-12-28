@@ -13,6 +13,8 @@ struct SigningExpiryBanner: View {
                 Image(systemName: "arrow.triangle.2.circlepath")
                     .font(TextRole.sectionTitle.font)
                     .imageScale(.large)
+                    // Grows with the text only up to AX1, so the words keep the width at the largest sizes.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .foregroundStyle(.orange)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {

@@ -10,6 +10,8 @@ struct SetupReminderBanner: View {
                 Image(systemName: "wand.and.stars")
                     .font(TextRole.sectionTitle.font)
                     .imageScale(.large)
+                    // Grows with the text only up to AX1, so the words keep the width at the largest sizes.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {

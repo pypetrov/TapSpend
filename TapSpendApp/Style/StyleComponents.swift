@@ -36,7 +36,9 @@ struct FigureView: View {
     }
 }
 
-/// A comparison as a badge: an arrow, the words and a tone on a light capsule of the same tone (37.6, 37.15).
+/// A comparison as a badge: an arrow in the tone, the words, and a light capsule of the same tone (37.6, 37.15).
+/// The words stay at the primary level: orange or green text on a light background is too faint to read
+/// (about 2:1 against the 4.5:1 text needs), so the arrow and the capsule carry the tone.
 struct ChangeBadge: View {
     let change: ChangeText
 
@@ -45,8 +47,9 @@ struct ChangeBadge: View {
             Text(verbatim: change.text)
         } icon: {
             Image(systemName: change.direction.symbolName)
+                .foregroundStyle(change.direction.level.style)
         }
-        .textRole(.changeBadge, level: change.direction.level)
+        .textRole(.changeBadge, level: .primary)
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
         .background(change.direction.level.style.opacity(0.15), in: Capsule())
@@ -116,8 +119,9 @@ struct FigureGroup<Content: View>: View {
     }
 }
 
-/// A value that needs attention, such as "Amount needs review" or "Possible duplicate": an SF Symbol and words in
-/// the Status role, so it never looks like a captured value (37.9, 37.15).
+/// A value that needs attention, such as "Amount needs review" or "Possible duplicate": a warning SF Symbol and
+/// words in the Status role, so it never looks like a captured value (37.9, 37.15). The symbol carries the warning
+/// tone and the words stay primary, which orange text on a light background would not be readable as.
 struct StatusLabel: View {
     let text: String
     var role: TextRole = .status
@@ -128,7 +132,8 @@ struct StatusLabel: View {
             Text(verbatim: text)
         } icon: {
             Image(systemName: symbolName)
+                .foregroundStyle(TextLevel.warning.style)
         }
-        .textRole(role, level: .warning)
+        .textRole(role, level: .primary)
     }
 }
