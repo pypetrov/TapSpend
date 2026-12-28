@@ -721,7 +721,7 @@ Assumptions recorded with this amendment:
 #### Acceptance Criteria
 1. THE Data_Management_Screen SHALL offer Create backup, Restore from backup and Export payments as CSV.
 2. WHEN the user chooses Create backup, THE TapSpend_App SHALL write one Backup_File with every Expense, every category with its name, SF_Symbol, color and archive state, every card with its Card_Aliases, the Default_Quick_Set, every Card_Quick_Set, every Budget with its limit history and every Merchant_Rule, and SHALL let the user save it with the system file exporter.
-3. THE Backup_File SHALL be UTF-8 JSON with a format version, its creation time and the app version, and SHALL store every amount as canonical decimal text.
+3. THE Backup_File SHALL be UTF-8 JSON with a format version, its creation time and the app version, SHALL store every amount as canonical decimal text, and SHALL store every date exactly, so that a restore returns the stored dates unchanged (refined 2026-12-29).
 4. WHEN the user picks a file to restore, THE TapSpend_App SHALL validate the whole file before changing any data: a supported format version, readable records, unique record identifiers, amounts greater than zero in canonical text, every referenced category and card present in the file, every built-in category present, every normalized Card_Alias assigned to one card, and every quick set valid under Requirement 3.
 5. IF the picked file fails validation, THEN THE TapSpend_App SHALL keep all data unchanged and display what is wrong.
 6. IF the picked file has a newer format version than the TapSpend_App supports, THEN THE TapSpend_App SHALL keep all data unchanged and state that a newer version of the app made the file.
