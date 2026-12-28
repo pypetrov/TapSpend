@@ -2990,14 +2990,14 @@
         }
       }
     },
-    "home.lastMonth %@": {
-      "comment": "Last month's total on Home; %@ is the amount",
+    "home.lastMonth.label": {
+      "comment": "Label above last month's total on Home",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last month: %@"
+            "value": "Last month"
           }
         }
       }
@@ -3374,26 +3374,26 @@
         }
       }
     },
-    "insights.pace.projection %@": {
-      "comment": "Pace: projected total at the end of the period; %@ is the amount",
+    "insights.pace.projection.label": {
+      "comment": "Label above the projected total for the period in the Spending pace section",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Projected for the period: %@"
+            "value": "Projected total"
           }
         }
       }
     },
     "insights.pace.readout %@ %@ %@": {
-      "comment": "Pace chart readout for a tapped day: the day, this period's running total, the previous period's",
+      "comment": "Pace chart readout for a tapped day: the day, this period's running total, the previous period's The ** marks show the amounts in bold.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: %2$@ so far, %3$@ by the same day of the previous period"
+            "value": "%1$@: **%2$@** so far, **%3$@** by the same day of the previous period"
           }
         }
       }
@@ -3405,7 +3405,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: %2$@ by the same day of the previous period"
+            "value": "%1$@: **%2$@** by the same day of the previous period"
           }
         }
       }
@@ -3494,14 +3494,14 @@
         }
       }
     },
-    "insights.pace.spent %@": {
-      "comment": "Pace: amount spent so far in the current period; %@ is the amount",
+    "insights.pace.spent.label": {
+      "comment": "Label above the amount spent so far in the Spending pace section",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spent so far: %@"
+            "value": "Spent so far"
           }
         }
       }
@@ -3518,14 +3518,14 @@
         }
       }
     },
-    "insights.previous %@": {
-      "comment": "The preceding period's total; %@ is the amount",
+    "insights.previous.label": {
+      "comment": "Label above the preceding period's total on Insights",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Previous period: %@"
+            "value": "Previous period"
           }
         }
       }

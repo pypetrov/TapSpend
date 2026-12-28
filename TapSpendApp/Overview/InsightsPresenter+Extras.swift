@@ -8,21 +8,16 @@ extension InsightsPresenter {
         currency: CurrencyCode, comparison: PeriodComparison, average: Decimal, merchants: [MerchantRow]
     ) -> InsightsExtrasText {
         func money(_ amount: Decimal) -> String { formatter.string(for: Money(amount: amount, currency: currency)) }
-        let averageText = money(average)
-        let previousText = money(comparison.previous)
-        let change: String
-        let difference = comparison.difference
-        switch ChangeDirection(difference: difference, currency: currency) {
-        case .more: change = String(localized: "insights.change.up \(money(difference))")
-        case .less: change = String(localized: "insights.change.down \(money(-difference))")
-        case .same: change = String(localized: "insights.change.same")
-        }
+        let previous = FigureText(label: String(localized: "insights.previous.label"), value: money(comparison.previous))
+        let change = Self.change(
+            comparison.difference, in: currency,
+            more: { String(localized: "insights.change.up \(money($0))") },
+            less: { String(localized: "insights.change.down \(money($0))") },
+            same: { String(localized: "insights.change.same") })
         return InsightsExtrasText(
-            averageText: averageText,
-            averageAccessibilityLabel: Self.spoken([String(localized: "insights.average.title"), averageText]),
-            previousText: previousText,
-            changeText: change,
-            changeAccessibilityLabel: Self.spoken([change, String(localized: "insights.previous \(previousText)")]),
+            average: FigureText(label: String(localized: "insights.average.title"), value: money(average)),
+            previous: previous,
+            change: change,
             merchantRows: merchants.map { merchantRow($0, currency: currency) }
         )
     }

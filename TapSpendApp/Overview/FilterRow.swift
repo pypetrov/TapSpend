@@ -145,11 +145,12 @@ private struct FilterChipLabel<Icon: View>: View {
             icon.accessibilityHidden(true)
             title.lineLimit(1)
             Image(systemName: "chevron.down")
-                .font(.caption2.weight(.semibold))
+                .font(TextRole.eyebrow.font)
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
         }
-        .font(.subheadline)
+        // A control's title: the row detail's size, in the menu's own tint.
+        .font(TextRole.rowDetail.font)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         // At least 44 points tall, the smallest comfortable tap target (requirement 28.4).

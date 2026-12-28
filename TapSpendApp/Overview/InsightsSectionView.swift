@@ -10,17 +10,14 @@ struct InsightsSectionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
+            // One Hero_Amount per card, under its Eyebrow, with the count as a detail (37.5).
+            VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: section.currency.rawValue)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .textRole(.eyebrow)
                     .accessibilityHidden(true)
-                Text(verbatim: section.totalText)
-                    .font(.largeTitle.bold())
-                    .minimumScaleFactor(0.6)
+                AmountText(text: section.totalText, role: .heroAmount)
                 Text(verbatim: section.countText)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .textRole(.rowDetail)
             }
             // The currency, total and count read as one element.
             .accessibilityElement(children: .ignore)
@@ -63,9 +60,7 @@ private struct InsightsBreakdownView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
+            SectionTitle(title)
             ForEach(rows) { row in
                 // Stacked rows run together at accessibility text sizes, so a thin line separates them.
                 if typeSize.isAccessibilitySize, row.id != rows.first?.id { Divider() }
@@ -92,21 +87,14 @@ private struct InsightsRowView: View {
             HStack(spacing: 12) {
                 icon
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: row.title)
-                    Text(verbatim: row.countText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Text(verbatim: row.title).textRole(.rowTitle)
+                    Text(verbatim: row.countText).textRole(.rowDetail)
                 }
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
             VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                Text(verbatim: row.amountText)
-                    .font(.body.monospacedDigit())
-                if let share = row.shareText {
-                    Text(verbatim: share)
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
+                AmountText(text: row.amountText)
+                if let share = row.shareText { Text(verbatim: share).textRole(.rowMeta) }
             }
         }
         .accessibilityElement(children: .ignore)
@@ -142,28 +130,19 @@ private struct InsightsExtrasSummaryView: View {
     let showsChange: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            LabeledContent {
-                Text(verbatim: extras.averageText).font(.body.monospacedDigit())
-            } label: {
-                Text("insights.average.title")
+        VStack(alignment: .leading, spacing: 10) {
+            FigureGroup {
+                FigureView(figure: extras.average)
+                    .accessibilityIdentifier("insights.average.\(sectionID)")
+                if showsChange {
+                    FigureView(figure: extras.previous)
+                        .accessibilityIdentifier("insights.previous.\(sectionID)")
+                }
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(extras.averageAccessibilityLabel)
-            .accessibilityIdentifier("insights.average.\(sectionID)")
-            if showsChange { change }
+            if showsChange {
+                ChangeBadge(change: extras.change)
+                    .accessibilityIdentifier("insights.change.\(sectionID)")
+            }
         }
-    }
-
-    private var change: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: extras.changeText)
-            Text(verbatim: String(localized: "insights.previous \(extras.previousText)"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(extras.changeAccessibilityLabel)
-        .accessibilityIdentifier("insights.change.\(sectionID)")
     }
 }

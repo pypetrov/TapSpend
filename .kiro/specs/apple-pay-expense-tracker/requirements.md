@@ -753,6 +753,6 @@ Assumptions recorded with this amendment:
 13. THE TapSpend_App SHALL show chart axis labels and annotations in the Chart_Label role with monospaced digits at the secondary level, and the readout of a selected bar or day with its amounts emphasized.
 14. WHILE an accessibility text size is selected, THE TapSpend_App SHALL keep the same order of prominence between Text_Roles, SHALL wrap labels instead of truncating them, and SHALL keep each Hero_Amount on one line by scaling it down to no less than half of its size.
 15. WHILE Differentiate Without Color is on, THE TapSpend_App SHALL keep every Status and Change_Badge understandable from its SF_Symbol and words.
-16. THE TapSpend_App SHALL use at most four Text_Roles within one card section or list row, so that emphasis stays meaningful.
+16. THE TapSpend_App SHALL use at most five Text_Roles within one card section and at most four within one list row, so that emphasis stays meaningful (amended 2026-12-29 during task 25.4: a Home card needs an Eyebrow, a Hero_Amount, a Change_Badge and a Figure_Label with its Key_Figure).
 17. THE TapSpend_App SHALL use only the system font families (SF Pro and SF Pro Rounded) for text, and SHALL size text only through Dynamic Type text styles or sizes scaled relative to a text style.
 18. WHEN a figure on screen changes while it is visible, THE TapSpend_App SHALL animate its digits with a numeric text transition, and SHALL change it without animation while Reduce Motion is on.

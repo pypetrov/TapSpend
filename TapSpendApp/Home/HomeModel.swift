@@ -6,7 +6,7 @@ import Observation
 /// `Localizable.xcstrings` (requirement 17.6).
 enum HomeText {
     static let catalogKeys = [
-        "home.title", "home.thisMonth.title", "home.lastMonth %@", "home.change.up %@", "home.change.down %@",
+        "home.title", "home.thisMonth.title", "home.lastMonth.label", "home.change.up %@", "home.change.down %@",
         "home.change.same", "home.categories.title", "home.recent.title", "home.seeAll", "home.empty.title",
         "home.empty.description",
     ]
@@ -16,10 +16,12 @@ enum HomeText {
 /// (requirements 27.3 and 27.5). Already written as text.
 struct HomeSummary: Identifiable, Equatable {
     let currency: CurrencyCode
+    /// The Hero_Amount.
     let thisMonthText: String
-    let lastMonthText: String
-    /// "€12.00 more than last month", "€5.00 less than last month" or "Same as last month".
-    let changeText: String
+    /// "Last month" and its total, as a Figure_Label and a Key_Figure.
+    let lastMonth: FigureText
+    /// "€12.00 more than last month", "€5.00 less than last month" or "Same as last month", as a Change_Badge.
+    let change: ChangeText
     /// The whole summary for VoiceOver.
     let accessibilityLabel: String
     /// Up to three categories of this month by total.
@@ -87,19 +89,17 @@ final class HomeModel {
     private static func summary(_ comparison: PeriodComparison, categories: [CategoryRow], presenter: InsightsPresenter) -> HomeSummary {
         let currency = comparison.currency
         func money(_ amount: Decimal) -> String { presenter.formatter.string(for: Money(amount: amount, currency: currency)) }
-        let change: String
-        let difference = comparison.difference
-        switch ChangeDirection(difference: difference, currency: currency) {
-        case .more: change = String(localized: "home.change.up \(money(difference))")
-        case .less: change = String(localized: "home.change.down \(money(-difference))")
-        case .same: change = String(localized: "home.change.same")
-        }
+        let change = InsightsPresenter.change(
+            comparison.difference, in: currency,
+            more: { String(localized: "home.change.up \(money($0))") },
+            less: { String(localized: "home.change.down \(money($0))") },
+            same: { String(localized: "home.change.same") })
         let thisMonth = money(comparison.current)
-        let lastMonth = money(comparison.previous)
+        let lastMonth = FigureText(label: String(localized: "home.lastMonth.label"), value: money(comparison.previous))
         return HomeSummary(
-            currency: currency, thisMonthText: thisMonth, lastMonthText: lastMonth, changeText: change,
+            currency: currency, thisMonthText: thisMonth, lastMonth: lastMonth, change: change,
             accessibilityLabel: InsightsPresenter.spoken([
-                String(localized: "home.thisMonth.title"), thisMonth, change, String(localized: "home.lastMonth \(lastMonth)"),
+                String(localized: "home.thisMonth.title"), thisMonth, change.text, lastMonth.accessibilityLabel,
             ]),
             categoryRows: categories.map { presenter.categoryRow($0, currency: currency) })
     }

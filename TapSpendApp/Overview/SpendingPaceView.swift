@@ -9,17 +9,16 @@ struct SpendingPaceView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("insights.pace.title")
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: pace.spentText)
-                Text(verbatim: pace.projectionText)
-                Text(verbatim: pace.previousText)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Text(verbatim: pace.projectionChangeText)
-                Text(verbatim: pace.samePointText)
+            SectionTitle("insights.pace.title")
+            // Labels above their figures, then the two comparisons as badges (37.4, 37.6).
+            VStack(alignment: .leading, spacing: 10) {
+                FigureGroup {
+                    FigureView(figure: pace.spent)
+                    FigureView(figure: pace.projection)
+                }
+                FigureView(figure: pace.previous, valueRole: .rowAmount)
+                ChangeBadge(change: pace.projectionChange)
+                ChangeBadge(change: pace.samePoint)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
@@ -50,9 +49,14 @@ private struct PaceChartView: View {
             .frame(height: 150)
             .accessibilityIdentifier("insights.pace.\(sectionID).chart")
             legend
-            Text(verbatim: shownDay.map { chart.readouts[$0 - 1] } ?? String(localized: "insights.pace.hint"))
-                .font(.subheadline)
-                .foregroundStyle(shownDay == nil ? .secondary : .primary)
+            // The hint until a day is tapped, then that day's readout with its amounts in bold (37.10, 37.13).
+            Group {
+                if let shownDay {
+                    Text(chart.readouts[shownDay - 1]).textRole(.body)
+                } else {
+                    Text("insights.pace.hint").textRole(.hint)
+                }
+            }
                 .lineLimit(3, reservesSpace: true)
                 .accessibilityIdentifier("insights.pace.\(sectionID).readout")
         }
@@ -66,7 +70,7 @@ private struct PaceChartView: View {
                     .lineStyle(StrokeStyle(lineWidth: 2, dash: [6, 4]))
                     .foregroundStyle(.secondary)
                     .accessibilityLabel(Text(verbatim: chart.dayLabels[point.dayIndex - 1]))
-                    .accessibilityValue(Text(verbatim: chart.readouts[point.dayIndex - 1]))
+                    .accessibilityValue(Text(verbatim: chart.spokenReadout(day: point.dayIndex)))
             }
             ForEach(chart.projection) { point in
                 LineMark(x: .value("insights.pace.axis.day", Double(point.dayIndex)), y: .value("insights.pace.axis.amount", point.plotValue),
@@ -80,7 +84,7 @@ private struct PaceChartView: View {
                     .lineStyle(StrokeStyle(lineWidth: 3))
                     .foregroundStyle(.tint)
                     .accessibilityLabel(Text(verbatim: chart.dayLabels[point.dayIndex - 1]))
-                    .accessibilityValue(Text(verbatim: chart.readouts[point.dayIndex - 1]))
+                    .accessibilityValue(Text(verbatim: chart.spokenReadout(day: point.dayIndex)))
             }
             if let shownDay {
                 RuleMark(x: .value("insights.pace.axis.day", Double(shownDay)))
@@ -101,7 +105,7 @@ private struct PaceChartView: View {
                 AxisValueLabel(centered: true) {
                     if let position = value.as(Double.self),
                        let label = chart.axisLabels.first(where: { $0.dayIndex == Int((position + 0.5).rounded()) }) {
-                        Text(verbatim: label.text)
+                        Text(verbatim: label.text).textRole(.chartLabel)
                     }
                 }
             }
@@ -150,8 +154,7 @@ private struct PaceChartView: View {
             HStack(spacing: 12) { ForEach(items) { LegendItem(entry: $0) } }
             VStack(alignment: .leading, spacing: 4) { ForEach(items) { LegendItem(entry: $0) } }
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        .textRole(.chartLabel)
         .accessibilityHidden(true)
     }
 }

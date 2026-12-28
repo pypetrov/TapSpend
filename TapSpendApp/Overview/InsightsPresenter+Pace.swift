@@ -7,27 +7,27 @@ extension InsightsPresenter {
     func pace(_ pace: SpendingPace, series: CumulativePace, dayStarts: [Date]) -> InsightsPaceText {
         let currency = pace.currency
         func money(_ amount: Decimal) -> String { formatter.string(for: Money(amount: amount, currency: currency)) }
-        let spent = String(localized: "insights.pace.spent \(money(pace.spent))")
-        let projection = String(localized: "insights.pace.projection \(money(pace.displayedProjection))")
-        let previous = String(localized: "insights.previous \(money(pace.previousTotal))")
+        let spent = FigureText(label: String(localized: "insights.pace.spent.label"), value: money(pace.spent))
+        let projection = FigureText(label: String(localized: "insights.pace.projection.label"),
+                                    value: money(pace.displayedProjection))
+        let previous = FigureText(label: String(localized: "insights.previous.label"), value: money(pace.previousTotal))
         // From the shown projection, so the three figures on screen add up.
-        let change = pace.displayedProjection - pace.previousTotal
-        let projectionChange: String = switch ChangeDirection(difference: change, currency: currency) {
-        case .more: String(localized: "insights.pace.projectedUp \(money(change))")
-        case .less: String(localized: "insights.pace.projectedDown \(money(-change))")
-        case .same: String(localized: "insights.pace.projectedSame")
-        }
-        let samePointDifference = series.samePointDifference
-        let samePoint: String = switch ChangeDirection(difference: samePointDifference, currency: currency) {
-        case .more: String(localized: "insights.pace.samePointUp \(money(samePointDifference))")
-        case .less: String(localized: "insights.pace.samePointDown \(money(-samePointDifference))")
-        case .same: String(localized: "insights.pace.samePointSame")
-        }
+        let projectionChange = Self.change(
+            pace.displayedProjection - pace.previousTotal, in: currency,
+            more: { String(localized: "insights.pace.projectedUp \(money($0))") },
+            less: { String(localized: "insights.pace.projectedDown \(money($0))") },
+            same: { String(localized: "insights.pace.projectedSame") })
+        let samePoint = Self.change(
+            series.samePointDifference, in: currency,
+            more: { String(localized: "insights.pace.samePointUp \(money($0))") },
+            less: { String(localized: "insights.pace.samePointDown \(money($0))") },
+            same: { String(localized: "insights.pace.samePointSame") })
         return InsightsPaceText(
-            spentText: spent, projectionText: projection, previousText: previous,
-            projectionChangeText: projectionChange, samePointText: samePoint,
-            accessibilityLabel: Self.spoken([String(localized: "insights.pace.title"), spent, projection, previous,
-                                             projectionChange, samePoint]),
+            spent: spent, projection: projection, previous: previous,
+            projectionChange: projectionChange, samePoint: samePoint,
+            accessibilityLabel: Self.spoken([String(localized: "insights.pace.title"), spent.accessibilityLabel,
+                                             projection.accessibilityLabel, previous.accessibilityLabel,
+                                             projectionChange.text, samePoint.text]),
             chart: paceChart(pace, series: series, dayStarts: dayStarts, money: money))
     }
 
@@ -55,13 +55,19 @@ extension InsightsPresenter {
             // The preceding period may be shorter: its last day stands for the days it does not have (32.12).
             let before = series.previous.isEmpty ? Decimal(0) : series.previous[min(day, series.previous.count) - 1].runningTotal
             if day <= series.current.count {
-                return String(localized: "insights.pace.readout \(label) \(money(series.current[day - 1].runningTotal)) \(money(before))")
+                return Self.emphasized(String(localized: "insights.pace.readout \(label) \(money(series.current[day - 1].runningTotal)) \(money(before))"))
             }
-            return String(localized: "insights.pace.readout.previous \(label) \(money(before))")
+            return Self.emphasized(String(localized: "insights.pace.readout.previous \(label) \(money(before))"))
         }
         return PaceChart(
             current: points(series.current), previous: points(series.previous), projection: projection,
             periodDays: pace.periodDays, todayIndex: today.dayIndex, axisLabels: axisLabels, labelsMonths: labelsMonths,
             readouts: readouts, dayLabels: dayLabels)
+    }
+
+    /// A readout whose amounts the catalog marks with `**`, shown in bold (37.13). Dates and amounts contain no
+    /// Markdown, so the plain text is kept if parsing ever fails.
+    static func emphasized(_ text: String) -> AttributedString {
+        (try? AttributedString(markdown: text)) ?? AttributedString(text)
     }
 }

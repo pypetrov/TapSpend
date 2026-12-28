@@ -75,11 +75,9 @@ struct CategoryDonutView: View {
     private var centre: some View {
         if let selected {
             VStack(spacing: 2) {
-                Text(verbatim: selected.title).font(.subheadline.weight(.semibold))
-                Text(verbatim: selected.amountText).font(.headline.monospacedDigit())
-                if let share = selected.shareText {
-                    Text(verbatim: share).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                }
+                Text(verbatim: selected.title).textRole(.rowTitle)
+                AmountText(text: selected.amountText, role: .keyFigure)
+                if let share = selected.shareText { Text(verbatim: share).textRole(.rowMeta) }
             }
             .multilineTextAlignment(.center)
             .lineLimit(2)

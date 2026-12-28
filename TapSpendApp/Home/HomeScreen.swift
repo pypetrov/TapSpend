@@ -98,18 +98,17 @@ struct HomeScreen: View {
     /// The newest payments and the link to the whole list (requirement 27.6).
     private var recentPayments: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("home.recent.title")
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
+            SectionTitle("home.recent.title")
             ForEach(model.recent) { row in
                 if row.id != model.recent.first?.id { Divider() }
                 Button { Task { await session.router.open(row.route) } } label: { HistoryRowView(row: row) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("home.recent.\(row.id.uuidString)")
             }
-            Button("home.seeAll") { Task { await session.router.open(.tab(.activity)) } }
-                .font(.body.weight(.semibold))
-                .padding(.top, 4)
+            Button { Task { await session.router.open(.tab(.activity)) } } label: {
+                Text("home.seeAll").textRole(.link)
+            }
+            .padding(.top, 4)
                 .accessibilityIdentifier("home.seeAll")
         }
         .padding()
@@ -133,9 +132,7 @@ private struct SummaryCard: View {
                 .accessibilityIdentifier("home.summary.\(summary.id)")
             if !summary.categoryRows.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("home.categories.title")
-                        .font(.headline)
-                        .accessibilityAddTraits(.isHeader)
+                    SectionTitle("home.categories.title")
                     ForEach(summary.categoryRows) { row in
                         let identifier = "home.category.\(summary.id).\(row.id)"
                         Button { onFocus(row.focus?.onHome ?? .homeMonth()) } label: {
@@ -154,22 +151,19 @@ private struct SummaryCard: View {
         .accessibilityIdentifier("home.section.\(summary.id)")
     }
 
-    /// This month's total, the change and last month's total, read as one element.
+    /// The Eyebrow, this month's Hero_Amount, the Change_Badge and last month's figure, read as one element (37.5).
     private var totals: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: summary.currency.rawValue)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text("home.thisMonth.title")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Text(verbatim: summary.thisMonthText)
-                .font(.largeTitle.bold())
-                .minimumScaleFactor(0.6)
-            Text(verbatim: summary.changeText)
-            Text(verbatim: String(localized: "home.lastMonth \(summary.lastMonthText)"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text(verbatim: summary.currency.rawValue)
+                Text(verbatim: "·").accessibilityHidden(true)
+                Text("home.thisMonth.title")
+            }
+            .textRole(.eyebrow)
+            AmountText(text: summary.thisMonthText, role: .heroAmount)
+            ChangeBadge(change: summary.change)
+            FigureView(figure: summary.lastMonth)
+                .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
@@ -192,10 +186,16 @@ private struct HomeCategoryRow: View {
                 if case .category(let symbolName, let colorToken) = row.icon {
                     CategoryIconView(symbolName: symbolName, colorToken: colorToken)
                 }
-                Text(verbatim: row.title)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: row.title).textRole(.rowTitle)
+                    Text(verbatim: row.countText).textRole(.rowDetail)
+                }
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-            Text(verbatim: row.amountText).font(.body.monospacedDigit())
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+                AmountText(text: row.amountText)
+                if let share = row.shareText { Text(verbatim: share).textRole(.rowMeta) }
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.accessibilityLabel)

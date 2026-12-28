@@ -102,3 +102,16 @@ struct SectionTitle: View {
             .accessibilityAddTraits(.isHeader)
     }
 }
+
+/// Key_Figures side by side in equal columns, stacked at accessibility text sizes (37.5, 37.14).
+struct FigureGroup<Content: View>: View {
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        layout { content }
+    }
+}

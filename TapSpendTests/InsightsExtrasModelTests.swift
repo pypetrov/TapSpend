@@ -50,9 +50,9 @@ struct InsightsExtrasModelTests {
             let section = try #require(model.sections.first)
             let extras = try #require(section.extras)
             // 35.00 over the six days that have started: 5.8333…
-            #expect(extras.averageText == "€5.83")
-            #expect(extras.changeText == "€28.00 more than the previous period")
-            #expect(extras.previousText == "€7.00")
+            #expect(extras.average == FigureText(label: "Average per day", value: "€5.83"))
+            #expect(extras.change == ChangeText(direction: .more, text: "€28.00 more than the previous period"))
+            #expect(extras.previous == FigureText(label: "Previous period", value: "€7.00"))
             #expect(extras.merchantRows.map(\.title) == ["Billa", "Lidl"])
             #expect(extras.merchantRows.map(\.amountText) == ["€20.00", "€15.00"])
             #expect(extras.merchantRows.map(\.countText) == ["1 expense", "2 expenses"])
@@ -64,10 +64,10 @@ struct InsightsExtrasModelTests {
             try await pay(f, "10.00", "Lidl", daysAgo: 1)
             try await pay(f, "30.00", "Lidl", daysAgo: 7)
             await model.reload(query: Self.current, preceding: Self.preceding)
-            #expect(model.sections.first?.extras?.changeText == "€20.00 less than the previous period")
+            #expect(model.sections.first?.extras?.change == ChangeText(direction: .less, text: "€20.00 less than the previous period"))
             try await pay(f, "20.00", "Lidl", daysAgo: 2)
             await model.reload(query: Self.current, preceding: Self.preceding)
-            #expect(model.sections.first?.extras?.changeText == "Same as the previous period")
+            #expect(model.sections.first?.extras?.change == ChangeText(direction: .same, text: "Same as the previous period"))
         }
     }
 

@@ -43,21 +43,21 @@ struct SpendingPaceModelTests {
             try await pay(f, "7.00", at: Self.noon.addingTimeInterval(-6 * Self.day))   // the preceding period's last day
             await model.reload(query: Self.current, preceding: Self.preceding, isCurrentPeriod: true)
             let pace = try #require(model.sections.first?.pace)
-            #expect(pace.spentText == "Spent so far: €35.00")
+            #expect(pace.spent == FigureText(label: "Spent so far", value: "€35.00"))
             // 35 × 10 ÷ 6 = 58.333…
-            #expect(pace.projectionText == "Projected for the period: €58.33")
-            #expect(pace.previousText == "Previous period: €7.00")
-            #expect(pace.projectionChangeText == "Projected €51.33 more than the previous period")
+            #expect(pace.projection == FigureText(label: "Projected total", value: "€58.33"))
+            #expect(pace.previous == FigureText(label: "Previous period", value: "€7.00"))
+            #expect(pace.projectionChange == ChangeText(direction: .more, text: "Projected €51.33 more than the previous period"))
             // By the sixth day the preceding period had spent nothing; its 7.00 is on its tenth day (32.12).
-            #expect(pace.samePointText == "€35.00 more than at this point of the previous period")
+            #expect(pace.samePoint == ChangeText(direction: .more, text: "€35.00 more than at this point of the previous period"))
             let chart = pace.chart
             #expect(chart.periodDays == 10 && chart.todayIndex == 6 && !chart.labelsMonths)
             #expect(chart.current.count == 6 && chart.previous.count == 10)
             #expect(chart.axisLabels.map(\.text) == ["10", "11", "12", "13", "14", "15", "16", "17", "18", "19"])
             #expect(chart.projection.map(\.dayIndex) == [6, 10] && chart.projection.last?.plotValue == 58.33)
             #expect(chart.readouts.count == 10)
-            #expect(chart.readouts[5] == "January 15: €35.00 so far, €0.00 by the same day of the previous period")
-            #expect(chart.readouts[9] == "January 19: €7.00 by the same day of the previous period")
+            #expect(chart.spokenReadout(day: 6) == "January 15: €35.00 so far, €0.00 by the same day of the previous period")
+            #expect(chart.spokenReadout(day: 10) == "January 19: €7.00 by the same day of the previous period")
         }
     }
 
@@ -68,8 +68,8 @@ struct SpendingPaceModelTests {
             try await pay(f, "1.01", at: Self.noon.addingTimeInterval(-2 * Self.day))
             await model.reload(query: Self.current, preceding: Self.preceding, isCurrentPeriod: true)
             let pace = try #require(model.sections.first?.pace)
-            #expect(pace.projectionText == "Projected for the period: €2.53")
-            #expect(pace.projectionChangeText == "Projected €2.53 more than the previous period")
+            #expect(pace.projection.value == "€2.53")
+            #expect(pace.projectionChange.text == "Projected €2.53 more than the previous period")
         }
     }
 
@@ -79,7 +79,7 @@ struct SpendingPaceModelTests {
             await model.reload(query: Self.current, preceding: Self.preceding, isCurrentPeriod: false)
             let section = try #require(model.sections.first)
             #expect(section.pace == nil)
-            #expect(section.extras?.changeText == "€10.00 more than the previous period")
+            #expect(section.extras?.change.text == "€10.00 more than the previous period")
         }
     }
 
@@ -88,8 +88,8 @@ struct SpendingPaceModelTests {
             try await pay(f, "10.00", at: Self.noon)
             try await pay(f, "$6.00", at: Self.noon)
             await model.reload(query: Self.current, preceding: Self.preceding, isCurrentPeriod: true)
-            let paces = Dictionary(uniqueKeysWithValues: model.sections.map { ($0.currency.rawValue, $0.pace?.spentText) })
-            #expect(paces == ["EUR": "Spent so far: €10.00", "USD": "Spent so far: $6.00"])
+            let paces = Dictionary(uniqueKeysWithValues: model.sections.map { ($0.currency.rawValue, $0.pace?.spent.value) })
+            #expect(paces == ["EUR": "€10.00", "USD": "$6.00"])
         }
     }
 
@@ -118,10 +118,10 @@ struct SpendingPaceModelTests {
             let february = try resolver.preceding(.thisMonth, now: marchEnd, calendar: Self.calendar)
             await model.reload(query: InsightsQuery(interval: march), preceding: february, isCurrentPeriod: true)
             let pace = try #require(model.sections.first?.pace)
-            #expect(pace.samePointText == "€6.00 more than at this point of the previous period")
-            #expect(pace.chart.readouts[30] == "March 31: €10.00 so far, €4.00 by the same day of the previous period")
+            #expect(pace.samePoint.text == "€6.00 more than at this point of the previous period")
+            #expect(pace.chart.spokenReadout(day: 31) == "March 31: €10.00 so far, €4.00 by the same day of the previous period")
             // On the last day the projection is what was spent.
-            #expect(pace.projectionText == "Projected for the period: €10.00")
+            #expect(pace.projection.value == "€10.00")
         }
     }
 }

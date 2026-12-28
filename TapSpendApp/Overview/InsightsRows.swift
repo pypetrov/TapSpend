@@ -33,16 +33,12 @@ struct InsightsRow: Identifiable, Equatable {
 /// The Insights tab's extra lines for one currency: the average per day, the change from the preceding
 /// period and the top merchants (requirements 27.14 to 27.16). Already written as text.
 struct InsightsExtrasText: Equatable {
-    /// The average spending per started day, such as "€4.20".
-    let averageText: String
-    /// "Average per day, €4.20" for VoiceOver.
-    let averageAccessibilityLabel: String
-    /// The preceding period's total, such as "€80.00".
-    let previousText: String
-    /// One sentence: "€12.00 more than the previous period", "€5.00 less than ..." or "Same as ...".
-    let changeText: String
-    /// The whole change line for VoiceOver.
-    let changeAccessibilityLabel: String
+    /// "Average per day" and the average spending per started day, such as "€4.20".
+    let average: FigureText
+    /// "Previous period" and the preceding period's total.
+    let previous: FigureText
+    /// "€12.00 more than the previous period", "€5.00 less than ..." or "Same as ...", as a Change_Badge.
+    let change: ChangeText
     /// Up to five merchants by total, in order.
     let merchantRows: [InsightsRow]
 }
@@ -50,16 +46,16 @@ struct InsightsExtrasText: Equatable {
 /// Everything the Overview shows for one currency. Sections of different currencies are never combined.
 /// One currency's Spending_Pace_Section (requirement 32), already written as text and plot values.
 struct InsightsPaceText: Equatable {
-    /// "Spent so far: €100.00".
-    let spentText: String
-    /// "Projected for the period: €310.00".
-    let projectionText: String
-    /// "Previous period: €250.00".
-    let previousText: String
-    /// "Projected €60.00 more than the previous period" (32.4).
-    let projectionChangeText: String
-    /// "€5.00 more than at this point of the previous period" (32.12).
-    let samePointText: String
+    /// "Spent so far" and its amount.
+    let spent: FigureText
+    /// "Projected total" and the projection.
+    let projection: FigureText
+    /// "Previous period" and its total.
+    let previous: FigureText
+    /// "Projected €60.00 more than the previous period" (32.4), as a Change_Badge.
+    let projectionChange: ChangeText
+    /// "€5.00 more than at this point of the previous period" (32.12), as a Change_Badge.
+    let samePoint: ChangeText
     /// The figures above for VoiceOver, as one element.
     let accessibilityLabel: String
     let chart: PaceChart
@@ -89,9 +85,12 @@ struct PaceChart: Equatable {
     /// Day labels or month labels, which decides how wide a label is.
     let labelsMonths: Bool
     /// For each day of the period, in order: its name and what both periods had spent by then (32.11).
-    let readouts: [String]
+    /// Each day's readout, with its amounts in bold.
+    let readouts: [AttributedString]
     /// Each day's name for VoiceOver, in order.
     let dayLabels: [String]
+    /// A day's readout as plain words, for VoiceOver.
+    func spokenReadout(day: Int) -> String { String(readouts[day - 1].characters) }
 }
 
 struct InsightsSection: Identifiable, Equatable {

@@ -6,7 +6,7 @@ final class HomeUITests: TapSpendUITestCase {
     @MainActor
     func testHomeComparesThisMonthWithLastMonthAndListsTopCategoriesAndRecentPayments() {
         let app = launchInsights()
-        waitForLabel("home.summary.EUR", containing: ["This month", "80.00", "€80.00 more than last month", "Last month: €0.00"], in: app)
+        waitForLabel("home.summary.EUR", containing: ["This month", "80.00", "€80.00 more than last month", "Last month, €0.00"], in: app)
         waitForLabel("home.summary.USD", containing: ["25.00", "$25.00 more than last month"], in: app)
         waitForLabel("home.category.EUR.groceries", containing: ["Groceries", "42.50"], in: app)
         XCTAssertTrue(element("home.category.EUR.food", in: app).exists, "The second category is missing")

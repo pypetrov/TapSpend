@@ -50,7 +50,7 @@ struct BucketChartView<Accessory: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(verbatim: chart.titleText)
-                    .font(.headline)
+                    .textRole(.sectionTitle)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
                 accessory()
@@ -63,8 +63,7 @@ struct BucketChartView<Accessory: View>: View {
             .accessibilityIdentifier((identifier ?? defaultIdentifier) + ".plot")
             if showsPeak, let peak = chart.peakText {
                 Text(verbatim: peak)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .textRole(.chartLabel)
                     .accessibilityHidden(true)
             }
         }

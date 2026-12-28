@@ -978,7 +978,7 @@ Apple's guidance is to build hierarchy from the built-in text styles, adjusting 
 
 Rules:
 - **Emphasis by size or weight first.** Two roles shown together differ in size or weight; color is a third cue, never the only one (37.2).
-- **One hero per card.** A Home or Insights card has one Hero_Amount; its other numbers are Key_Figures under Figure_Labels, laid out as a two-column grid that becomes one column at accessibility sizes (37.5, 37.14). A card section or row uses at most four roles (37.16).
+- **One hero per card.** A Home or Insights card has one Hero_Amount; its other numbers are Key_Figures under Figure_Labels, laid out as a two-column grid that becomes one column at accessibility sizes (37.5, 37.14). A card section uses at most five roles and a row at most four (37.16).
 - **Tones.** More spending: `.orange` with an up arrow. Less spending: `.green` with a down arrow. Same: `.secondary` with an equals sign. The words ("€12.00 more than last month") stay in the badge's accessibility label, so the meaning never depends on the color (37.6, 37.15).
 - **Emphasized instructions.** The Automation_Guide's strings mark control and field names with Markdown `**…**`; `Text` renders them in semibold, and VoiceOver reads them as plain words (37.12).
 - **Large text.** Roles keep their order of prominence at every size. Labels wrap; only Hero_Amounts and Key_Figures stay on one line with `minimumScaleFactor(0.5)` (37.14). Bold Text comes for free because every role is a text style.

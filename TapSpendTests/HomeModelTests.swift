@@ -45,10 +45,10 @@ struct HomeModelTests {
             let summaries = Dictionary(uniqueKeysWithValues: model.summaries.map { ($0.currency.rawValue, $0) })
             #expect(model.summaries.map(\.currency.rawValue) == ["EUR", "USD"])
             #expect(summaries["EUR"]?.thisMonthText == "€50.00")
-            #expect(summaries["EUR"]?.lastMonthText == "€35.00")
-            #expect(summaries["EUR"]?.changeText == "€15.00 more than last month")
+            #expect(summaries["EUR"]?.lastMonth == FigureText(label: "Last month", value: "€35.00"))
+            #expect(summaries["EUR"]?.change == ChangeText(direction: .more, text: "€15.00 more than last month"))
             #expect(summaries["USD"]?.thisMonthText == "$9.00")
-            #expect(summaries["USD"]?.changeText == "$9.00 more than last month")
+            #expect(summaries["USD"]?.change.text == "$9.00 more than last month")
         }
     }
 
@@ -59,12 +59,12 @@ struct HomeModelTests {
             try await pay(f, "$7.00", on: Self.date(2, 5))
             await model.reload()
             let byCurrency = Dictionary(uniqueKeysWithValues: model.summaries.map { ($0.currency.rawValue, $0) })
-            #expect(byCurrency["EUR"]?.changeText == "€15.00 less than last month")
+            #expect(byCurrency["EUR"]?.change == ChangeText(direction: .less, text: "€15.00 less than last month"))
             #expect(byCurrency["USD"]?.thisMonthText == "$0.00")
-            #expect(byCurrency["USD"]?.changeText == "$7.00 less than last month")
+            #expect(byCurrency["USD"]?.change.text == "$7.00 less than last month")
             try await pay(f, "15.00", on: Self.date(3, 4))
             await model.reload()
-            #expect(model.summaries.first { $0.currency == .eur }?.changeText == "Same as last month")
+            #expect(model.summaries.first { $0.currency == .eur }?.change == ChangeText(direction: .same, text: "Same as last month"))
         }
     }
 

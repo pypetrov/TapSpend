@@ -15,7 +15,7 @@ final class InsightsTabUITests: TapSpendUITestCase {
         XCTAssertTrue(average.label.contains("Average per day"), "The average reads \(average.label)")
         // This month is a Current_Period: the pace section compares with the previous period instead of the change
         // line (requirements 27.16, 32.2 to 32.4 and 32.13).
-        waitForLabel("insights.pace.EUR", containing: ["Spent so far: €80.00", "Previous period: €0.00",
+        waitForLabel("insights.pace.EUR", containing: ["Spent so far, €80.00", "Previous period, €0.00",
                                                         "more than at this point of the previous period"], in: app)
         XCTAssertFalse(element("insights.change.EUR", in: app).exists, "The change line shows next to the pace section")
         let scroll = app.scrollViews.firstMatch
