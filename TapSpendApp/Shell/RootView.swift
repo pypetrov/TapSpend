@@ -16,9 +16,17 @@ struct RootView: View {
                     Task { await session.retry() }
                 }
             case .ready:
+                #if DEBUG
+                if UITestLaunch.showsTypeSpecimen {
+                    TypeSpecimenView()
+                } else if let dependencies = session.bootstrapper.dependencies {
+                    AppEntryView(session: session, dependencies: dependencies)
+                }
+                #else
                 if let dependencies = session.bootstrapper.dependencies {
                     AppEntryView(session: session, dependencies: dependencies)
                 }
+                #endif
             }
         }
         .preferredColorScheme(UITestLaunch.colorScheme)

@@ -30,6 +30,17 @@ enum UITestLaunch {
     /// Pass `-tapspend.uiTest.undoSeconds <n>` to keep Undo on offer for n seconds. On a slow CI runner one UI
     /// test step can take longer than the real 5-second window, and the Undo button vanished before it was tapped.
     static let undoSecondsKey = "tapspend.uiTest.undoSeconds"
+    /// Pass `-tapspend.uiTest.typeSpecimen YES` to show every Text_Role on one screen instead of the app, for the
+    /// screenshot review of requirement 37.
+    static let typeSpecimenKey = "tapspend.uiTest.typeSpecimen"
+    /// Whether to show the type specimen. Always false outside Debug builds.
+    static var showsTypeSpecimen: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: typeSpecimenKey)
+        #else
+        false
+        #endif
+    }
     // `-tapspend.uiTest.pickerFixture <scenario>` stores a pending payment after launch and opens its
     // category picker; the scenarios are in `PickerFixture`, which reads the argument.
 

@@ -1,0 +1,104 @@
+import ExpenseCore
+import SwiftUI
+
+/// A formatted amount in an amount role. Large amounts stay on one line and shrink to half their size at most;
+/// a changed value rolls its digits unless Reduce Motion is on (37.3, 37.14, 37.18).
+struct AmountText: View {
+    let text: String
+    var role: TextRole = .rowAmount
+    var level: TextLevel? = nil
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Text(verbatim: text)
+            .textRole(role, level: level)
+            .lineLimit(role == .rowAmount ? nil : 1)
+            .minimumScaleFactor(role == .rowAmount ? 1 : 0.5)
+            .contentTransition(reduceMotion ? .identity : .numericText())
+            .animation(reduceMotion ? nil : .default, value: text)
+    }
+}
+
+/// A Figure_Label above its Key_Figure, read by VoiceOver as one element, label first (37.4).
+struct FigureView: View {
+    let figure: FigureText
+    var valueRole: TextRole = .keyFigure
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: figure.label)
+                .textRole(.figureLabel)
+            AmountText(text: figure.value, role: valueRole)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(figure.accessibilityLabel)
+    }
+}
+
+/// A comparison as a badge: an arrow, the words and a tone on a light capsule of the same tone (37.6, 37.15).
+struct ChangeBadge: View {
+    let change: ChangeText
+
+    var body: some View {
+        Label {
+            Text(verbatim: change.text)
+        } icon: {
+            Image(systemName: change.direction.symbolName)
+        }
+        .textRole(.changeBadge, level: change.direction.level)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(change.direction.level.style.opacity(0.15), in: Capsule())
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(change.text)
+    }
+}
+
+extension ChangeDirection {
+    /// The arrow that states the direction without color.
+    var symbolName: String {
+        switch self {
+        case .more: "arrow.up.right"
+        case .less: "arrow.down.right"
+        case .same: "equal"
+        }
+    }
+
+    /// Orange for more spending and green for less, as the owner chose (2026-12-29).
+    var level: TextLevel {
+        switch self {
+        case .more: .warning
+        case .less: .positive
+        case .same: .secondary
+        }
+    }
+}
+
+/// A step number in a tinted circle, for the Automation_Guide and onboarding (37.12).
+struct StepBadge: View {
+    let number: Int
+    @ScaledMetric(relativeTo: .subheadline) private var diameter: CGFloat = 28
+
+    var body: some View {
+        Text(verbatim: number.formatted())
+            .textRole(.stepNumber)
+            .frame(minWidth: diameter, minHeight: diameter)
+            .background(.tint, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+/// A card's title on Home and Insights, larger and bolder than its rows (37.7).
+struct SectionTitle: View {
+    let key: LocalizedStringKey
+
+    init(_ key: LocalizedStringKey) { self.key = key }
+
+    var body: some View {
+        Text(key)
+            .textRole(.sectionTitle)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
