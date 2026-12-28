@@ -33,7 +33,7 @@ struct ActivityChartRow: View {
             } label: {
                 Label(chart.currency.rawValue, systemImage: "chevron.up.chevron.down")
                     .labelStyle(.titleAndIcon)
-                    .font(.subheadline)
+                    .font(TextRole.controlLabel.font)
                     .frame(minHeight: 44)
             }
             .accessibilityLabel(Text("activity.chart.currency"))
@@ -41,8 +41,7 @@ struct ActivityChartRow: View {
             .accessibilityIdentifier("activity.chart.currency")
         } else {
             Text(verbatim: chart.currency.rawValue)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .textRole(.eyebrow)
                 .frame(minHeight: 44)
         }
     }
@@ -51,7 +50,7 @@ struct ActivityChartRow: View {
         HStack(alignment: .top, spacing: 8) {
             if let chip = model.selectionChip {
                 Text(verbatim: chip.text)
-                    .font(.subheadline)
+                    .textRole(.controlLabel)
                     .lineLimit(2, reservesSpace: true)
                     .accessibilityIdentifier("activity.chart.chip")
                 Spacer(minLength: 0)
@@ -64,8 +63,7 @@ struct ActivityChartRow: View {
                 .accessibilityIdentifier("activity.chart.clear")
             } else {
                 Text("activity.chart.hint")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .textRole(.hint)
                     .lineLimit(2, reservesSpace: true)
                 Spacer(minLength: 0)
                 // Keeps the line as tall as with the clear button.

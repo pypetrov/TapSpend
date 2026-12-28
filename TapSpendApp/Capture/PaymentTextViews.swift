@@ -1,30 +1,26 @@
 import ExpenseCore
 import SwiftUI
-/// A payment's amount as the lists show it: the formatted amount, or "Amount needs review" in secondary color.
+/// A payment's amount as the lists show it: the formatted amount in an amount role, or "Amount needs review" as a
+/// Status with a warning symbol, so a missing amount never looks like a captured one (37.3, 37.9).
 struct PaymentAmountText: View {
     let presentation: CapturePresentation
+    var role: TextRole = .rowAmount
     var body: some View {
         let text = CaptureText(presentation)
         switch presentation.amount {
-        case .formatted:
-            Text(verbatim: text.amount)
-                .font(.title3.weight(.semibold))
-                .monospacedDigit()
-        case .needsReview:
-            Text(verbatim: text.amount)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(.secondary)
+        case .formatted: AmountText(text: text.amount, role: role)
+        case .needsReview: StatusLabel(text: text.amount)
         }
     }
 }
-/// A payment's merchant as the lists show it: the name, or "Unknown merchant" in secondary color.
+/// A payment's merchant as the lists show it: the name as the Row_Title, or "Unknown merchant" at the secondary level.
 struct PaymentMerchantText: View {
     let presentation: CapturePresentation
     var body: some View {
         let text = CaptureText(presentation)
         switch presentation.merchant {
-        case .named: Text(verbatim: text.merchant)
-        case .unknown: Text(verbatim: text.merchant).foregroundStyle(.secondary)
+        case .named: Text(verbatim: text.merchant).textRole(.rowTitle)
+        case .unknown: Text(verbatim: text.merchant).textRole(.rowTitle, level: .secondary)
         }
     }
 }

@@ -8,7 +8,7 @@ struct PickerBanner<Content: View>: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: systemImage)
-                .font(.title3)
+                .font(TextRole.sectionTitle.font)
                 .foregroundStyle(tint)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) { content }
@@ -26,8 +26,8 @@ struct PickerBanner<Content: View>: View {
 struct DuplicateWarningBanner: View {
     var body: some View {
         PickerBanner(systemImage: "exclamationmark.triangle.fill", tint: .orange) {
-            Text("picker.duplicate.title").font(.subheadline.weight(.semibold))
-            Text("picker.duplicate.detail").font(.footnote).foregroundStyle(.secondary)
+            Text("picker.duplicate.title").textRole(.controlLabel)
+            Text("picker.duplicate.detail").textRole(.hint)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("picker.duplicateWarning")

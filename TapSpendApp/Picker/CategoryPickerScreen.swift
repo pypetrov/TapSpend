@@ -95,7 +95,7 @@ struct CategoryPickerScreen: View {
     }
     private func noticeBanner(_ notice: PickerNotice) -> some View {
         PickerBanner(systemImage: "exclamationmark.circle.fill", tint: .red) {
-            Text(notice.message).font(.subheadline.weight(.medium))
+            Text(notice.message).textRole(.controlLabel)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("picker.notice")

@@ -16,8 +16,7 @@ struct AmountEntryView: View {
             prompt
             if let walletText {
                 Text("picker.amount.walletSent \(walletText)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .textRole(.figureLabel)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("picker.amountEntry.walletText")
             }
@@ -28,8 +27,7 @@ struct AmountEntryView: View {
             }
             if let issue {
                 Text(issue.message)
-                    .font(.footnote)
-                    .foregroundStyle(.red)
+                    .textRole(.hint, level: .error)
                     .accessibilityIdentifier("picker.amountEntry.error")
             }
         }
@@ -45,8 +43,7 @@ struct AmountEntryView: View {
     private var prompt: some View {
         Label {
             Text(isRequired ? LocalizedStringKey("picker.notice.amountRequired") : LocalizedStringKey("picker.amount.prompt"))
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(isRequired ? Color.red : Color.primary)
+                .textRole(.controlLabel, level: isRequired ? .error : .primary)
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: isRequired ? "exclamationmark.circle.fill" : "banknote")

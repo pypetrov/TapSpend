@@ -13,11 +13,11 @@ struct PendingBannerView: View {
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
                 Text(verbatim: PendingText.banner(count: count))
-                    .font(.headline)
+                    .textRole(.rowTitle)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
+                    .font(TextRole.rowMeta.font.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
             }

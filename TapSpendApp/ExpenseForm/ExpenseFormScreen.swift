@@ -87,7 +87,7 @@ struct ExpenseFormScreen: View {
             if let message = model.saveMessage {
                 Section {
                     Text(message)
-                        .foregroundStyle(.red)
+                        .textRole(.body, level: .error)
                         .accessibilityIdentifier("expense.form.message")
                 }
             }

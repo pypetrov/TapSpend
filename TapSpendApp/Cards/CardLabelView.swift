@@ -12,18 +12,18 @@ struct CardLabelView: View {
         switch (card, colorToken) {
         case (.named(let name), let token?):
             Label {
-                Text(verbatim: name)
+                Text(verbatim: name).textRole(.rowDetail, level: .primary)
             } icon: {
                 Image(systemName: CardStyle.symbolName).foregroundStyle(CategoryStyle.color(for: token))
             }
-            .font(.subheadline)
+            .font(TextRole.rowDetail.font)
         case (.named(let name), nil):
+            // A captured card name is primary, so "No card" at the secondary level reads as missing (37.9).
             Label(name, systemImage: CardStyle.symbolName)
-                .font(.subheadline)
+                .textRole(.rowDetail, level: .primary)
         case (.none, _):
             Label(placeholder, systemImage: CardStyle.symbolName)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .textRole(.rowDetail)
         }
     }
 }

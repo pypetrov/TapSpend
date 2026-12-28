@@ -9,7 +9,8 @@ enum TextLevel: Sendable, Equatable {
     case positive
     /// White, on a tinted background such as a step number.
     case onTint
-
+    /// Red: a validation message that blocks saving.
+    case error
     var style: AnyShapeStyle {
         switch self {
         case .primary: AnyShapeStyle(.primary)
@@ -18,6 +19,7 @@ enum TextLevel: Sendable, Equatable {
         case .warning: AnyShapeStyle(.orange)
         case .positive: AnyShapeStyle(.green)
         case .onTint: AnyShapeStyle(.white)
+        case .error: AnyShapeStyle(.red)
         }
     }
 }
@@ -27,15 +29,14 @@ enum TextLevel: Sendable, Equatable {
 /// weight, not only in color.
 enum TextRole: CaseIterable, Sendable {
     case sectionTitle, eyebrow, heroAmount, keyFigure, figureLabel, rowTitle, rowDetail, rowAmount, rowMeta
-    case body, hint, status, changeBadge, link, chartLabel, stepNumber
-
+    case body, hint, status, changeBadge, link, chartLabel, stepNumber, controlLabel
     var textStyle: Font.TextStyle {
         switch self {
         case .heroAmount: .largeTitle
         case .sectionTitle, .keyFigure: .title3
         case .rowTitle: .headline
         case .rowAmount, .body, .link: .body
-        case .figureLabel, .rowDetail, .status, .changeBadge, .stepNumber: .subheadline
+        case .figureLabel, .rowDetail, .status, .changeBadge, .stepNumber, .controlLabel: .subheadline
         case .rowMeta, .hint: .footnote
         case .eyebrow, .chartLabel: .caption
         }
@@ -44,7 +45,7 @@ enum TextRole: CaseIterable, Sendable {
     var weight: Font.Weight {
         switch self {
         case .sectionTitle, .heroAmount, .stepNumber: .bold
-        case .eyebrow, .keyFigure, .rowTitle, .rowAmount, .status, .changeBadge, .link: .semibold
+        case .eyebrow, .keyFigure, .rowTitle, .rowAmount, .status, .changeBadge, .link, .controlLabel: .semibold
         case .figureLabel, .rowDetail, .rowMeta, .body, .hint, .chartLabel: .regular
         }
     }
@@ -67,7 +68,7 @@ enum TextRole: CaseIterable, Sendable {
 
     var level: TextLevel {
         switch self {
-        case .sectionTitle, .heroAmount, .keyFigure, .rowTitle, .rowAmount, .body: .primary
+        case .sectionTitle, .heroAmount, .keyFigure, .rowTitle, .rowAmount, .body, .controlLabel: .primary
         case .eyebrow, .figureLabel, .rowDetail, .rowMeta, .hint, .chartLabel, .changeBadge: .secondary
         case .status: .warning
         case .link: .tint
@@ -80,6 +81,13 @@ enum TextRole: CaseIterable, Sendable {
 
     var font: Font {
         let font = Font.system(textStyle, design: design, weight: weight)
+        return monospacedDigits ? font.monospacedDigit() : font
+    }
+
+    /// The role at a size the caller scales relative to the role's text style with `@ScaledMetric`, such as the
+    /// picker's amount (37.17).
+    func font(scaledSize size: CGFloat) -> Font {
+        let font = Font.system(size: size, weight: weight, design: design)
         return monospacedDigits ? font.monospacedDigit() : font
     }
 }

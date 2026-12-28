@@ -6,9 +6,7 @@ struct InsightsHistoryView: View {
     let onSelect: @MainActor (AppRoute) -> Void
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 16) {
-            Text("insights.history.title")
-                .font(.title2.bold())
-                .accessibilityAddTraits(.isHeader)
+            SectionTitle("insights.history.title")
             ForEach(days) { day in
                 HistoryDayView(day: day, onSelect: onSelect)
             }
@@ -22,7 +20,7 @@ private struct HistoryDayView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: day.title)
-                .font(.headline)
+                .textRole(.controlLabel, level: .secondary)
                 .padding(.bottom, 4)
                 .accessibilityAddTraits(.isHeader)
             ForEach(day.rows) { row in
@@ -40,38 +38,33 @@ private struct HistoryDayView: View {
         .accessibilityIdentifier(day.identifier)
     }
 }
-/// One expense: amount and time, merchant, category and card. A single accessibility element.
+/// One expense: the category icon, then the merchant as the Row_Title with its category and card as details, and
+/// the amount with its time at the trailing edge (37.8). Stacked at accessibility text sizes. One accessibility element.
 struct HistoryRowView: View {
     let row: HistoryRow
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            headline
-            PaymentMerchantText(presentation: row.presentation)
-            HStack(spacing: 8) {
-                CategoryIconView(symbolName: row.categorySymbolName, colorToken: row.categoryColorToken, baseSize: 22)
-                Text(verbatim: row.categoryTitle)
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        layout {
+            CategoryIconView(symbolName: row.categorySymbolName, colorToken: row.categoryColorToken)
+            VStack(alignment: .leading, spacing: 3) {
+                PaymentMerchantText(presentation: row.presentation)
+                Text(verbatim: row.categoryTitle).textRole(.rowDetail)
+                CardLabelView(card: row.presentation.card, placeholder: row.text.card, colorToken: row.cardColorToken)
             }
-            .font(.subheadline)
-            CardLabelView(card: row.presentation.card, placeholder: row.text.card, colorToken: row.cardColorToken)
+            if !stacked { Spacer(minLength: 8) }
+            VStack(alignment: stacked ? .leading : .trailing, spacing: 3) {
+                PaymentAmountText(presentation: row.presentation)
+                Text(verbatim: row.timeText).textRole(.rowMeta)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.accessibilityLabel)
-    }
-    /// Amount and time side by side, or stacked at accessibility text sizes, where the amount needs the full width.
-    private var headline: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        return layout {
-            PaymentAmountText(presentation: row.presentation)
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-            Text(verbatim: row.timeText)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
     }
 }

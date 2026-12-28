@@ -115,3 +115,20 @@ struct FigureGroup<Content: View>: View {
         layout { content }
     }
 }
+
+/// A value that needs attention, such as "Amount needs review" or "Possible duplicate": an SF Symbol and words in
+/// the Status role, so it never looks like a captured value (37.9, 37.15).
+struct StatusLabel: View {
+    let text: String
+    var role: TextRole = .status
+    var symbolName = "exclamationmark.triangle.fill"
+
+    var body: some View {
+        Label {
+            Text(verbatim: text)
+        } icon: {
+            Image(systemName: symbolName)
+        }
+        .textRole(role, level: .warning)
+    }
+}

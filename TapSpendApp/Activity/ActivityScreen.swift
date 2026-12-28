@@ -126,7 +126,7 @@ struct ActivityScreen: View {
                 // Only with a selection: the chart and its chip must stay, so the selection can be cleared.
                 Section {
                     Text(model.isSearching ? LocalizedStringKey("activity.chart.selection.noMatches") : LocalizedStringKey("activity.chart.selection.empty"))
-                        .foregroundStyle(.secondary)
+                        .textRole(.body, level: .secondary)
                         .accessibilityIdentifier("activity.chart.selection.empty")
                 }
             }

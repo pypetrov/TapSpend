@@ -13,7 +13,7 @@ struct MoreCategoriesSection: View {
         VStack(spacing: 0) {
             Button(action: toggle) {
                 HStack {
-                    Text("picker.more").font(.headline)
+                    Text("picker.more").textRole(.rowTitle)
                     Spacer()
                     Image(systemName: "chevron.down")
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))

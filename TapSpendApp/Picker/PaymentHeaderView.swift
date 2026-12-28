@@ -24,15 +24,13 @@ struct PaymentHeaderView: View {
         switch content.amount {
         case .formatted(let text):
             Text(verbatim: text)
-                .font(.system(size: amountSize, weight: .bold, design: .rounded))
-                .monospacedDigit()
+                .font(TextRole.heroAmount.font(scaledSize: amountSize))
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
                 .accessibilityIdentifier("picker.amount")
         case .needsReview:
-            Text("capture.amount.needsReview")
-                .font(.system(.title, design: .rounded, weight: .bold))
-                .foregroundStyle(.secondary)
+            // A Status, at the size of a Key_Figure: the missing amount is named, with a warning symbol (37.9).
+            StatusLabel(text: String(localized: "capture.amount.needsReview"), role: .keyFigure)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("picker.amount")
         }
@@ -42,13 +40,12 @@ struct PaymentHeaderView: View {
         switch content.merchant {
         case .named(let name):
             Text(verbatim: name)
-                .font(.title3.weight(.medium))
+                .textRole(.sectionTitle)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("picker.merchant")
         case .unknown:
             Text("capture.merchant.unknown")
-                .font(.title3.weight(.medium))
-                .foregroundStyle(.secondary)
+                .textRole(.sectionTitle, level: .secondary)
                 .accessibilityIdentifier("picker.merchant")
         }
     }
@@ -70,7 +67,7 @@ struct CardCapsuleView: View {
         let color = CategoryStyle.color(for: card.colorToken)
         Label {
             Text(verbatim: card.displayName)
-                .font(.subheadline.weight(.semibold))
+                .textRole(.controlLabel)
                 .multilineTextAlignment(.leading)
         } icon: {
             Image(systemName: CardStyle.symbolName)
@@ -102,7 +99,7 @@ struct ChooseCardMenu: View {
         } label: {
             Label("picker.card.choose", systemImage: "creditcard")
                 .labelStyle(.titleAndIcon)
-                .font(.subheadline.weight(.semibold))
+                .font(TextRole.controlLabel.font)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
                 .background(.regularMaterial, in: .capsule)

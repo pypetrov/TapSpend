@@ -22,7 +22,7 @@ struct ExpenseAmountSection: View {
         } footer: {
             if let message = model.amountMessage {
                 Text(message)
-                    .foregroundStyle(.red)
+                    .textRole(.hint, level: .error)
                     .accessibilityIdentifier("expense.form.amountMessage")
             } else if let preview = model.amountPreview {
                 Text(verbatim: preview)
@@ -46,7 +46,7 @@ struct ExpenseCategorySection: View {
                 if let message = model.categoryMessage {
                     Text(message)
                         .textCase(nil)
-                        .foregroundStyle(.red)
+                        .textRole(.hint, level: .error)
                         .accessibilityIdentifier("expense.form.categoryMessage")
                 }
             }
@@ -63,8 +63,7 @@ struct ExpenseCategorySection: View {
                     .foregroundStyle(.primary)
                 if category.isArchived {
                     Text("expense.form.category.archived")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .textRole(.rowMeta)
                 }
                 Spacer(minLength: 8)
                 if isChosen {

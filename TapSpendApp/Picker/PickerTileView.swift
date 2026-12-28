@@ -40,8 +40,7 @@ struct PickerTileView: View {
         return layout {
             CategoryIconView(symbolName: category.symbolName, colorToken: category.colorToken, baseSize: 44)
             Text(verbatim: category.name)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.primary)
+                .textRole(.controlLabel)
                 .multilineTextAlignment(stacksIconAboveName ? .center : .leading)
                 // One line that shrinks, never a name broken mid-word ("Gro-ceries") in a narrow tile.
                 .lineLimit(stacksIconAboveName ? 1 : nil)
@@ -64,8 +63,7 @@ struct PickerTileView: View {
     private var suggestedBadge: some View {
         if tile.isSuggested {
             Text("picker.suggested")
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.white)
+                .textRole(.eyebrow, level: .onTint)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .background(Color.accentColor, in: .capsule)
@@ -76,7 +74,7 @@ struct PickerTileView: View {
     private var chosenMark: some View {
         if isChosen {
             Image(systemName: "checkmark.circle.fill")
-                .font(.title3)
+                .font(TextRole.sectionTitle.font)
                 .symbolRenderingMode(.palette)
                 .foregroundStyle(.white, CategoryStyle.color(for: category.colorToken))
                 .padding(8)

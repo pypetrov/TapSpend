@@ -14,7 +14,7 @@ struct PickerFixtureDiagnostics: View {
     }
     private func banner(_ text: String, identifier: String, color: Color) -> some View {
         Text(verbatim: text)
-            .font(.caption)
+            .textRole(.hint, level: .primary)
             .padding(8)
             .background(color.opacity(0.85), in: .rect(cornerRadius: 8))
             .padding()
@@ -44,7 +44,7 @@ extension View {
         overlay(alignment: .top) {
             if let status = report.status {
                 Text(verbatim: "Picker: \(status)")
-                    .font(.caption2)
+                    .textRole(.hint, level: .primary)
                     .padding(6)
                     .background(.orange.opacity(0.85), in: .rect(cornerRadius: 6))
                     .accessibilityIdentifier("picker.choice")
