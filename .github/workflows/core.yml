@@ -12,6 +12,8 @@ on:
       - "Tests/**"
       - "Tools/**"
       - "scripts/**"
+      # The text-role guard reads the app's views (requirement 37.1).
+      - "TapSpendApp/**"
       - ".github/workflows/core.yml"
   workflow_dispatch:
 
@@ -43,6 +45,10 @@ jobs:
         run: scripts/tests/repo-safety.test.sh
       - name: iPhone installer tests
         run: scripts/tests/install-on-iphone.test.sh
+      - name: Text-role guard
+        run: scripts/ci/check-text-roles.sh
+      - name: Text-role guard tests
+        run: scripts/tests/check-text-roles.test.sh
 
       - name: Toolchain
         run: swift --version

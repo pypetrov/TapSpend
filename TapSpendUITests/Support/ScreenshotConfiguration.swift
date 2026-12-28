@@ -16,6 +16,10 @@ struct ScreenshotConfiguration {
     static let darkAccessibilityXL = ScreenshotConfiguration(
         name: "dark-axl", appearance: .dark, contentSizeCategory: "UICTContentSizeCategoryAccessibilityXL"
     )
+    /// Light mode at the largest accessibility text size (AX5), for the text hierarchy check (requirement 37.14).
+    static let lightAccessibilityAX5 = ScreenshotConfiguration(
+        name: "light-ax5", appearance: .light, contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL"
+    )
 
     /// Launch arguments that set the appearance and text size for the app under test. The
     /// appearance is also forced in the app, because the simulator-wide setting did not reach the

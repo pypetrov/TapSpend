@@ -50,6 +50,18 @@ extension TapSpendUITestCase {
         captureEmptyCaptureWarning(in: configuration)
         captureExpenseForm(in: configuration)
         capturePickers(in: configuration)
+        captureTypeSpecimen(in: configuration)
+    }
+    /// Every Text_Role on the Debug type specimen, from the top and scrolled down (requirement 37).
+    @MainActor
+    func captureTypeSpecimen(in configuration: ScreenshotConfiguration) {
+        let app = launchApp(completedOnboardingSteps: 5,
+                            extraArguments: ["-tapspend.uiTest.typeSpecimen", "YES"] + configuration.launchArguments)
+        XCTAssertTrue(element("typeSpecimen", in: app).waitForExistence(timeout: 10), "The type specimen is not shown")
+        captureScreen("type-specimen", in: configuration)
+        app.swipeUp()
+        captureScreen("type-specimen-2", in: configuration)
+        app.terminate()
     }
     /// Home scrolled until the reinstall reminder is whole on screen.
     @MainActor

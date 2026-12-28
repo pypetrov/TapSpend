@@ -20,7 +20,7 @@ set -euo pipefail
 
 shard_table() {
   cat <<'TABLE'
-screenshots-light  ScreenshotTourLightUITests
+screenshots-light  ScreenshotTourLightUITests TextHierarchyUITests
 screenshots-dark   ScreenshotTourDarkUITests
 settings     CardSettingsUITests DataManagementUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests OverviewFilterUITests SigningExpiryUITests
 onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests ExpenseEditUITests EmptyCaptureWarningUITests

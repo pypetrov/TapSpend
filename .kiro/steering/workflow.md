@@ -34,6 +34,7 @@ swift test                                  # ExpenseCore + DevEnvironmentCore: 
 swiftc -parse <changed .swift files>        # syntax only, for app and test files
 for t in scripts/tests/*.test.sh; do bash "$t" || echo "FAILED: $t"; done
 scripts/ci/ui-test-shards.sh check          # every UI test class must be in exactly one shard
+scripts/ci/check-text-roles.sh              # every text uses a Text_Role (requirement 37)
 scripts/repo-safety-check.sh
 ```
 

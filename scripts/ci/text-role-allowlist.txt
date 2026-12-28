@@ -1,0 +1,5 @@
+# SF Symbol pictures whose size is not text (requirement 37.17). Format: path under TapSpendApp/:text on the line.
+# The category icon's symbol is half its circle, which itself scales with Dynamic Type.
+Categories/CategoryIconView.swift:.font(.system(size: size * 0.5, weight: .semibold))
+# The large picture at the top of an onboarding step.
+Onboarding/OnboardingStepScaffold.swift:.font(.system(size: 56))
