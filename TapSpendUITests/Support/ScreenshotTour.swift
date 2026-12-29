@@ -43,6 +43,11 @@ extension TapSpendUITestCase {
         open("settings.automationGuide", "automation.guide", screen: "automation-guide", in: app, configuration) {
             self.captureGuidePagesAndAdvancedNote(named: "automation-guide", in: app, configuration)
         }
+        // Data management with the Backup section first, then scrolled to the deletion and reset rows.
+        open("settings.data", "data.screen", screen: "data-management", in: app, configuration) {
+            app.swipeUp()
+            self.captureScreen("data-management-2", in: configuration)
+        }
         captureSigningRow(in: app, configuration)
         app.terminate()
         captureInsights(in: configuration)
