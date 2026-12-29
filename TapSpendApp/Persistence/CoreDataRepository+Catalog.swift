@@ -136,7 +136,7 @@ extension CoreDataRepository {
 
     // MARK: - Loading
 
-    private static func loadCategories(_ context: NSManagedObjectContext) throws -> [CategorySnapshot] {
+    static func loadCategories(_ context: NSManagedObjectContext) throws -> [CategorySnapshot] {
         try StoreFetch.all(Entity.category, in: context, sortedBy: [
             NSSortDescriptor(key: "createdAt", ascending: true), NSSortDescriptor(key: "name", ascending: true),
         ]).compactMap(RecordMapping.category(from:))

@@ -31,4 +31,9 @@ protocol DataManaging: Sendable {
     /// Deletes every payment, card, quick set and custom category, then restores the built-in
     /// categories and the default quick set. Preferences are not touched (25.8 to 25.11).
     func resetAllData(at date: Date) async throws -> DestructiveReceipt
+    /// Every record, read in one context, as a Backup_File's content (36.2).
+    func snapshotAll(at date: Date, appVersion: String) async throws -> BackupDocument
+    /// Replaces every payment, card, alias, quick set and category with the document's, in one transaction, and
+    /// keeps the preferences (36.8). The document must come from `BackupCodec.decodeAndValidate`.
+    func restore(_ document: BackupDocument, at date: Date) async throws -> DestructiveReceipt
 }

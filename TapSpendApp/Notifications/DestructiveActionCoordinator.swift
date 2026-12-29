@@ -36,6 +36,18 @@ struct DestructiveActionCoordinator: Sendable {
         await finish(try await data.resetAllData(at: date))
     }
 
+    /// The store's content for a Backup_File (36.2). Reading changes nothing, so no side effect runs.
+    func snapshotAll(at date: Date = Date(), appVersion: String) async throws -> BackupDocument {
+        try await data.snapshotAll(at: date, appVersion: appVersion)
+    }
+
+    /// Replaces the data with a validated Backup_File, then clears every pending-payment notification and brings
+    /// the badge in line, as after Reset all data (36.9). A restore that throws has changed nothing (36.10).
+    @discardableResult
+    func restore(_ document: BackupDocument, at date: Date = Date()) async throws -> DestructiveReceipt {
+        await finish(try await data.restore(document, at: date))
+    }
+
     /// The side effects, in a fixed order: notifications, then the badge from the remaining pending count.
     private func finish(_ receipt: DestructiveReceipt) async -> DestructiveReceipt {
         if receipt.isReset {

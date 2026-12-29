@@ -10,6 +10,8 @@ private struct FailingData: DataManaging {
     func deleteExpenses(in interval: DateInterval) async throws -> DestructiveReceipt { throw TestFailure() }
     func deleteCard(id: UUID, at date: Date) async throws -> DestructiveReceipt { throw TestFailure() }
     func resetAllData(at date: Date) async throws -> DestructiveReceipt { throw TestFailure() }
+    func snapshotAll(at date: Date, appVersion: String) async throws -> BackupDocument { throw TestFailure() }
+    func restore(_ document: BackupDocument, at date: Date) async throws -> DestructiveReceipt { throw TestFailure() }
 }
 
 /// Requirements 25.3, 25.4, 25.12, 25.13 and 25.18 through the Data management view models, on a real store.

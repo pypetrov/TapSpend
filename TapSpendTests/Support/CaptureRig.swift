@@ -91,6 +91,11 @@ final class CaptureRig {
     }
 
     func destroy() { TestStore.destroy(controller) }
+    /// Makes the SQLite store refuse every save, as a full disk would, so a test can show a command changes nothing
+    /// when its save fails. Reads still work.
+    func setStoreReadOnly(_ readOnly: Bool) {
+        for store in controller.container.persistentStoreCoordinator.persistentStores { store.isReadOnly = readOnly }
+    }
     // MARK: Launching
     /// What the screens are built from once the store is open.
     var dependencies: AppDependencies { session.bootstrapper.dependencies! }
