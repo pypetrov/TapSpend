@@ -23,7 +23,7 @@ shard_table() {
 screenshots-light  ScreenshotTourLightUITests TextHierarchyUITests
 screenshots-dark   ScreenshotTourDarkUITests
 settings     CardSettingsUITests DataManagementUITests AutomationGuideUITests CurrencySettingsUITests CategoryPickerUITests OverviewFilterUITests SigningExpiryUITests
-onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests ExpenseEditUITests EmptyCaptureWarningUITests
+onboarding   OnboardingUITests CategorySettingsUITests QuickSetSettingsUITests DiscardUndoUITests ExpenseEditUITests EmptyCaptureWarningUITests BackupUITests
 scroll       ActivityScrollUITests
 tabs         TabNavigationUITests FilterRowAndScrollUITests SettingsTabUITests HomeUITests ActivityUITests InsightsTabUITests ActivityChartUITests
 pending      PendingInboxUITests ExpenseFormUITests PickerRecoveryUITests InsightsUITests InsightsHistoryUITests DrillDownUITests

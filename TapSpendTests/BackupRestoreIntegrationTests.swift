@@ -20,10 +20,11 @@ struct BackupRestoreIntegrationTests {
         let filed = try await rig.log(amount: "12.50", merchant: "Lidl, \"Sofia\"", cardName: "Debit Mastercard")
         _ = try await rig.log(amount: nil, merchant: "Shell", cardName: "Revolut Visa")
         let cards = try await catalog.cards()
-        let ubb = try #require(cards.first { $0.walletName == "Debit Mastercard" })
+        let ubb = try #require(cards.first(where: { $0.walletName == "Debit Mastercard" }))
         try await catalog.applyQuickSet(.add(categoryID: custom.id, to: .card(ubb.id)), at: Date())
         try await rig.repository.assign(categoryID: custom.id, to: filed.expense.id, at: Date())
-        let archived = try #require(try await categories.categories().first { $0.builtInKey == "gifts" })
+        let all = try await categories.categories()
+        let archived = try #require(all.first(where: { $0.builtInKey == "gifts" }))
         try await categories.archiveCategory(id: archived.id, at: Date())
         let stored = try #require(try await rig.repository.expense(id: filed.expense.id))
         _ = try await rig.repository.update(ExpenseDraft(
