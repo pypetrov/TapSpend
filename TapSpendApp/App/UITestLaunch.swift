@@ -33,6 +33,17 @@ enum UITestLaunch {
     /// Pass `-tapspend.uiTest.typeSpecimen YES` to show every Text_Role on one screen instead of the app, for the
     /// screenshot review of requirement 37.
     static let typeSpecimenKey = "tapspend.uiTest.typeSpecimen"
+    /// Pass `-tapspend.uiTest.backupFixture <valid|invalid|newer>` to show a "Restore test file" row in the Backup
+    /// section that reads a built-in file, because the system file picker cannot be driven reliably (task 23.6).
+    static let backupFixtureKey = "tapspend.uiTest.backupFixture"
+    /// The fixture the UI test chose. Always nil outside Debug builds.
+    static var backupFixture: String? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: backupFixtureKey)
+        #else
+        nil
+        #endif
+    }
     /// Whether to show the type specimen. Always false outside Debug builds.
     static var showsTypeSpecimen: Bool {
         #if DEBUG

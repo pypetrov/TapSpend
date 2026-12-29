@@ -14,6 +14,7 @@ struct AppPreferences: @unchecked Sendable {
         static let lastAutomatedCapture = "tapspend.lastAutomatedCapture"
         static let lastCaptureWasEmpty = "tapspend.lastAutomatedCapture.wasEmpty"
         static let categorySeedVersion = "tapspend.categorySeedVersion"
+        static let lastBackupAt = "tapspend.backup.lastSavedAt"
     }
 
     /// EUR until the user picks another currency (requirement 17.1).
@@ -58,6 +59,11 @@ struct AppPreferences: @unchecked Sendable {
         nonmutating set { defaults.set(newValue, forKey: Key.appLockEnabled) }
     }
 
+    /// When the user last saved a Backup_File, or nil if never (requirement 36.16). Kept by Reset and restore.
+    var lastBackupAt: Date? {
+        get { defaults.object(forKey: Key.lastBackupAt) as? Date }
+        nonmutating set { defaults.set(newValue, forKey: Key.lastBackupAt) }
+    }
     /// Time of the most recent automated capture, or nil if none has happened yet.
     var lastAutomatedCapture: Date? {
         get { defaults.object(forKey: Key.lastAutomatedCapture) as? Date }

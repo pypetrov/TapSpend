@@ -95,11 +95,5 @@ struct SettingsPlaceholderView: View {
         .accessibilityIdentifier("destination.settings")
     }
 
-    /// The app's version and build, such as "1.0 (12)".
-    private static var versionText: String {
-        let info = Bundle.main.infoDictionary
-        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
-        let build = info?["CFBundleVersion"] as? String ?? "?"
-        return "\(version) (\(build))"
-    }
+    private static var versionText: String { AppVersion.text }
 }

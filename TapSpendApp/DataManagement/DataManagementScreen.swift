@@ -10,9 +10,20 @@ struct DataManagementScreen: View {
     let cards: any CardManaging
     /// Tells the app that stored data changed, so every screen reloads.
     let onChange: @MainActor () -> Void
+    @State private var backup: BackupModel
+
+    init(dependencies: AppDependencies, coordinator: DestructiveActionCoordinator, cards: any CardManaging,
+         onChange: @escaping @MainActor () -> Void) {
+        self.dependencies = dependencies
+        self.coordinator = coordinator
+        self.cards = cards
+        self.onChange = onChange
+        _backup = State(initialValue: BackupModel(coordinator: coordinator, preferences: dependencies.preferences, onChange: onChange))
+    }
 
     var body: some View {
         List {
+            BackupSection(model: backup)
             Section("data.section.payments") {
                 NavigationLink("data.select.title") {
                     PaymentSelectionScreen(

@@ -2162,6 +2162,102 @@
         }
       }
     },
+    "data.backup.create": {
+      "comment": "Button that saves a backup file of all data",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create backup"
+          }
+        }
+      }
+    },
+    "data.backup.export": {
+      "comment": "Button that saves the payments as a CSV file",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export payments as CSV"
+          }
+        }
+      }
+    },
+    "data.backup.failed": {
+      "comment": "Result when a backup could not be created",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup could not be created. Your data has not changed."
+          }
+        }
+      }
+    },
+    "data.backup.footer": {
+      "comment": "Footer of the Backup section",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TapSpend saves backups and exports only where you choose and never uploads them. Restoring replaces all payments, cards and categories and keeps your settings."
+          }
+        }
+      }
+    },
+    "data.backup.last %@": {
+      "comment": "The date and time the last backup file was saved",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last backup: %@"
+          }
+        }
+      }
+    },
+    "data.backup.never": {
+      "comment": "Shown when no backup file has been saved",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No backup saved yet"
+          }
+        }
+      }
+    },
+    "data.backup.restore": {
+      "comment": "Button that picks a backup file to restore",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore from backup"
+          }
+        }
+      }
+    },
+    "data.backup.saved": {
+      "comment": "Result after a backup file was saved",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup saved"
+          }
+        }
+      }
+    },
     "data.cards %lld": {
       "comment": "Count of cards in the reset confirmation; %lld is the count",
       "extractionState": "manual",
@@ -2242,6 +2338,30 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "data.export.failed": {
+      "comment": "Result when the CSV export failed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The payments could not be exported. Your data has not changed."
+          }
+        }
+      }
+    },
+    "data.export.saved": {
+      "comment": "Result after the CSV file was saved",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payments exported"
           }
         }
       }
@@ -2414,6 +2534,186 @@
         }
       }
     },
+    "data.restore.confirm": {
+      "comment": "Button that confirms the restore",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace data"
+          }
+        }
+      }
+    },
+    "data.restore.confirm.message %@ %@ %@ %@": {
+      "comment": "Restore confirmation: current payments and cards, then those in the file",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This replaces %1$@ and %2$@ on this iPhone with %3$@ and %4$@ from the backup."
+          }
+        }
+      }
+    },
+    "data.restore.confirm.title": {
+      "comment": "Title of the restore confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace all data with this backup?"
+          }
+        }
+      }
+    },
+    "data.restore.done": {
+      "comment": "Result after a restore",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup restored"
+          }
+        }
+      }
+    },
+    "data.restore.failed": {
+      "comment": "Result when a restore could not be saved",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup could not be restored. Your data has not changed."
+          }
+        }
+      }
+    },
+    "data.restore.issue.alias": {
+      "comment": "Why a picked backup file cannot be restored",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup gives one Wallet name to two cards."
+          }
+        }
+      }
+    },
+    "data.restore.issue.amount": {
+      "comment": "Why a picked backup file cannot be restored",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup has a payment with an invalid amount."
+          }
+        }
+      }
+    },
+    "data.restore.issue.builtIn": {
+      "comment": "Why a picked backup file cannot be restored",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup is missing a built-in category."
+          }
+        }
+      }
+    },
+    "data.restore.issue.card": {
+      "comment": "Why a picked backup file cannot be restored",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup has a payment or quick category whose card is missing."
+          }
+        }
+      }
+    },
+    "data.restore.issue.cardAlias": {
+      "comment": "Why a picked backup file cannot be restored",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup has a card without a Wallet name."
+          }
+        }
+      }
+    },
+    "data.restore.issue.category": {
+      "comment": "Why a picked backup file cannot be restored",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup has a payment or quick category whose category is missing."
+          }
+        }
+      }
+    },
+    "data.restore.issue.duplicateID": {
+      "comment": "Why a picked backup file cannot be restored",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup has two records with the same identifier."
+          }
+        }
+      }
+    },
+    "data.restore.issue.newer": {
+      "comment": "Why a picked backup file cannot be restored",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A newer version of TapSpend made this backup. Install the latest build, then try again."
+          }
+        }
+      }
+    },
+    "data.restore.issue.quickSet": {
+      "comment": "Why a picked backup file cannot be restored",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup has a quick category list that is not valid."
+          }
+        }
+      }
+    },
+    "data.restore.issue.unreadable": {
+      "comment": "Why a picked backup file cannot be restored",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is not a TapSpend backup, or it is damaged."
+          }
+        }
+      }
+    },
     "data.result.deleted %lld": {
       "comment": "Result after a deletion; %lld is the count",
       "extractionState": "manual",
@@ -2458,6 +2758,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "All data was reset."
+          }
+        }
+      }
+    },
+    "data.section.backup": {
+      "comment": "Data management section with backup, restore and CSV export",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup"
           }
         }
       }
