@@ -76,7 +76,8 @@ struct BackupRestoreIntegrationTests {
         let destructive = try #require(rig.dependencies.destructive)
         try await fill(rig)
         let before = try await destructive.snapshotAll(at: Date(), appVersion: "test")
-        let other = try await rig.log(amount: "7.00", merchant: "Only in the file")
+        // On a card the store already has: a new card would stay after the payment is deleted.
+        let other = try await rig.log(amount: "7.00", merchant: "Only in the file", cardName: "Revolut Visa")
         let file = try await destructive.snapshotAll(at: Date(), appVersion: "test")
         let current = try await destructive.snapshotAll(at: before.createdAt, appVersion: "test")
         try await rig.repository.delete(id: other.expense.id)
