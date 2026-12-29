@@ -147,8 +147,8 @@ final class BackupModel {
     }
 
     /// Replaces the data with the confirmed file (36.8). A failure keeps everything as it was and says so (36.10).
-    func confirmRestore() async {
-        guard let pending = pendingRestore else { return }
+    /// The dialog passes the file it showed: closing the dialog clears `pendingRestore` before this runs.
+    func confirmRestore(_ pending: PendingRestore) async {
         pendingRestore = nil
         isWorking = true
         defer { isWorking = false }

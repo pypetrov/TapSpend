@@ -68,8 +68,8 @@ struct BackupSection: View {
             isPresented: Binding(get: { model.pendingRestore != nil }, set: { if !$0 { model.pendingRestore = nil } }),
             titleVisibility: .visible,
             presenting: model.pendingRestore
-        ) { _ in
-            Button("data.restore.confirm", role: .destructive) { Task { await model.confirmRestore() } }
+        ) { pending in
+            Button("data.restore.confirm", role: .destructive) { Task { await model.confirmRestore(pending) } }
                 .accessibilityIdentifier("data.restore.confirm")
             Button("data.delete.cancel", role: .cancel) {}
         } message: { pending in

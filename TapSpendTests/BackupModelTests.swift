@@ -80,7 +80,9 @@ struct BackupModelTests {
             // Nothing has changed before the confirmation.
             let before = try await rig.pending().count
             #expect(before == 2 && counter.value == 0)
-            await model.confirmRestore()
+            // As the dialog does: closing it clears the pending file before the confirmed action runs.
+            model.pendingRestore = nil
+            await model.confirmRestore(pending)
             let after = try await rig.pending().count
             #expect(after == 0 && counter.value == 1)
             #expect(model.message == .success("Backup restored") && model.pendingRestore == nil)
