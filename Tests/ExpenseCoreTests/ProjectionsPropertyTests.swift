@@ -139,18 +139,30 @@ struct ProjectionsPropertyTests {
                   let shiftedEnd = calendar.date(byAdding: .day, value: lengthDays, to: calendar.startOfDay(for: shifted)) else { return }
             let start = calendar.startOfDay(for: shifted), end = calendar.startOfDay(for: shiftedEnd)
             let interval = DateInterval(start: start, end: end)
-            // Reference: walk the days with calendar arithmetic.
+            // Reference: walk the days with calendar arithmetic, back to each day's start. Adding a day to a day that
+            // began at 01:00 (Cairo's clock-change day) keeps 01:00, which ran an hour late from then on and missed a
+            // `now` at local midnight (input (0, 1841000400, 30, 1, 10), CI run 52506223119).
             var days = 0
             var cursor = start
             while cursor < end {
                 if cursor <= now { days += 1 }
-                cursor = calendar.date(byAdding: .day, value: 1, to: cursor)!
+                cursor = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: cursor)!)
             }
             let total = Decimal(sign: .plus, exponent: -2, significand: Decimal(cents))
             let average = InsightsExtras().averagePerDay(total: total, interval: interval, now: now, calendar: calendar)
             #expect(average == total / Decimal(max(1, days)))
             #expect(InsightsExtras().startedDays(of: interval, now: now, calendar: calendar) == max(1, days))
         }
+    }
+
+    /// The case CI run 52506223119 found: in Cairo the clock-change day of 2028 starts at 01:00, and a `now` at
+    /// local midnight 30 days into the period still counts its own day.
+    @Test func aDayAfterAClockChangeThatStartsAtOneStillCountsItsMidnight() throws {
+        let calendar = CalendarFixtures.calendar("Africa/Cairo")
+        let now = Date(timeIntervalSince1970: 1_841_000_400)   // 2028-05-04 00:00 in Cairo
+        let start = calendar.startOfDay(for: try #require(calendar.date(byAdding: .day, value: -29, to: now)))
+        let end = calendar.startOfDay(for: try #require(calendar.date(byAdding: .day, value: 30, to: start)))
+        #expect(InsightsExtras().startedDays(of: DateInterval(start: start, end: end), now: now, calendar: calendar) == 30)
     }
 
     // MARK: Preceding period (27.16)

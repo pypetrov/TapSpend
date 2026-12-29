@@ -8,7 +8,8 @@ import Testing
 @Suite("Backup model")
 struct BackupModelTests {
     private final class Counter: @unchecked Sendable { var value = 0 }
-    private static let now = Date(timeIntervalSince1970: 1_800_000_000)
+    /// Not isolated to the main actor, so the Sendable clock closure can read it.
+    nonisolated private static let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     private func withModel(_ body: (CaptureRig, BackupModel, Counter) async throws -> Void) async throws {
         let rig = try await CaptureRig.make(foreground: .unavailable)
