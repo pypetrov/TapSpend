@@ -53,13 +53,12 @@ struct BackupSection: View {
             contentType: model.exporting?.contentType ?? .json,
             defaultFilename: model.exporting?.defaultName
         ) { result in
+            // A cancelled save arrives as `userCancelled`: nothing was written and nothing is reported.
             switch result {
             case .success: model.exportFinished(saved: true)
             case .failure(let error as CocoaError) where error.code == .userCancelled: model.exportFinished(saved: false)
             case .failure: model.exportFailed()
             }
-        } onCancellation: {
-            model.exportFinished(saved: false)
         }
         .fileImporter(isPresented: $model.isImporting, allowedContentTypes: [.json]) { result in
             if case .success(let url) = result { Task { await model.imported(url) } }
