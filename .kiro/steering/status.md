@@ -6,11 +6,19 @@ inclusion: always
 
 Keep this file current. Update it at the end of every task and whenever an open issue is found or closed.
 
-**Last updated:** 2026-12-29 (group 25, text hierarchy, built: 25.1 to 25.7 done, 25.8 waits for the owner's iPhone review). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
+**Last updated:** 2026-12-30 (group 23, backups, built: 23.1 to 23.6 done; fast-track plan for the last two days below). Development continues on the Ubuntu laptop, with iOS builds and tests on GitHub Actions. The owner starts a new Kiro session after each wave of tasks (see `workflow.md`, "Sessions and task waves").
 
 ## State
-- `tasks.md`: 139 tasks done, 58 open. Groups 1–8, 13.1–13.11, 14, 15, 16, 21, 22 and 25.1–25.7 are done. 25.8 is the owner's iPhone checkpoint.
-- **`main` is green:** `ios.yml` run 52367133474 (commit a3a1ea9) passed every job on the first attempt, and `core.yml` (with the new text-role guard) is green. Its `tapspend-unsigned-ipa` is the build to install for 25.8.
+- `tasks.md`: 145 tasks done, 52 open. Groups 1–8, 13.1–13.11, 14, 15, 16, 21, 22, 23.1–23.6 and 25.1–25.7 are done. 23.7 and 25.8 wait for the owner's iPhone.
+- **Group 23 as built (backups, Requirement 36):**
+  - ExpenseCore `Backup/`: `BackupDocument`, `BackupIssue` (adds `cardWithoutAlias` to the design's list), `BackupCodec` (private format-v1 records, sorted keys, canonical amount text, validation before anything is returned) and `CSVExporter` (RFC 4180, CRLF, formula apostrophe, ISO 8601 with `+02:00`).
+  - **Dates are written as `timeIntervalSinceReferenceDate` JSON numbers**, not ISO text: ISO with milliseconds lost up to 1 ms on about 65 % of dates. Design and 36.3 are amended.
+  - Properties 32 and 33 (`BackupPropertyTests`, `CSVExportPropertyTests`, generators in `BackupGenerators.swift`); 10 ExpenseCore mutations, all caught.
+  - Repository `snapshotAll(at:appVersion:)` and `restore(_:at:)` (one transaction; order kept by giving restored categories, cards and aliases increasing `createdAt`), coordinator `restore` with the reset side effects. `CaptureRig.setStoreReadOnly` makes a save fail for the rollback test.
+  - UI: `BackupModel`, `BackupSection` (first section of Data management), `ExportFileDocument`, `AppPreferences.lastBackupAt`, `AppVersion.text`; Debug `-tapspend.uiTest.backupFixture <valid|invalid|newer>` adds a "Restore test file" row (`BackupFixture`). `BackupUITests` runs in the onboarding shard; the tours capture `data-management`.
+  - Fixed during the wave: two missing `import ExpenseCore`, the iOS 27 `fileExporter` overload, the restore dialog clearing its file before the action ran (caught by `BackupUITests`), and a Property 28 reference that drifted after Cairo's clock-change day (case kept as `aDayAfterAClockChangeThatStartsAtOneStillCountsItsMidnight`).
+  - App-code mutation check for group 23 was not run separately; the UI test caught a real bug, and the model and integration tests cover each command. Run it with group 17's mutation branch if time allows.
+- **`main`:** `ios.yml` run 52521175228 (commit 3c345d6) passed every job. The later run 52527003827 (935ebb3, only a screenshot-tour addition) failed `CardSettingsUITests.testDeletingACardStatesItsPaymentsAndRemovesIt` with "Timed out while evaluating UI query" and a spindump, the known Simulator stall; its failed job was rerun once. Check that rerun first: `gh run view 52527003827 --json conclusion`.
 - **Group 25 as built (text hierarchy, Requirement 37):**
   - `TapSpendApp/Style/`: `TextRole` (18 roles on Dynamic Type text styles; `.textRole(_:level:)`; `TextRole.font(scaledSize:)` for `@ScaledMetric` sizes), `TextLevel` (primary, secondary, tint, warning orange, positive green, onTint, error red), `FigureText`, `ChangeText`, and the components `AmountText`, `FigureView`, `FigureGroup`, `ChangeBadge`, `StatusLabel`, `StepBadge`, `SectionTitle`. `TypeSpecimenView` (Debug, `-tapspend.uiTest.typeSpecimen YES`) shows them all.
   - ExpenseCore `ChangeDirection` (more, less, same; the currency form treats a difference that shows as zero as the same). `InsightsPresenter.change(_:in:more:less:same:)` builds every `ChangeText`.
@@ -51,24 +59,26 @@ Keep this file current. Update it at the end of every task and whenever an open 
 - **Not yet seen on screen:** the populated Cards list, the card sheet with "Delete card", the merge screen and the Data management pages.
 - **Paused:** 9.5 and 9.6 are superseded and optional.
 
-## Continue here
-1. **25.8 checkpoint (owner, iPhone).** Install the build from ios run 52367133474 (`scripts/install-on-iphone.sh`). Look at Home, Insights, Activity, the picker (from a pending payment) and Settings > Automation guide at the usual text size, then with Bold Text on and a larger text size. Tick 25.8 and group 25 when he confirms, or adjust roles in `TapSpendApp/Style/TextRole.swift` (one place).
-2. **Next wave: group 23** (backup file, restore and CSV export in Data management). Start with the `BackupDocument` format in ExpenseCore. Then 17 (17.7 adds the budget limit to the pace section), 18, 19, 10 (with `.authenticationRequired` on the notification buttons), 11, 12; 24 and 20 are to be discussed. New pages use `.textRole(_:)` from the start; the guard fails on a direct `.font(.…)`.
-3. **Demo data:** remind the owner to remove the 1,000 demo payments (Settings > Data management) if he has not yet.
-4. **13.12 checkpoint** is still open: the library-shortcut empty-capture warning and the exact amount text Wallet sends (owner, whenever he can).
-5. **Useful knowledge for the next tasks:**
-   - **Charts:** `BucketChartView` (in `TapSpendApp/Overview/`) labels every bar with `AxisMarks(.stride)`, scrolls when fewer bars fit than exist (28/40 pt scaled minimum width), and starts at `InsightsChart.focusIndex(now:)`. `ChartSelection` and `PlottedCurrency` are in ExpenseCore. The chart buckets come from `InsightsAggregator`.
-   - **Shared Filter_State:** `OverviewFilterModel` is created in `ShellView`. Activity and Insights receive the same instance.
-   - **Notifications:** `NotificationClient`, `NotificationCentering` and `FakeNotificationCenter` are the seams for 22. Every system call is bounded with `answer(within:)`.
-   - **Backup and restore:** `CoreDataRepository+DataManagement.swift` (`resetAllData`, `deleteExpenses`) and `DestructiveActionCoordinator` are the base for 23. `CoreDataRepository.insertAll` exists in Debug only.
-   - **Demo data:** `-demoData longHistory` or Settings > Developer (Debug builds only). The CI option `debugDeviceBuild` and `scripts/install-on-iphone.sh --debug --run-id ID` produce and install a Debug device build.
-   - **UI test helpers:**
-     - `openTab`, and `revealFilterMenu`, which scrolls the filter row either way.
-     - Await result and count labels with `waitForLabel`.
-     - The Activity `List` is lazy, so scroll to specific rows instead of counting them.
-     - The shards are `tabs` (tab, Home, Activity, Activity chart, Insights, Settings and Filter Row tests) and `scroll` (`ActivityScrollUITests`).
-     - Chart bars are not tappable accessibility elements: `ActivityChartUITests.barPoint` touches the plot (`activity.chart.plot`) at a bar's x position; the donut is tapped near the top of its ring (`InsightsHistoryUITests`).
-     - `DrillDownUITests` (pending shard) walks every drill-down source in one launch.
+## Continue here: fast track, two days (owner decision 2026-12-30)
+Follow "Fast track" in `workflow.md`: one push and one CI run per group, one mutation branch per group, owner checks batched at the end.
+1. **Confirm `main` is green** (rerun of 52527003827). If the card test fails again, read it as a real problem.
+2. **Day 1:**
+   - **Group 17, budgets** (17.1–17.10). Largest group. Reuse `InsightsAggregator` for spent amounts, `BudgetEvaluator` in ExpenseCore with Properties 21–24, model version 3 with a migration test, the Settings > Budgets page, read-only progress on Home and Insights, and the pace section's remaining-per-day (pass the limit into `SpendingPaceCalculator`, which already supports it). Extend `resetAllData`, `DestructiveReceipt.removedBudgetIDs`, `restore`/`snapshotAll` and `BackupDocument` (format version 2; version 1 files restore with no budgets, 36.12). Budget notifications use the `budget.` prefix.
+   - **Group 18, merchant rules** (18.1–18.7). Extend the backup format again (version 3) and Reset in the same way.
+3. **Day 2:**
+   - **Group 10, App Lock** (10.1–10.3), including `.authenticationRequired` on the notification category buttons (add a flag to `NotificationActionCategory.Action`).
+   - **Group 11:** 11.1 (privacy and repository audit), 11.2 (polish: new pages use the text roles), 11.3 and 11.4 only where the existing tours and UI tests leave gaps, then 11.7. Skip 11.6 (Bulgarian, optional) unless time is left.
+   - **Group 19.1** (full CI journey) after 10 and 11.
+   - **Group 12** (Install Kit and cleanup) last, and only with the owner's explicit confirmation before anything is deleted.
+4. **One owner iPhone session at the end** covers, in one install of the final build: 25.8 (text styles, Bold Text, larger size), 23.7 (backup to Files, reinstall, restore, CSV in Numbers), 17.11 (a budget and its notification), 19.2 (the full journey), 10 (Face ID) and 11.5. Also 13.12 (library-shortcut empty-capture warning, Wallet's exact amount text) and removing the demo payments.
+5. **Out of scope for now:** groups 24 (recurring payments) and 20 (widget) are to be discussed; 9.5 and 9.6 are superseded.
+6. **Useful knowledge:**
+   - **Text roles:** every text uses `.textRole(_:level:)` from `TapSpendApp/Style/`; `scripts/ci/check-text-roles.sh` fails on a direct `.font(.…)`. Components: `AmountText`, `FigureView`, `FigureGroup`, `ChangeBadge`, `StatusLabel`, `StepBadge`, `SectionTitle`.
+   - **Destructive commands** go through `DestructiveActionCoordinator` (`resetAllData`, `restore`, deletions), which clears notifications and syncs the badge.
+   - **Shared Filter_State:** `OverviewFilterModel` is created in `ShellView`.
+   - **Notifications:** `NotificationClient` (with `actionSource`), `NotificationCentering`, `FakeNotificationCenter`; every system call is bounded with `answer(within:)`.
+   - **UI test helpers:** `openTab`, `revealFilterMenu`, `waitForLabel`, `confirmationButton(_:)`; the shards are listed in `scripts/ci/ui-test-shards.sh`.
+   - **Demo data:** Settings > Developer (Debug builds), or `-demoData longHistory`.
 
 ## On the owner's iPhone
 - It runs the Release build from ios run 52189371580 (groups 21, 16 and 22), installed by 2026-12-29 (exact date not recorded); the owner confirmed the charts, Spending pace and the notification category buttons. Free signing expires about 7 days after installing. The 1,000 demo payments from the earlier Debug build may still be stored.

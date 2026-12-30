@@ -17,6 +17,16 @@ The owner's 2017 Intel MacBook Air cannot run Xcode 27, so it is not used. `docs
   4. Leave no half-finished, uncommitted work.
 - Never run two sessions on the repository at the same time. Their commits and pushes would collide.
 
+## Fast track (owner decision 2026-12-30: two days left to finish)
+These rules replace the per-task rhythm below until the work is finished:
+- **One CI run per task group, not per task.** Build every leaf task of a group, commit each task on its own locally, then push the whole group at once. Aim for one push per group plus at most one fix push.
+- **One mutation branch per group**, with all of that group's app-code mutations in one commit, dispatched alongside the group's main run. ExpenseCore mutations are checked locally with `swift test` while you write the code, as before.
+- **Tick a group's tasks after its one green run** and a look at its screenshots (light default and dark AXL).
+- **Check imports before pushing.** The Linux parse does not catch a missing `import ExpenseCore`; it broke the build twice. Run: `for f in $(git diff --name-only HEAD~5 -- 'TapSpendApp/*.swift' 'TapSpendTests/*.swift'); do grep -qE 'ExpenseSnapshot|CardSnapshot|CategorySnapshot|BackupDocument|QuickSetState|Money\b|CurrencyCode|ChangeDirection' "$f" && ! grep -q '^import ExpenseCore\|^@testable import ExpenseCore' "$f" && echo "MISSING import: $f"; done`
+- **Known SDK and test traps from this wave:** `fileExporter(onCancellation:)` needs iOS 27's `WritableDocument`, so use the `onCompletion` form (a cancel arrives as `CocoaError.userCancelled`). A confirmation dialog's action runs after its `isPresented` binding was cleared, so pass the presented value into the action. `@Sendable` closures in `@MainActor` test suites must read `nonisolated` statics.
+- **All owner iPhone checkpoints are batched into one session at the end** (see `status.md`), instead of one per group.
+- Keep everything else: main green, steering current, no destructive actions without the owner.
+
 ## How to work
 - Execute the spec tasks in `.kiro/specs/apple-pay-expense-tracker/tasks.md` in order, one leaf task at a time. Where to continue is in `status.md`.
 - Before each task, read its text, the requirements it cites and the matching `design.md` section. Build only what the task asks. Leave clean seams for later tasks.

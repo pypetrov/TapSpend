@@ -566,22 +566,22 @@ Amendment 2026-12-29 (text hierarchy, Requirement 37): group 25 is inserted afte
 - [ ] 23. Back up, restore and export
   Let the user save a Backup_File, restore it after validation in one transaction, and export payments as CSV, all through the system file exporter.
   - _Requirements: 36.1, 36.15_
-  - [ ] 23.1 Implement `BackupDocument`, `BackupCodec` and `CSVExporter` in ExpenseCore
+  - [x] 23.1 Implement `BackupDocument`, `BackupCodec` and `CSVExporter` in ExpenseCore
     Encode format version 1 with sorted keys, ISO 8601 dates and canonical amounts; decode and validate everything before returning a `BackupIssue`; write RFC 4180 CSV with the formula prefix rule.
     - _Requirements: 18.5, 36.3, 36.4, 36.5, 36.6, 36.12, 36.13, 36.14_
-  - [ ] 23.2 Write property test for Property 32: Backup round trip and validation (PBT)
+  - [x] 23.2 Write property test for Property 32: Backup round trip and validation (PBT)
     Generate store contents with Unicode text, boundary amounts and dates, multi-alias cards and card quick sets for at least 500 iterations; verify the round trip and that each single corruption is rejected with its issue.
     - _Requirements: 36.2, 36.3, 36.4, 36.5, 36.6, 36.11, 36.12_
-  - [ ] 23.3 Write property test for Property 33: CSV export (PBT)
+  - [x] 23.3 Write property test for Property 33: CSV export (PBT)
     Generate expenses with commas, quotes, line breaks, emoji and formula-like text for at least 200 iterations and read the CSV back with a reference RFC 4180 reader.
     - _Requirements: 36.13, 36.14_
-  - [ ] 23.4 Add `snapshotAll` and `restore` to the repository and the coordinator
+  - [x] 23.4 Add `snapshotAll` and `restore` to the repository and the coordinator
     Read every record into a `BackupDocument`, and restore by deleting like reset and inserting the file's records in one transaction; then apply the reset side effects through `DestructiveActionCoordinator`. Add a store round-trip test against a real temporary SQLite store.
     - _Requirements: 36.2, 36.8, 36.9, 36.10, 36.11_
-  - [ ] 23.5 Build the Backup section of Data management
+  - [x] 23.5 Build the Backup section of Data management
     Add Create backup and Export payments through `.fileExporter`, Restore through `.fileImporter` with validation messages and a confirmation dialog that states both counts, and the date of the last saved backup.
     - _Requirements: 25.13, 36.1, 36.5, 36.6, 36.7, 36.15, 36.16_
-  - [ ] 23.6 Add backup, restore and export integration and UI tests
+  - [x] 23.6 Add backup, restore and export integration and UI tests
     Cover restore rollback on a failed save, notification and badge after restore, invalid and newer-version files, the confirmation counts and the CSV contents, using Debug-only bundled fixture files instead of the system file picker.
     - _Requirements: 36.4, 36.5, 36.6, 36.7, 36.8, 36.9, 36.10, 36.13_
   - [ ] 23.7 Checkpoint: back up, reinstall and restore on the iPhone
